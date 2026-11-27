@@ -22,7 +22,8 @@ Agent conversationnel qui répond aux questions des particuliers sur les démarc
   - Vérifier les identifiants exacts des modèles sur docs.mistral.ai avant de les figer dans `config.py`
 - Clé API dans `.env`, variable `MISTRAL_API_KEY`, jamais commitée
 - Aucun autre fournisseur d'IA (ni OpenAI, ni Anthropic, ni modèle d'embedding tiers)
-- API web : FastAPI (à partir de la semaine 4)
+- API web : FastAPI (à partir de la semaine 4), qui sert aussi l'interface
+- Interface : PWA mobile d'abord (cible : téléphones Android avec Chrome), en HTML, CSS et JavaScript légers, sans framework lourd ; manifeste web + service worker pour l'installation et le hors-ligne
 - Tests : pytest
 
 ## Structure du dépôt
@@ -34,7 +35,8 @@ src/agent_admin/
   index/       # module B : découpage, embeddings mistral-embed, recherche hybride
   agent/       # module C : orchestration Mistral, format de réponse, citations
   tools/       # module D : outil Annuaire de l'administration
-  web/         # module E : API FastAPI + page web accessible
+  web/         # module E : API FastAPI
+    static/    # PWA : index.html, app.js, styles.css, manifest.webmanifest, sw.js, icônes
 evals/         # module F : jeu de questions (questions.jsonl) + scripts d'évaluation
 tests/         # tests unitaires pytest
 data/          # données téléchargées (ignoré par git)
@@ -50,6 +52,17 @@ docs/          # notes de conception et specs des modules
 - Chaque module a ses tests dans `tests/<module>/`.
 - Ne jamais modifier `evals/questions.jsonl` sans qu'on le demande explicitement : c'est la référence d'évaluation.
 - Avant de terminer une tâche : `uv run pytest` doit passer.
+
+## Règles d'interface (PWA)
+
+- Trois écrans : accueil (tuiles de situations de vie + gros bouton micro + champ texte), réponse (phrase courte, étapes numérotées, « Écouter », « Plus de détails », source et date), checklist (cases à cocher, « Où aller ? », PDF, « Envoyer à quelqu'un »).
+- Texte de 18 px minimum, zones tactiles de 48 px minimum, contrastes conformes au RGAA, jamais d'information portée par la seule couleur, deux niveaux de navigation au plus.
+- Voix : Web Speech API du navigateur (reconnaissance et lecture) ; Voxtral seulement en secours.
+- Partage : Web Share API (menu de partage natif Android), aucun envoi via un serveur tiers.
+- Sans compte : historique et checklists stockés localement sur le téléphone (localStorage ou IndexedDB), consultables hors connexion.
+- Interrupteur « J'aide quelqu'un » qui adapte la formulation des réponses.
+- Mention « vous parlez à une IA » et lien vers les conditions d'utilisation sur chaque écran.
+- Page légère : viser un premier affichage rapide en 4G faible sur un téléphone d'entrée de gamme.
 
 ## Commandes
 
