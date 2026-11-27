@@ -10,11 +10,18 @@ Agent conversationnel qui répond aux questions des particuliers sur les démarc
 - L'agent informe, il ne donne pas de conseil juridique personnalisé.
 - Mention obligatoire des données : « Service-Public.gouv.fr / DILA », URL de téléchargement, nom et date du fichier source.
 
-## Stack
+## Stack (100 % Mistral pour l'IA)
 
 - Python 3.12, gestion des dépendances avec `uv`
 - PostgreSQL 16 + pgvector, lancé via `docker compose`
-- LLM : API Anthropic (clé dans `.env`, variable `ANTHROPIC_API_KEY`, jamais commitée)
+- IA : API Mistral via le SDK Python officiel `mistralai`
+  - Génération des réponses : modèle Mistral Large (alias `mistral-large-latest`)
+  - Tâches simples (reformulation, classement hors périmètre) : Mistral Small (alias `mistral-small-latest`)
+  - Embeddings : `mistral-embed` (vecteurs de 1024 dimensions, 8 000 tokens max en entrée)
+  - Appels d'outils : function calling de l'API Mistral (chat completions)
+  - Vérifier les identifiants exacts des modèles sur docs.mistral.ai avant de les figer dans `config.py`
+- Clé API dans `.env`, variable `MISTRAL_API_KEY`, jamais commitée
+- Aucun autre fournisseur d'IA (ni OpenAI, ni Anthropic, ni modèle d'embedding tiers)
 - API web : FastAPI (à partir de la semaine 4)
 - Tests : pytest
 
@@ -22,21 +29,24 @@ Agent conversationnel qui répond aux questions des particuliers sur les démarc
 
 ```
 src/agent_admin/
+  config.py    # noms de modèles, paramètres, lecture du .env
   ingestion/   # module A : flux XML DILA -> JSONL normalisé -> table fiches
-  index/       # module B : découpage, embeddings, recherche hybride
-  agent/       # module C : orchestration LLM, format de réponse, citations
+  index/       # module B : découpage, embeddings mistral-embed, recherche hybride
+  agent/       # module C : orchestration Mistral, format de réponse, citations
   tools/       # module D : outil Annuaire de l'administration
   web/         # module E : API FastAPI + page web accessible
 evals/         # module F : jeu de questions (questions.jsonl) + scripts d'évaluation
 tests/         # tests unitaires pytest
 data/          # données téléchargées (ignoré par git)
-docs/          # notes de conception
+docs/          # notes de conception et specs des modules
 ```
 
 ## Conventions
 
 - Code et noms de variables en anglais ; textes affichés à l'utilisateur et docstrings en français.
 - Fonctions typées (type hints), petites fonctions testables.
+- Les appels à l'API Mistral passent par un seul module client (`src/agent_admin/llm.py`) pour pouvoir les simuler dans les tests.
+- Les tests unitaires n'appellent jamais l'API réelle (mocks) ; seuls les scripts de `evals/` le font.
 - Chaque module a ses tests dans `tests/<module>/`.
 - Ne jamais modifier `evals/questions.jsonl` sans qu'on le demande explicitement : c'est la référence d'évaluation.
 - Avant de terminer une tâche : `uv run pytest` doit passer.
