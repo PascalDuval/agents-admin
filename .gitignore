@@ -49,10 +49,10 @@ htmlcov/
 .tox/
 
 # Data files (downloaded, not versioned)
+# Les données DILA (XML, JSONL normalisé) vont dans data/.
+# Pas de motifs globaux *.json / *.jsonl / *.xml : ils bloqueraient
+# evals/questions.jsonl, les fixtures de tests et manifest.webmanifest.
 data/
-*.xml
-*.json
-*.jsonl
 
 # Docker
 docker-compose.override.yml
