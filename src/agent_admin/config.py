@@ -1,0 +1,43 @@
+"""Configuration de l'agent : noms de modèles Mistral et lecture du fichier .env.
+
+La clé API est lue à la demande (``config.MISTRAL_API_KEY`` ou ``get_api_key()``),
+pour que l'import de ce module ne plante pas quand la clé n'est pas encore définie
+(tests unitaires, CI).
+"""
+
+import os
+
+from dotenv import load_dotenv
+
+# Charge .env depuis la racine du projet ; n'écrase pas les variables déjà définies.
+load_dotenv()
+
+# Identifiants des modèles (alias « latest » ; à figer après vérification sur docs.mistral.ai).
+MODEL_LARGE: str = "mistral-large-latest"
+MODEL_SMALL: str = "mistral-small-latest"
+MODEL_EMBED: str = "mistral-embed"
+
+API_KEY_ENV_VAR: str = "MISTRAL_API_KEY"
+_PLACEHOLDER_VALUES: frozenset[str] = frozenset({"", "a_remplir"})
+
+
+class ConfigError(RuntimeError):
+    """Erreur de configuration (variable d'environnement manquante ou invalide)."""
+
+
+def get_api_key() -> str:
+    """Renvoie la clé API Mistral, ou lève ConfigError si elle est absente."""
+    key = os.environ.get(API_KEY_ENV_VAR, "").strip()
+    if key in _PLACEHOLDER_VALUES:
+        raise ConfigError(
+            f"La clé API Mistral est introuvable : définissez la variable {API_KEY_ENV_VAR} "
+            "dans le fichier .env à la racine du projet (voir .env.example)."
+        )
+    return key
+
+
+def __getattr__(name: str) -> str:
+    """Expose MISTRAL_API_KEY comme attribut du module, lu au moment de l'accès."""
+    if name == API_KEY_ENV_VAR:
+        return get_api_key()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
