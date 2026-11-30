@@ -68,3 +68,6 @@ logs/
 
 # Scripts d'exploration jetables
 scratch/
+
+# Fichiers de verrou LibreOffice
+.~lock.*#
