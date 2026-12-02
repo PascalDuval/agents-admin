@@ -193,3 +193,13 @@ Tests d'intégration marqués `@pytest.mark.integration`, ignorés si `DATABASE_
 ## Hors périmètre
 
 Génération de la réponse et citations (module C), annuaire (module D), évaluation chiffrée sur le jeu de test (module F, J9), mise à jour quotidienne automatisée (J21).
+
+---
+
+## Mesures réelles (J5, 02/12/2026)
+
+- 2 910 fiches → 25 406 morceaux (chapitre 17 343, cas 3 725, résumé 2 910, qr 864, paragraphe 564), 225 mots en moyenne, 815 mots au maximum.
+- Coût du build complet : environ 0,77 $ (7,7 millions de tokens estimés).
+- Taille de la base Neon après le build : **429 Mo**, dont environ la moitié pour les index (surtout HNSW). Limite de l'offre gratuite Neon : 1 Go par projet.
+- Si la place vient à manquer (mises à jour quotidiennes, J21) : passer les vecteurs en demi-précision (`halfvec(1024)` de pgvector), ce qui divise environ par deux la place des vecteurs et de leur index. Non fait pour l'instant.
+- Fusion des petits morceaux : l'en-tête garde le chemin commun puis les titres fusionnés, séparés par « / ».

@@ -7,6 +7,7 @@ Usage :
     uv run python -m agent_admin.index build --limit 50    # essai sur 50 fiches
     uv run python -m agent_admin.index build               # tout le corpus (incrémental)
     uv run python -m agent_admin.index stats               # fiches, morceaux, embeddings manquants
+    uv run python -m agent_admin.index search "Mon voisin fait du bruit la nuit, que faire ?"
 """
 
 import argparse
@@ -80,6 +81,30 @@ def print_report(report: build_mod.BuildReport) -> None:
     print(f"  coût estimé          : {report.cost:.4f} $")
 
 
+def print_search(question: str, k: int) -> None:
+    """Affiche la reformulation, puis les fiches trouvées et le chemin de leurs extraits."""
+    from agent_admin.index import search as search_mod
+
+    reformulation, results = search_mod.search(question, k=k)
+    timings = search_mod.last_timings
+    print(f"Question           : {question}")
+    print(f"Question corrigée  : {reformulation.question_corrigee}")
+    print(f"Requête mots-clés  : {reformulation.requete_recherche}")
+    print(f"Pour un proche     : {'oui' if reformulation.pour_un_proche else 'non'}"
+          + ("   (reformulation impossible : question brute utilisée)" if reformulation.brute else ""))
+    print()
+    if not results:
+        print("Aucune fiche trouvée.")
+    for rank, result in enumerate(results, start=1):
+        print(f"{rank}. {result.fiche_id} – {result.titre}  (score {result.score:.4f}, mise à jour {result.date_maj})")
+        for extract in result.extraits:
+            print(f"     - [{extract.id}] {extract.chemin}")
+    details = ", ".join(f"{name} {seconds:.2f} s" for name, seconds in timings.details.items())
+    print()
+    print(f"Temps : {timings.total:.2f} s (reformulation {timings.reformulation:.2f} s ; "
+          f"recherches {timings.recherches:.2f} s : {details})")
+
+
 def main(argv: list[str] | None = None) -> int:
     """Point d'entrée en ligne de commande."""
     use_utf8_output()
@@ -94,6 +119,9 @@ def main(argv: list[str] | None = None) -> int:
     build.add_argument("--batch", type=int, default=build_mod.DEFAULT_BATCH, help="textes par appel d'embedding")
     build.add_argument("--dry-run", action="store_true", help="découpage et coût estimé, sans API ni base")
     sub.add_parser("stats", help="fiches, morceaux par type, embeddings manquants, version de vector")
+    search = sub.add_parser("search", help="rechercher les fiches pertinentes pour une question")
+    search.add_argument("question", help="question en langage courant, entre guillemets")
+    search.add_argument("-k", type=int, default=5, help="nombre de fiches renvoyées")
     args = parser.parse_args(argv)
 
     fichier = getattr(args, "fichier", None)
@@ -117,6 +145,8 @@ def main(argv: list[str] | None = None) -> int:
             print_report(report)
         elif args.command == "stats":
             print_stats()
+        elif args.command == "search":
+            print_search(args.question, args.k)
     except (ConfigError, EmbeddingError, build_mod.BuildError) as error:
         print(error, file=sys.stderr)
         return 1

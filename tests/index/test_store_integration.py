@@ -106,3 +106,35 @@ def test_build_limit_then_incremental(tmp_path: Path, monkeypatch) -> None:
     finally:
         with db.connect() as conn:
             conn.execute("DELETE FROM fiches WHERE id LIKE 'ZTEST%'")  # morceaux supprimés par cascade
+
+
+def test_build_then_search_returns_results(tmp_path: Path, monkeypatch) -> None:
+    from agent_admin import llm
+    from agent_admin.index.build import run_build
+    from agent_admin.index.reformulate import Reformulation
+    from agent_admin.index.search import search
+
+    query_vector = [0.0] * 1024
+    query_vector[7] = 1.0  # vecteur propre aux fiches de test : elles sont les plus proches
+
+    monkeypatch.setattr(llm, "embed", lambda texts: [list(query_vector) for _ in texts])
+    text = "zorglubtest " + " ".join(f"mot{i}" for i in range(80))
+    fiches = [_fiche_with_body(f"ZTEST{i}", text) for i in range(5)]
+    path = tmp_path / "fiches.jsonl"
+    _write(path, fiches)
+
+    assert main(["init"]) == 0
+    try:
+        with db.connect() as conn:
+            run_build(conn, path, limit=5, log=lambda _: None)
+        reformulation, results = search(
+            "question test", k=5,
+            reformulate_fn=lambda q: Reformulation(q, "zorglubtest", False),
+        )
+        assert results, "la recherche doit renvoyer des fiches"
+        assert len(results) <= 5
+        assert all(r.fiche_id.startswith("ZTEST") for r in results)
+        assert all(1 <= len(r.extraits) <= 3 for r in results)
+    finally:
+        with db.connect() as conn:
+            conn.execute("DELETE FROM fiches WHERE id LIKE 'ZTEST%'")

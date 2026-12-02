@@ -17,7 +17,7 @@ Agent conversationnel qui répond aux questions des particuliers sur les démarc
   - Connexion via `DATABASE_URL` dans `.env` (jamais commitée, jamais affichée en entier : utiliser `db.masked_url()`)
   - Accès Python : `psycopg` (v3) + `pgvector`, via `src/agent_admin/db.py`
   - Schéma : `src/agent_admin/index/schema.sql`
-  - Taille actuelle : 429 Mo après le build complet (J5) ; limite de stockage Neon et passage éventuel à `halfvec` à décider à J21
+  - Taille actuelle : 429 Mo après le build complet (J5), pour une limite de 1 Go (offre gratuite) ; passage éventuel à `halfvec` à décider à J21
 - IA : API Mistral via le SDK Python officiel `mistralai`
   - Génération des réponses : modèle Mistral Large (alias `mistral-large-latest`)
   - Tâches simples (reformulation, classement hors périmètre) : Mistral Small (alias `mistral-small-latest`)
@@ -81,6 +81,7 @@ uv run python -m agent_admin.index load-fiches  # charger les fiches en base (sa
 uv run python -m agent_admin.index build --dry-run  # découpage + coût estimé, sans API ni base
 uv run python -m agent_admin.index build      # découper + vectoriser (incrémental ; --limit N pour un essai)
 uv run python -m agent_admin.index stats      # fiches, morceaux, embeddings manquants, taille de la base
+uv run python -m agent_admin.index search "question"  # reformulation + 5 fiches avec extraits et temps
 ```
 
 `build` sans `--dry-run` appelle l'API Mistral (payant) : faire d'abord `--dry-run` pour voir le coût. Les tests ne vectorisent jamais pour de vrai (`llm.embed` simulé) ; le test d'intégration n'utilise que des fiches `ZTEST*`, supprimées à la fin.

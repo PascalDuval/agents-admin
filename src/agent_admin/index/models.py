@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any
 
 CHUNK_TYPES: frozenset[str] = frozenset({"resume", "qr", "chapitre", "cas", "paragraphe"})
@@ -32,3 +33,15 @@ class Chunk:
     hash: str
     services: list[dict[str, Any]] = field(default_factory=list)
     references: list[dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class SearchResult:
+    """Fiche trouvée par la recherche, avec ses meilleurs extraits."""
+
+    fiche_id: str
+    titre: str
+    url: str
+    date_maj: date
+    score: float
+    extraits: list[Chunk]  # 1 à 3 morceaux, du plus pertinent au moins pertinent

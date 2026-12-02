@@ -1,0 +1,90 @@
+"""Tests de la recherche : fusion RRF, regroupement par fiche, orchestration (sans réseau ni base)."""
+
+from datetime import date
+
+import pytest
+
+from agent_admin.index import search as search_mod
+from agent_admin.index.models import Chunk
+from agent_admin.index.reformulate import Reformulation
+from agent_admin.index.search import group_by_fiche, or_query, rrf
+
+
+# 6. RRF
+def test_rrf_item_in_both_lists_beats_item_in_one():
+    ranked = rrf([["a", "b", "c"], ["c", "d"]])
+    ids = [item for item, _ in ranked]
+    assert ids[0] == "c"  # 3e + 1er > 1er seul
+    assert set(ids) == {"a", "b", "c", "d"}
+
+
+def test_rrf_exact_scores():
+    scores = dict(rrf([["a", "b"], ["b"]], k=60))
+    assert scores["a"] == pytest.approx(1 / 61)
+    assert scores["b"] == pytest.approx(1 / 62 + 1 / 61)
+
+
+def test_rrf_empty_lists():
+    assert rrf([[], []]) == []
+    assert [i for i, _ in rrf([["x", "y"], []])] == ["x", "y"]
+
+
+# 7. Regroupement
+def test_group_max_three_extracts_and_k_fiches_sorted():
+    ranked = [(f"F1#{i}", 1.0 - i / 100) for i in range(5)]  # 5 morceaux de F1, les meilleurs
+    ranked += [("F2#1", 0.5), ("F3#1", 0.7), ("F4#1", 0.6), ("F5#1", 0.4), ("F6#1", 0.3), ("F7#1", 0.2)]
+    fiche_of = {cid: cid.split("#")[0] for cid, _ in ranked}
+    groups = group_by_fiche(ranked, fiche_of, k=5)
+    assert [g[0] for g in groups] == ["F1", "F3", "F4", "F2", "F5"]
+    assert groups[0][2] == ["F1#0", "F1#1", "F1#2"]
+    assert all(len(extracts) <= 3 for _, _, extracts in groups)
+    assert [g[1] for g in groups] == sorted([g[1] for g in groups], reverse=True)
+
+
+def test_group_fiche_score_is_best_chunk_score():
+    groups = group_by_fiche([("F1#2", 0.2), ("F1#1", 0.9)], {"F1#1": "F1", "F1#2": "F1"})
+    assert groups == [("F1", 0.9, ["F1#1", "F1#2"])]
+
+
+def test_or_query():
+    assert or_query("troubles voisinage tapage nocturne") == "troubles or voisinage or tapage or nocturne"
+    assert or_query('  "APL"  or - ') == "APL"
+    assert or_query("") == ""
+
+
+# Orchestration
+class FakeConn:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def test_search_uses_corrected_question_for_vectors_and_keywords_for_fulltext(monkeypatch):
+    seen = {}
+    reformulation = Reformulation("Mon voisin fait du bruit la nuit, que faire ?",
+                                  "troubles voisinage tapage nocturne", False)
+
+    def fake_embed(texts):
+        seen["embed"] = list(texts)
+        return [[0.1] * 1024]
+
+    monkeypatch.setattr(search_mod, "fulltext_search",
+                        lambda conn, kw, limit=30: seen.setdefault("fulltext", kw) and ["F76#0002", "F2#0001"])
+    monkeypatch.setattr(search_mod, "vector_search", lambda conn, emb, limit=30: ["F2#0001", "F3#0001"])
+    monkeypatch.setattr(search_mod, "load_chunks", lambda conn, ids: {
+        cid: Chunk(cid, cid.split("#")[0], 1, "chapitre", "T", "texte", 1, "h") for cid in ids})
+    monkeypatch.setattr(search_mod, "load_fiches", lambda conn, ids: {
+        fid: (f"Titre {fid}", f"https://x/{fid}", date(2026, 1, 1)) for fid in ids})
+
+    result_reformulation, results = search_mod.search(
+        "mon voisin fai du bruit la nuit", connect=FakeConn, reformulate_fn=lambda q: reformulation,
+        embed_fn=fake_embed,
+    )
+    assert result_reformulation is reformulation
+    assert seen["embed"] == ["Mon voisin fait du bruit la nuit, que faire ?"]
+    assert seen["fulltext"] == "troubles voisinage tapage nocturne"
+    assert results[0].fiche_id == "F2"  # présent dans les deux listes
+    assert {r.fiche_id for r in results} == {"F2", "F76", "F3"}
+    assert results[0].titre == "Titre F2" and results[0].extraits[0].id == "F2#0001"

@@ -11,7 +11,7 @@ Voir [AGENTS.md](AGENTS.md) pour les règles, la stack, la structure et les conv
 | Module | Rôle | État |
 |---|---|---|
 | A – `ingestion/` | Flux XML DILA → `fiches.jsonl` normalisé | ✅ fait (J3) |
-| B – `index/` | Découpage, embeddings `mistral-embed`, recherche hybride | 🟡 base Neon (J4), découpage + embeddings (J5) faits ; recherche (J6) à faire |
+| B – `index/` | Découpage, embeddings `mistral-embed`, recherche hybride | ✅ base Neon (J4), découpage + embeddings (J5), recherche hybride (J6) |
 | C – `agent/` | Orchestration Mistral, format de réponse, citations | à faire |
 | D – `tools/` | Outil Annuaire de l'administration | à faire |
 | E – `web/` | API FastAPI + PWA | à faire |
@@ -66,6 +66,7 @@ uv run python -m agent_admin.index build --dry-run   # découpage + coût estim�
 uv run python -m agent_admin.index build --limit 50  # essai sur 50 fiches
 uv run python -m agent_admin.index build             # tout le corpus (incrémental, reprise possible)
 uv run python -m agent_admin.index stats             # fiches, morceaux par type, embeddings manquants, taille de la base
+uv run python -m agent_admin.index search "Mon voisin fait du bruit la nuit, que faire ?"
 ```
 
 `build` synchronise la table `fiches`, découpe chaque fiche en morceaux
@@ -92,9 +93,25 @@ séparés par « / » (ex. `… > En France > Vous rendre au lieu… / Suivre l'
 
 Schéma : [index/schema.sql](src/agent_admin/index/schema.sql).
 
-**Point ouvert (décision reportée à J21)** : la base occupe déjà 429 Mo. Vérifier la
-limite de stockage de l'offre Neon ; piste possible : vecteurs en demi-précision
-(`halfvec`), ce qui modifierait le schéma de la spec.
+**Point ouvert (décision reportée à J21)** : la base occupe déjà 429 Mo, pour une
+limite de 1 Go par projet sur l'offre gratuite Neon. Piste possible : vecteurs en
+demi-précision (`halfvec`), ce qui modifierait le schéma de la spec.
+
+## Recherche (module B, J6)
+
+`search(question, k=5)` ([search.py](src/agent_admin/index/search.py)) :
+
+1. **Reformulation** par Mistral Small en JSON ([reformulate.py](src/agent_admin/index/reformulate.py)) :
+   question corrigée, mots-clés administratifs, `pour_un_proche` (mode aidant).
+   En cas d'échec, la question brute est utilisée (`brute=True`), sans planter.
+2. **Deux recherches** : vectorielle sur la question corrigée (30 morceaux, distance
+   cosinus) et plein texte sur les mots-clés (30 morceaux, `ts_rank`). Les mots-clés sont
+   reliés par « or » : un morceau n'a pas besoin de les contenir tous.
+3. **Fusion RRF** (`1 / (60 + rang)`), puis **regroupement par fiche** : 5 fiches,
+   3 extraits au plus chacune.
+
+Résultats sur les 4 questions du brouillon : voir
+[evals/questions_brouillon.md](evals/questions_brouillon.md). Temps de réponse : 1,6 à 3,5 s.
 
 ## Documentation
 

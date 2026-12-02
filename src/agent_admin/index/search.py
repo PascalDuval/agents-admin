@@ -1,0 +1,163 @@
+"""Recherche hybride : reformulation, recherche vectorielle + plein texte, fusion RRF, regroupement par fiche."""
+
+from __future__ import annotations
+
+import time
+from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from typing import Any
+
+import psycopg
+from pgvector import Vector
+
+from agent_admin import db, llm
+from agent_admin.index.models import Chunk, SearchResult
+from agent_admin.index.reformulate import Reformulation, reformulate
+
+RRF_K = 60
+CANDIDATES = 30  # morceaux retenus par chaque recherche
+DEFAULT_K = 5  # fiches renvoyées
+MAX_EXTRACTS = 3  # extraits par fiche
+
+
+# --- Fonctions pures -------------------------------------------------------------------
+
+def rrf(rankings: Sequence[Sequence[str]], k: int = RRF_K) -> list[tuple[str, float]]:
+    """Fusion par rang réciproque : score = somme sur les listes de 1 / (k + rang), rang à partir de 1.
+
+    Renvoie (identifiant, score) du meilleur au moins bon ; à égalité, ordre de première apparition.
+    """
+    scores: dict[str, float] = {}
+    for ranking in rankings:
+        for rank, item in enumerate(ranking, start=1):
+            scores[item] = scores.get(item, 0.0) + 1.0 / (k + rank)
+    order = {item: i for i, item in enumerate(dict.fromkeys(i for r in rankings for i in r))}
+    return sorted(scores.items(), key=lambda kv: (-kv[1], order[kv[0]]))
+
+
+def group_by_fiche(ranked: Sequence[tuple[str, float]], fiche_of: dict[str, str], k: int = DEFAULT_K,
+                   max_extracts: int = MAX_EXTRACTS) -> list[tuple[str, float, list[str]]]:
+    """Regroupe les morceaux classés par fiche.
+
+    Score d'une fiche = meilleur score de ses morceaux. Renvoie au plus ``k`` fiches,
+    triées par score, chacune avec au plus ``max_extracts`` identifiants de morceaux
+    (du plus pertinent au moins pertinent) : (fiche_id, score, [chunk_id…]).
+    """
+    groups: dict[str, tuple[float, list[str]]] = {}
+    for chunk_id, score in sorted(ranked, key=lambda kv: -kv[1]):
+        fiche_id = fiche_of[chunk_id]
+        best, extracts = groups.setdefault(fiche_id, (score, []))
+        if len(extracts) < max_extracts:
+            extracts.append(chunk_id)
+    ordered = sorted(groups.items(), key=lambda kv: -kv[1][0])[:k]
+    return [(fiche_id, best, extracts) for fiche_id, (best, extracts) in ordered]
+
+
+def or_query(keywords: str) -> str:
+    """Requête websearch en « OU » : un morceau n'a pas besoin de contenir tous les mots-clés."""
+    words = [w for w in keywords.replace('"', " ").split() if w.lower() != "or" and w != "-"]
+    return " or ".join(words)
+
+
+# --- Accès à la base -------------------------------------------------------------------
+
+def vector_search(conn: psycopg.Connection, embedding: list[float], limit: int = CANDIDATES) -> list[str]:
+    """Identifiants des morceaux les plus proches (distance cosinus, index HNSW)."""
+    rows = conn.execute(
+        "SELECT id FROM chunks WHERE embedding IS NOT NULL ORDER BY embedding <=> %s LIMIT %s",
+        (Vector(embedding), limit),
+    ).fetchall()
+    return [row[0] for row in rows]
+
+
+def fulltext_search(conn: psycopg.Connection, keywords: str, limit: int = CANDIDATES) -> list[str]:
+    """Identifiants des morceaux les mieux classés en plein texte (ts_rank, dictionnaire français)."""
+    query = or_query(keywords)
+    if not query:
+        return []
+    rows = conn.execute(
+        "SELECT id FROM chunks, websearch_to_tsquery('french', %s) AS q "
+        "WHERE tsv @@ q ORDER BY ts_rank(tsv, q) DESC, id LIMIT %s",
+        (query, limit),
+    ).fetchall()
+    return [row[0] for row in rows]
+
+
+def load_chunks(conn: psycopg.Connection, chunk_ids: Sequence[str]) -> dict[str, Chunk]:
+    """Relit des morceaux par identifiant."""
+    rows = conn.execute(
+        "SELECT id, fiche_id, ordre, type, chemin, texte, nb_mots, hash, services, refs "
+        "FROM chunks WHERE id = ANY(%s)", (list(chunk_ids),),
+    ).fetchall()
+    return {r[0]: Chunk(id=r[0], fiche_id=r[1], ordre=r[2], type=r[3], chemin=r[4], texte=r[5], nb_mots=r[6],
+                        hash=r[7], services=r[8] or [], references=r[9] or []) for r in rows}
+
+
+def load_fiches(conn: psycopg.Connection, fiche_ids: Sequence[str]) -> dict[str, tuple[str, str, Any]]:
+    """(titre, url, date_maj) des fiches indiquées."""
+    rows = conn.execute("SELECT id, titre, url, date_maj FROM fiches WHERE id = ANY(%s)",
+                        (list(fiche_ids),)).fetchall()
+    return {r[0]: (r[1], r[2], r[3]) for r in rows}
+
+
+# --- Fonction publique -----------------------------------------------------------------
+
+@dataclass
+class Timings:
+    """Durées (secondes) des étapes de la dernière recherche."""
+
+    reformulation: float = 0.0
+    recherches: float = 0.0
+    total: float = 0.0
+    details: dict[str, float] = field(default_factory=dict)
+
+
+last_timings = Timings()
+
+
+def search(question: str, k: int = DEFAULT_K,
+           connect: Callable[[], psycopg.Connection] = db.connect,
+           reformulate_fn: Callable[[str], Reformulation] = reformulate,
+           embed_fn: Callable[[Sequence[str]], list[list[float]]] | None = None,
+           ) -> tuple[Reformulation, list[SearchResult]]:
+    """Recherche les fiches les plus pertinentes pour une question.
+
+    1. reformulation (Mistral Small) ; 2. embedding de la question corrigée en parallèle
+    de la recherche plein texte, puis recherche vectorielle ; 3. fusion RRF ;
+    4. regroupement par fiche (``k`` fiches, 3 extraits au plus).
+    """
+    global last_timings
+    embed = embed_fn or llm.embed_with_retry
+    start = time.perf_counter()
+    reformulation = reformulate_fn(question)
+    after_reformulation = time.perf_counter()
+
+    with connect() as conn, ThreadPoolExecutor(max_workers=1) as pool:
+        embedding_future = pool.submit(lambda: embed([reformulation.question_corrigee])[0])
+        t0 = time.perf_counter()
+        text_ids = fulltext_search(conn, reformulation.requete_recherche)
+        t_fulltext = time.perf_counter() - t0
+        embedding = embedding_future.result()
+        t_embed_wait = time.perf_counter() - t0
+        t1 = time.perf_counter()
+        vector_ids = vector_search(conn, embedding)
+        t_vector = time.perf_counter() - t1
+
+        ranked = rrf([vector_ids, text_ids])
+        chunks = load_chunks(conn, [cid for cid, _ in ranked])
+        groups = group_by_fiche([(c, s) for c, s in ranked if c in chunks],
+                                {cid: ch.fiche_id for cid, ch in chunks.items()}, k=k)
+        fiches = load_fiches(conn, [fiche_id for fiche_id, _, _ in groups])
+
+    results = [
+        SearchResult(fiche_id=fiche_id, titre=fiches[fiche_id][0], url=fiches[fiche_id][1],
+                     date_maj=fiches[fiche_id][2], score=score, extraits=[chunks[c] for c in extract_ids])
+        for fiche_id, score, extract_ids in groups if fiche_id in fiches
+    ]
+    end = time.perf_counter()
+    last_timings = Timings(
+        reformulation=after_reformulation - start, recherches=end - after_reformulation, total=end - start,
+        details={"plein texte": t_fulltext, "embedding (attente)": t_embed_wait, "vectorielle": t_vector},
+    )
+    return reformulation, results
