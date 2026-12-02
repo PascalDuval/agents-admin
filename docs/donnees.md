@@ -61,7 +61,7 @@ Le titre du `Cas` ou de la `Situation` est la seule information lisible : **90 %
 - Pas de date « vérifié le » dans le XML : on n'a que `dc:date` (préfixe `modified ` à retirer).
 - Les liens `LienInterne` ne contiennent qu'un ID. URL d'une fiche : `https://www.service-public.gouv.fr/particuliers/vosdroits/<ID>` ; pour une ressource R, lire `R*.xml/@spUrl` ou `ServiceEnLigne/@URL`. Les anciens ID sont listés dans `redirections.xml`. Les images (`I*.jpg`) ne sont pas fournies.
 - Tailles très variables : médiane de 1 090 mots par fiche, mais **178 fiches dépassent 5 000 mots** (au-delà de la limite de ~8 000 tokens de `mistral-embed`). Le maximum est de 61 000 mots (une fiche « Comment faire si »), et un seul chapitre atteint 24 000 mots.
-- Console Windows en cp1252 : lancer Python avec `PYTHONUTF8=1`.
+- Console Windows en cp1252 : les lignes de commande du projet forcent la sortie en UTF-8 (`agent_admin.console.use_utf8_output()`). Pour un script ponctuel, lancer Python avec `PYTHONUTF8=1`.
 
 ## Recommandation de découpage
 
@@ -71,3 +71,11 @@ Le titre du `Cas` ou de la `Situation` est la seule information lisible : **90 %
 - **Un morceau « résumé » par fiche** (`dc:title` + `dc:description` + `Introduction`). Une question-réponse de moins de ~800 mots forme **un seul morceau**.
 - **Métadonnées de chaque morceau** : ID de la fiche, `spUrl`, `dc:date`, thème, chemin de sections, liens (`ServiceEnLigne`, `Reference`) présents dans le morceau. Elles servent aux citations sans réinjecter le XML.
 - **Exclure** les Recherches guidées, les Dossiers et Thèmes (qu'on garde pour la navigation), ainsi que les fichiers R (servant seulement à résoudre les liens). Garder les doublons entre onglets : l'en-tête les rend distincts.
+
+## Contrôle manuel (J4)
+
+Contrôle manuel du 02/12/2026 : **F1341, F12006, F265 conformes au site** (titre, URL, `date_maj`, arbre situations / chapitres / cas de `fiches.jsonl` comparés à la page Service-Public).
+
+- **F1341** (`date_maj` 2026-04-08) : situations France / étranger, 5 chapitres chacune, cas passeport sur 2 niveaux. La coquille « Date d’expration » (branche France) vient du flux DILA, pas de l'ingestion.
+- **F12006** (`date_maj` 2026-07-01) : situations Caf / MSA presque identiques (seul « Comment demander l'APL ? » diffère côté MSA, avec un niveau de cas en plus). Pour la recherche, les morceaux ne seront distingués que par l'en-tête de chemin.
+- **F265** (`date_maj` 2026-08-29) : pas de situation, chapitres directement à la racine, deux `SousChapitre` (appels et courriels frauduleux).
