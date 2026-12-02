@@ -15,7 +15,7 @@ Voir [AGENTS.md](AGENTS.md) pour les règles, la stack, la structure et les conv
 | C – `agent/` | Orchestration Mistral, format de réponse, citations | à faire |
 | D – `tools/` | Outil Annuaire de l'administration | à faire |
 | E – `web/` | API FastAPI + PWA | à faire |
-| F – `evals/` | Jeu de questions et évaluation | brouillon |
+| F – `evals/` | Jeu de questions et évaluation | 29 questions annotées (J7) |
 
 ## Installation
 
