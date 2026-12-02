@@ -49,6 +49,14 @@ def fiche_row(data: dict[str, Any]) -> tuple[Any, ...]:
     )
 
 
+def fiche_stats(conn: psycopg.Connection) -> tuple[list[tuple[str, int]], int, str | None]:
+    """Renvoie (nombre de fiches par type, total, version de l'extension vector)."""
+    by_type = conn.execute("SELECT type, count(*) FROM fiches GROUP BY type ORDER BY 2 DESC, 1").fetchall()
+    total = conn.execute("SELECT count(*) FROM fiches").fetchone()[0]
+    row = conn.execute("SELECT extversion FROM pg_extension WHERE extname = 'vector'").fetchone()
+    return by_type, total, row[0] if row else None
+
+
 def read_fiches(path: Path) -> Iterator[dict[str, Any]]:
     """Lit fiches.jsonl ligne par ligne."""
     with path.open(encoding="utf-8") as handle:

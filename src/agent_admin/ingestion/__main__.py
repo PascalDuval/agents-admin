@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from agent_admin.console import use_utf8_output
 from agent_admin.ingestion.download import download_archive
 from agent_admin.ingestion.models import Fiche
 from agent_admin.ingestion.parse import parse_fiche, parse_ressource
@@ -149,8 +150,7 @@ def print_summary(report: dict[str, Any], out_dir: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     """Point d'entrée en ligne de commande."""
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(errors="replace")
+    use_utf8_output()
     parser = argparse.ArgumentParser(description="Ingestion des fiches Service-Public (flux DILA v3.5).")
     parser.add_argument("--zip", type=Path, default=DEFAULT_ZIP, help="archive ZIP du flux")
     parser.add_argument("--download", action="store_true", help="télécharger d'abord la dernière archive")

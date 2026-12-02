@@ -13,7 +13,10 @@ Agent conversationnel qui répond aux questions des particuliers sur les démarc
 ## Stack (100 % Mistral pour l'IA)
 
 - Python 3.12, gestion des dépendances avec `uv`
-- PostgreSQL 16 + pgvector, lancé via `docker compose`
+- PostgreSQL hébergé sur Neon (région UE, Francfort ; PostgreSQL 18 + extension `vector` 0.8.7), sans Docker
+  - Connexion via `DATABASE_URL` dans `.env` (jamais commitée, jamais affichée en entier : utiliser `db.masked_url()`)
+  - Accès Python : `psycopg` (v3) + `pgvector`, via `src/agent_admin/db.py`
+  - Schéma : `src/agent_admin/index/schema.sql`
 - IA : API Mistral via le SDK Python officiel `mistralai`
   - Génération des réponses : modèle Mistral Large (alias `mistral-large-latest`)
   - Tâches simples (reformulation, classement hors périmètre) : Mistral Small (alias `mistral-small-latest`)
@@ -52,6 +55,7 @@ docs/          # notes de conception et specs des modules
 - Chaque module a ses tests dans `tests/<module>/`.
 - Ne jamais modifier `evals/questions.jsonl` sans qu'on le demande explicitement : c'est la référence d'évaluation.
 - Avant de terminer une tâche : `uv run pytest` doit passer.
+- Toute nouvelle ligne de commande (`__main__.py`) appelle `use_utf8_output()` (module `agent_admin.console`) en premier, pour que les accents s'affichent correctement.
 
 ## Règles d'interface (PWA)
 
@@ -67,10 +71,16 @@ docs/          # notes de conception et specs des modules
 ## Commandes
 
 ```
-docker compose up -d          # démarrer Postgres + pgvector
-uv sync                       # installer les dépendances
-uv run pytest                 # lancer les tests
+uv sync                                       # installer les dépendances
+uv run pytest                                 # lancer les tests (intégration ignorée sans DATABASE_URL)
+uv run pytest -m integration                  # seulement les tests sur la vraie base
+uv run python -m agent_admin.ingestion        # flux DILA -> data/processed/fiches.jsonl
+uv run python -m agent_admin.index init       # créer le schéma (relançable sans erreur)
+uv run python -m agent_admin.index load-fiches  # charger les fiches en base
+uv run python -m agent_admin.index stats      # fiches par type + version de vector
 ```
+
+Accents dans le terminal : chaque ligne de commande appelle `console.use_utf8_output()` au démarrage (sortie en UTF-8, même dans le terminal Windows).
 
 ## Méthode de travail
 
