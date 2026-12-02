@@ -4,6 +4,7 @@ Tous les appels au modèle passent par ce module, pour pouvoir les simuler
 facilement dans les tests (monkeypatch de ``get_client``, ``chat`` ou ``embed``).
 """
 
+import time
 from collections.abc import Sequence
 from functools import cache
 from typing import Any
@@ -38,3 +39,42 @@ def embed(texts: Sequence[str]) -> list[list[float]]:
         return []
     response = get_client().embeddings.create(model=config.MODEL_EMBED, inputs=list(texts))
     return [item.embedding for item in response.data]
+
+
+MAX_ATTEMPTS = 5
+BASE_DELAY_SECONDS = 2.0
+_sleep = time.sleep  # remplacé dans les tests
+
+
+class EmbeddingError(RuntimeError):
+    """Échec définitif du calcul des embeddings (après plusieurs réessais)."""
+
+
+def is_retryable(error: Exception) -> bool:
+    """Vrai pour une limite de débit (429), une erreur serveur (5xx) ou une coupure réseau."""
+    status = getattr(error, "status_code", None)
+    if isinstance(status, int):
+        return status == 429 or status >= 500
+    names = {cls.__name__ for cls in type(error).__mro__}
+    return bool(names & {"NoResponseError", "TransportError", "TimeoutException", "ConnectionError",
+                         "TimeoutError"})
+
+
+def embed_with_retry(texts: Sequence[str]) -> list[list[float]]:
+    """Comme ``embed``, avec réessais et attente croissante (2 s, 4 s, 8 s…) sur 429, 5xx et réseau.
+
+    Lève EmbeddingError après 5 échecs consécutifs, ou tout de suite pour une autre erreur.
+    """
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            return embed(texts)
+        except Exception as error:  # noqa: BLE001 - tri ci-dessous
+            if not is_retryable(error):
+                raise EmbeddingError(f"Erreur de l'API Mistral (embeddings), sans réessai : {error}") from error
+            if attempt == MAX_ATTEMPTS:
+                raise EmbeddingError(
+                    f"L'API Mistral (embeddings) a échoué {MAX_ATTEMPTS} fois de suite ; arrêt. "
+                    f"Dernière erreur : {error}. Relancez la commande plus tard : elle reprendra là où elle s'est arrêtée."
+                ) from error
+            _sleep(BASE_DELAY_SECONDS * 2 ** (attempt - 1))
+    raise AssertionError("inatteignable")

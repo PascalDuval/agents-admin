@@ -57,3 +57,52 @@ def test_init_twice_then_load_all_fiches(tmp_path: Path) -> None:
     finally:
         with db.connect() as conn:
             conn.execute("DELETE FROM fiches WHERE id LIKE 'ZTEST%'")
+
+
+def _fiche_with_body(identifier: str, chapter_text: str) -> dict:
+    fiche = _fiche(identifier, f"Fiche {identifier}")
+    fiche["corps"] = [{"type": "texte", "titre": None, "texte": "", "condition": None, "enfants": [
+        {"type": "chapitre", "titre": "Chapitre unique", "texte": chapter_text, "condition": None, "enfants": []},
+    ]}]
+    return fiche
+
+
+def test_build_limit_then_incremental(tmp_path: Path, monkeypatch) -> None:
+    from agent_admin import llm
+    from agent_admin.index.build import run_build
+
+    calls: list[int] = []
+
+    def fake_embed(texts):
+        calls.append(len(texts))
+        return [[0.01] * 1024 for _ in texts]
+
+    monkeypatch.setattr(llm, "embed", fake_embed)
+    text = " ".join(f"mot{i}" for i in range(80))
+    fiches = [_fiche_with_body(f"ZTEST{i}", text) for i in range(3)]
+    path = tmp_path / "fiches.jsonl"
+    _write(path, fiches)
+
+    assert main(["init"]) == 0
+    try:
+        with db.connect() as conn:
+            first = run_build(conn, path, limit=3, batch_size=4, log=lambda _: None)
+            assert first.fiches == 3 and first.created == 6 and first.embedded == 6
+            assert calls == [4, 2]  # par lots de 4
+
+            second = run_build(conn, path, limit=3, log=lambda _: None)
+            assert second.unchanged == 6 and second.embedded == 0  # rien à revectoriser
+
+            fiches[0]["corps"][0]["enfants"][0]["texte"] = text + " ajout"
+            _write(path, fiches)
+            third = run_build(conn, path, limit=3, log=lambda _: None)
+            assert third.modified == 1 and third.embedded == 1
+
+            missing = conn.execute(
+                "SELECT count(*) FROM chunks WHERE fiche_id LIKE 'ZTEST%' AND embedding IS NULL"
+            ).fetchone()[0]
+            assert missing == 0
+        assert main(["build", "--fichier", str(path), "--limit", "3"]) == 0  # la CLI aussi
+    finally:
+        with db.connect() as conn:
+            conn.execute("DELETE FROM fiches WHERE id LIKE 'ZTEST%'")  # morceaux supprimés par cascade

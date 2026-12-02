@@ -11,7 +11,7 @@ Voir [AGENTS.md](AGENTS.md) pour les règles, la stack, la structure et les conv
 | Module | Rôle | État |
 |---|---|---|
 | A – `ingestion/` | Flux XML DILA → `fiches.jsonl` normalisé | ✅ fait (J3) |
-| B – `index/` | Découpage, embeddings `mistral-embed`, recherche hybride | 🟡 base Neon + table `fiches` (J4) ; découpage et embeddings (J5), recherche (J6) à faire |
+| B – `index/` | Découpage, embeddings `mistral-embed`, recherche hybride | 🟡 base Neon (J4), découpage + embeddings (J5) faits ; recherche (J6) à faire |
 | C – `agent/` | Orchestration Mistral, format de réponse, citations | à faire |
 | D – `tools/` | Outil Annuaire de l'administration | à faire |
 | E – `web/` | API FastAPI + PWA | à faire |
@@ -60,14 +60,41 @@ PostgreSQL hébergé sur [Neon](https://neon.tech) (région UE, Francfort), avec
 jamais affichée en entier.
 
 ```
-uv run python -m agent_admin.index init         # créer l'extension, les tables et les index (relançable)
-uv run python -m agent_admin.index load-fiches  # charger data/processed/fiches.jsonl (insertion ou mise à jour par id)
-uv run python -m agent_admin.index stats        # fiches par type + version de l'extension vector
+uv run python -m agent_admin.index init              # créer l'extension, les tables et les index (relançable)
+uv run python -m agent_admin.index load-fiches       # charger seulement les fiches (sans morceaux)
+uv run python -m agent_admin.index build --dry-run   # découpage + coût estimé, sans API ni base
+uv run python -m agent_admin.index build --limit 50  # essai sur 50 fiches
+uv run python -m agent_admin.index build             # tout le corpus (incrémental, reprise possible)
+uv run python -m agent_admin.index stats             # fiches, morceaux par type, embeddings manquants, taille de la base
 ```
 
-État au 02/12/2026 : 2 910 fiches en base (1 497 fiches d'information, 1 376
-questions-réponses, 22 « Comment faire si », 15 fiches avec liens externes),
-extension `vector` 0.8.7. Schéma : [index/schema.sql](src/agent_admin/index/schema.sql).
+`build` synchronise la table `fiches`, découpe chaque fiche en morceaux
+([chunking.py](src/agent_admin/index/chunking.py), règles dans
+[docs/spec-module-B.md](docs/spec-module-B.md)), puis ne vectorise que les morceaux
+nouveaux ou modifiés (comparaison du hash SHA-256). Relancer après une interruption
+reprend là où le traitement s'était arrêté. Sans `--limit`, les fiches disparues du
+fichier sont supprimées (refus si plus de la moitié des fiches devaient disparaître).
+
+En-tête de chaque morceau : `Titre > Situation > Chapitre > Cas`. Quand de petits
+morceaux sont fusionnés, l'en-tête donne le chemin commun puis les titres fusionnés
+séparés par « / » (ex. `… > En France > Vous rendre au lieu… / Suivre l'avancement…`).
+
+État au 02/12/2026 (archive DILA du 30/11/2026) :
+
+| | |
+|---|---|
+| Fiches | 2 910 (1 497 information, 1 376 questions-réponses, 22 « Comment faire si », 15 liens externes) |
+| Morceaux | 25 406 : 17 343 chapitre, 3 725 cas, 2 910 resume, 864 qr, 564 paragraphe |
+| Taille moyenne | 219 mots (max 815) ; aucun morceau au-dessus de 1 500 tokens estimés |
+| Embeddings | 25 406 / 25 406 (`mistral-embed`, 1 024 dimensions) |
+| Coût du build complet | ≈ 7,7 millions de tokens, ≈ 0,77 $ |
+| Taille de la base | 429 Mo (dont 212 Mo d'index sur `chunks`) |
+
+Schéma : [index/schema.sql](src/agent_admin/index/schema.sql).
+
+**Point ouvert (décision reportée à J21)** : la base occupe déjà 429 Mo. Vérifier la
+limite de stockage de l'offre Neon ; piste possible : vecteurs en demi-précision
+(`halfvec`), ce qui modifierait le schéma de la spec.
 
 ## Documentation
 
