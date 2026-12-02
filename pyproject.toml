@@ -9,6 +9,8 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "mistralai>=3.9.0",
+    "pgvector>=0.5.1",
+    "psycopg[binary]>=3.3.9",
     "python-dotenv>=1.2.4",
 ]
 
@@ -19,4 +21,9 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+markers = [
+    "integration: tests sur une vraie base (ignorés si DATABASE_URL est absente)",
 ]
