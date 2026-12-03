@@ -1,0 +1,62 @@
+# Journal des sessions (conversation avec Claude, 20/11 → 02/12/2026)
+
+Résumé détaillé de la conversation de pilotage menée avec Claude (claude.ai, projet « dev »). Le transcript brut n'est pas exportable par Claude ; ce journal le remplace. Pour garder le transcript, l'exporter soi-même depuis claude.ai (Paramètres → Confidentialité → Exporter les données) avant de quitter l'ancien compte.
+
+## Phase 0 – Cadrage (20 → 27/11)
+
+- Idées explorées : projets crypto + IA, agents. Retenu : **agent pour les démarches administratives françaises**, en 3 paliers (répondre / préparer / agir). La crypto n'est gardée que pour l'option preuve d'envoi (ancrage blockchain en complément d'eIDAS) et le paiement au résultat (palier 3).
+- Commentaires de Pascal intégrés aux specs : public prioritaire = personnes peu à l'aise avec le numérique + aidants ; « garder 90 % » comme seuil d'acceptation ; « garder les deux options » (eIDAS + blockchain).
+- Organisation : solo, 3 h/jour, lundi-vendredi. Trello envisagé puis remplacé par **Google Agenda** (créneaux 9 h 30 – 12 h 30, déplaçables à la main, rappel popup 15 min).
+- Changement de stack : **uniquement Mistral** pour l'IA de l'appli (Large, Small, embed, OCR, Voxtral). FastAPI conservé (cacher la clé, recherche côté serveur). RAG intégré de l'API Agents Mistral écarté (contrôle des citations).
+- Interface : beaucoup d'utilisateurs sur Android → **PWA mobile-first** (pas de Play Store au palier 1 ; emballage Play au palier 2). Maquette 3 écrans dessinée dans le doc de specs.
+- Outil de dev : Claude Code dans VS Code (Mistral Vibe possible). `AGENTS.md` = référence commune, `CLAUDE.md` contient `@AGENTS.md`.
+
+## J1 – 30/11 – Environnement
+
+- Python absent (`python` non reconnu) → installé via **uv** (`uv python install 3.12`). Docker non installé et non nécessaire (base hébergée choisie au J4).
+- Pascal ne voulait pas déplacer le dépôt hors de OneDrive → venv hors OneDrive via variable utilisateur `UV_PROJECT_ENVIRONMENT=C:\Users\karap\.venvs\agent-admin` (redémarrer VS Code pour la prendre en compte).
+- Mistral : erreur 402 `billing_no_api_budget_configured` (le plan gratuit « Experiment » n'existe plus) → activation **API Pay-As-You-Go** dans l'admin Mistral, achat d'environ 10 € de crédits, plafond mensuel 11 €, **opt-out entraînement** demandé. Puis `uv run python -m agent_admin.smoke` → « Connexion OK ».
+- Commits faits par Claude Code (Pascal lui demande de committer/pusher).
+
+## J2 – 30/11 – Données
+
+- Flux DILA « Fiches pratiques Particuliers » v3.5 (ressource data.gouv 0ed10f28-d197-4324-97b3-037f625095ac, ZIP malgré l'extension `.download`). Schémas et PDF de présentation (`docs/presentation_fiches_dila.pdf`).
+- Jeu « fiches vectorisées » tiers écarté : vecteurs non Mistral (on ne peut pas mélanger les espaces d'embedding), fraîcheur, métadonnées incomplètes.
+- Les deux API de la page « Base de données locales » = API Annuaire et API Compétence géographique → retenues pour le module D (J14).
+- Livrables : `docs/donnees.md` (Claude Code), `docs/spec-module-A.md` (Claude).
+
+## J3 – 30/11 – Module A (ingestion)
+
+- 2 910 fiches, 0 erreur → `data/processed/fiches.jsonl` (~44 Mo), `ressources.json`, `rapport_ingestion.json`. Fixtures de test F11601, F1225, F1341, F34300, F99999_casse, R45668.
+- Démo naïve sur 4 questions (déménagement, retraite, bruit, loyer de la mère) → `evals/questions_brouillon.md`.
+
+## J4 – 02/12 – Base de données
+
+- **Neon** (Postgres gratuit, 1 Go/projet, AWS eu-central-1 Francfort, endpoint pooler, pgvector 0.8.7) préféré à Supabase (500 Mo, pause après une semaine d'inactivité) et à Docker local (Pascal veut un minimum d'installations). Ignorer l'invite d'onboarding Neon (Node/npm), copier seulement la chaîne de connexion.
+- ⚠️ Pascal a collé la chaîne de connexion avec mot de passe dans la conversation → **réinitialiser le mot de passe Neon** (non fait à ce jour) et mettre à jour `.env`.
+- `index init`, `load-fiches`, `stats` OK : 2 910 fiches en base. Contrôle manuel de 3 fiches (F1341, F12006, F265) contre le site : **non fait**.
+
+## J5 – 02/12 – Module B (découpage + embeddings)
+
+- 25 406 morceaux ; coût embeddings ~0,77 $ ; base 429 Mo. Option halfvec gardée en réserve (si on approche 1 Go).
+- Bug F1341#0004 : en-tête qui perdait les titres de chapitre après fusion de petits morceaux → règle : un morceau fusionné liste tous ses titres séparés par « / ».
+- Claude Code a affirmé que la limite Neon gratuite est 0,5 Go → faux, c'est 1 Go par projet. Pascal a décidé de laisser le sujet de côté (surveillance au J21).
+- Section « Mesures réelles (J5, 02/12/2026) » ajoutée à `docs/spec-module-B.md`.
+
+## J6 – 02/12 – Recherche hybride
+
+- Pipeline : reformulation Mistral Small (JSON `question_corrigee`, `requete_recherche`, `pour_un_proche`) → vecteurs top 30 + plein texte français `websearch_to_tsquery` top 30 → fusion RRF k=60 → regroupement par fiche (top 5 fiches, ≤ 3 extraits chacune).
+- Résultats : déménagement F14128 1er ✅ ; bruit F612 1er ✅ ; loyer de la mère F38581 dans le top 5 ✅ ; **retraite ❌** (F17904 absente du top 5) → J10.
+- Idées notées pour J10 : plusieurs requêtes par question, reclassement Mistral des 20 premiers, orientation via API Annuaire quand aucune fiche ne répond (conception J10, branchement J15).
+
+## J7 – 02/12 – Jeu de test (29 questions)
+
+- 25 questions candidates annotées par Pascal dans `evals/questions_candidates_J7.md` (sauvegarde `scratch/questions_candidates_J7.backup.md`) + 4 du brouillon → `evals/questions.jsonl` Q001–Q029.
+- Répartition des 25 : 15 normales, 7 formulations d'aidant, 3 avec fautes. (Erreur de Claude : il avait compté 7 aidants au lieu de 6 ; Q19 transformée en question d'aidant.)
+- Corrections faites : 11 lignes coupées et une Q25 en double ; réponses attendues de Q8 et Q9 réécrites (elles ne reprenaient que l'intro de fiche) ; Q4 « d'au moins 6 mois » → « de moins de 6 mois » (**à vérifier sur le site**) ; faute de Q2.
+- Conventions d'annotation fixées (voir `conventions.md`). Notes ajoutées à l'agenda : J11 (synthèse multi-fiches, Q22 Apa), J12 (pertinence des sources), J13 (France/étranger, zones, aidant, congé de proche aidant F16920), J14 (3 API annuaire), J21 (taille Neon), J24 (usage commercial DILA).
+- Commits : « J7 : jeu de test de 29 questions annotées », « J7 : README, état du module F ».
+
+## 02/12 au soir – Sauvegarde de reprise
+
+- Création de `docs/specifications.md` et `docs/reprise/` (ce dossier) pour reprendre le projet sous un autre compte Anthropic. `.claude/` ajouté au `.gitignore`.
