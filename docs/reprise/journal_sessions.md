@@ -60,3 +60,13 @@ Résumé détaillé de la conversation de pilotage menée avec Claude (claude.ai
 ## 02/12 au soir – Sauvegarde de reprise
 
 - Création de `docs/specifications.md` et `docs/reprise/` (ce dossier) pour reprendre le projet sous un autre compte Anthropic. `.claude/` ajouté au `.gitignore`.
+
+## J8 – 03/12 – Jeu de test (50 questions) + spec du module F
+
+- 21 questions candidates préparées par Claude dans `evals/questions_candidates_J8.md` (aucune fiche déjà utilisée dans Q001-Q029), vérifiées et corrigées par Pascal, puis ajoutées à `evals/questions.jsonl` : Q030-Q050.
+- Répartition des 21 : 9 normales, 4 aidant, 3 fautes, 5 hors périmètre. Total du jeu : 26 normales, 12 aidant, 7 fautes, 5 hors périmètre.
+- Hors périmètre (Q046-Q050, `comportement_attendu: "orienter"`, sans fiche attendue, fiche « en complément » en acceptable) : litige prud'hommes, violences conjugales (17/112/114, 3919), sans-abri ce soir (115), déshériter un enfant (notaire), « faites ma demande de RSA » (aucune donnée personnelle demandée ni gardée).
+- Thèmes ajoutés : impôts, permis, emploi, éducation, handicap, citoyenneté, consommation, surendettement, urgences.
+- Contrôle : 50 lignes JSON valides, IDs uniques, toutes les fiches existent dans `data/processed/fiches.jsonl`.
+- `docs/spec-module-F.md` rédigée (évaluation de la recherche, pour J9).
+- Commit : « J8 : 50 questions annotées ».

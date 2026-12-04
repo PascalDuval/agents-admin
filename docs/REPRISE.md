@@ -1,6 +1,6 @@
 # REPRISE DU PROJET – à lire en premier
 
-Point d'entrée pour reprendre le projet « Agent administratif » (palier 1) dans une nouvelle conversation Claude, sous un autre compte Anthropic ou avec un autre assistant. État au **02/12/2026, fin de J7**.
+Point d'entrée pour reprendre le projet « Agent administratif » (palier 1) dans une nouvelle conversation Claude, sous un autre compte Anthropic ou avec un autre assistant. État au **04/12/2026, fin de J8**.
 
 ## 1. Le projet en 5 lignes
 
@@ -20,11 +20,12 @@ Agent conversationnel qui répond aux questions des particuliers sur les démarc
 | `docs/donnees.md` | Analyse du flux XML DILA v3.5. |
 | `docs/spec-module-A.md` | Spec ingestion (fait). |
 | `docs/spec-module-B.md` | Spec découpage, embeddings, recherche (fait) + mesures réelles J5. |
+| `docs/spec-module-F.md` | Spec évaluation de la recherche (J9) : commandes `check` et `retrieval`, métriques top 5 / top 1 / MRR, rapports dans `evals/rapports/`. |
 | `docs/presentation_fiches_dila.pdf` | Documentation officielle du flux. |
 | `docs/Documentation-technique-API-Annuaire-de-l-administration.pdf` | Doc officielle de l'API Annuaire (module D, J14). |
 | `docs/mise-à-jour.md` | Commandes de mise à jour des fiches (`--download`, `--zip`) ; note locale non versionnée : la committer si on reprend depuis GitHub. |
-| `evals/questions.jsonl` | Jeu de test : 29 questions annotées (Q001-Q029). |
-| `evals/questions_brouillon.md`, `evals/questions_candidates_J7.md` | Sources du jeu de test, résultats de la démo J6. |
+| `evals/questions.jsonl` | Jeu de test : 50 questions annotées (Q001-Q050), dont 5 hors périmètre (`orienter`). |
+| `evals/questions_brouillon.md`, `evals/questions_candidates_J7.md`, `evals/questions_candidates_J8.md` | Sources du jeu de test, résultats de la démo J6. |
 
 ## 3. Avancement
 
@@ -32,12 +33,12 @@ Agent conversationnel qui répond aux questions des particuliers sur les démarc
 |---|---|
 | A – ingestion (`src/agent_admin/ingestion/`) | ✅ 2 910 fiches, 0 erreur |
 | B – index (`src/agent_admin/index/`) | ✅ Neon + pgvector, 25 406 morceaux embeddés, recherche hybride (RRF) avec reformulation Mistral Small. 3/4 questions démo réussies (échec : retraite, F17904) |
-| F – évaluation (`evals/`) | 🟡 29 questions annotées ; script d'évaluation à écrire (J9) |
+| F – évaluation (`evals/`) | 🟡 50 questions annotées (26 normales, 12 aidant, 7 fautes, 5 hors périmètre) ; spec écrite ; script d'évaluation à coder (J9) |
 | C – agent | à faire (J11-J13) |
 | D – outil Annuaire | à faire (J14) |
 | E – API FastAPI + PWA | à faire (J16-J19) |
 
-Prochaine séance : **J8 (03/12)** puis **J9 (04/12)**. Voir `docs/reprise/planning.md`.
+Prochaine séance : **J9 (04/12)** puis **J10**. Voir `docs/reprise/planning.md`.
 
 ## 4. Comptes et services (aucun secret ici)
 
@@ -69,7 +70,7 @@ Les secrets sont uniquement dans `.env` à la racine (jamais commité ; modèle 
 3. Connecter Google Agenda (et éventuellement GitHub).
 4. Premier message conseillé :
 
-> Je reprends un projet en cours. Lis docs/REPRISE.md puis docs/reprise/planning.md et docs/reprise/journal_sessions.md. Tu joues le même rôle que l'assistant précédent : tu me guides pas à pas (je travaille seul, 3 h par jour, sous Windows, avec Claude Code dans VS Code), tu écris les specs de modules que je donne à Claude Code, et tu tiens à jour mon Google Agenda (événements « [Agent admin] Jn ») et docs/specifications.md. Contraintes : IA uniquement Mistral, aucune dépense, jamais de secret dans les fichiers ou la conversation. On en est à J8.
+> Je reprends un projet en cours. Lis docs/REPRISE.md puis docs/reprise/planning.md et docs/reprise/journal_sessions.md. Tu joues le même rôle que l'assistant précédent : tu me guides pas à pas (je travaille seul, 3 h par jour, sous Windows, avec Claude Code dans VS Code), tu écris les specs de modules que je donne à Claude Code, et tu tiens à jour mon Google Agenda (événements « [Agent admin] Jn ») et docs/specifications.md. Contraintes : IA uniquement Mistral, aucune dépense, jamais de secret dans les fichiers ou la conversation. On en est à J9.
 
 5. Dans VS Code, Claude Code lit automatiquement `CLAUDE.md` → `AGENTS.md` ; rien à refaire côté code.
 
@@ -82,6 +83,5 @@ Les secrets sont uniquement dans `.env` à la racine (jamais commité ; modèle 
 
 ## 8. Prochaines étapes immédiates
 
-- **J8 (03/12)** – 21 questions de plus pour arriver à 50 : 16 normales (dont des formulations d'aidant et quelques fautes) + 5 hors périmètre (litige personnel, urgence, question juridique pointue) avec le comportement attendu « orienter ». Même format que `evals/questions_candidates_J7.md`, mêmes conventions (`docs/reprise/conventions.md`). Thèmes peu couverts à viser : impôts, transports/permis, justice, étrangers, éducation, handicap.
-- **Avant J9** – écrire `docs/spec-module-F.md` : script `python -m agent_admin.evals` qui, pour chaque question non hors périmètre, appelle `search(question, k=5)` et vérifie si une fiche attendue ou acceptable est dans le top 5 ; rapport (taux global, taux par type normale/aidant/fautes, liste des échecs avec les 5 fiches obtenues) écrit dans `evals/rapports/AAAA-MM-JJ.md` ; coût estimé affiché ; aucun appel Mistral dans les tests unitaires.
+- **J9 (04/12)** – donner `docs/spec-module-F.md` à Claude Code : `python -m agent_admin.evals check` (validation du jeu, sans API), puis `retrieval` (top 5 attendue = score principal, top 5 acceptable, top 1, MRR, par type et par thème) ; rapports JSON + Markdown dans `evals/rapports/` ; coût estimé ~0,01 € pour 50 questions ; aucun appel Mistral dans les tests unitaires. Premier score à noter dans le journal.
 - **J10** – améliorer la recherche à partir des échecs (cible 85 % top 5).

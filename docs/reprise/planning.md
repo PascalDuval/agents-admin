@@ -12,7 +12,7 @@ Agenda Google : événements titrés « [Agent admin] Jn – … » dans le cale
 | J5 | 02/12 | ✅ fait | Module B : découpage (25 406 morceaux), embeddings mistral-embed (~0,77 $), incrémental, base 429 Mo | `chunks` remplie |
 | J6 | 02/12 | ✅ fait | Module B : recherche hybride + reformulation Mistral Small + regroupement par fiche | 3/4 questions de démo réussies |
 | J7 | 02/12 | ✅ fait | Jeu de test : 29 questions annotées | `evals/questions.jsonl` |
-| J8 | 03/12 | à faire | 21 questions de plus (dont 5 hors périmètre : litige, urgence, juridique pointu, avec comportement « orienter ») | 50 questions |
+| J8 | 03/12 | fait | 21 questions de plus (dont 5 hors périmètre : litige, urgence, juridique pointu, avec comportement « orienter ») | 50 questions |
 | J9 | 04/12 | à faire | Module F : évaluer la recherche (bonne fiche dans le top 5) | Premier score |
 | J10 | 07/12 | à faire | Améliorer la recherche : plusieurs requêtes par question ; reclassement des 20 premiers par Mistral ; concevoir l'orientation via API Annuaire quand aucune fiche ne répond ; synonymes ; exclure morceaux vides (« infographie ») | ~85 % top 5 + règle d'orientation |
 | J11 | 08/12 | à faire | Module C : réponse sourcée (Mistral Large), format imposé, réponses de synthèse multi-fiches (2-3 pistes max), CLI | Réponse sourcée, y compris Q22 |
