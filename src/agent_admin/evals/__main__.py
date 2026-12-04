@@ -1,0 +1,148 @@
+"""Ligne de commande du module evals.
+
+Usage :
+    uv run python -m agent_admin.evals check                      # valide le jeu (sans API ni base)
+    uv run python -m agent_admin.evals retrieval --limit 3        # essai sur 3 questions
+    uv run python -m agent_admin.evals retrieval --label "J9"     # tout le jeu (payant : ~0,01 €)
+    uv run python -m agent_admin.evals retrieval --ids Q001,Q007  # quelques questions
+    uv run python -m agent_admin.evals report evals/rapports/<fichier>.json  # régénère le Markdown
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from agent_admin.config import ConfigError
+from agent_admin.console import use_utf8_output
+from agent_admin.evals.dataset import (
+    DEFAULT_FICHES,
+    DEFAULT_QUESTIONS,
+    DatasetError,
+    check_dataset,
+    load_fiche_titles,
+    load_questions,
+)
+from agent_admin.evals.report import DEFAULT_REPORTS, build_run, git_commit, write_markdown, write_run
+from agent_admin.evals.retrieval import QuestionResult, run_retrieval
+from agent_admin.index.search import search
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    """Valide le jeu de questions et affiche un résumé."""
+    titles = load_fiche_titles(args.fiches)
+    if not titles:
+        print(f"Fichier des fiches introuvable ou vide : {args.fiches}", file=sys.stderr)
+        return 1
+    report = check_dataset(args.questions, titles)
+    print(f"{report.count} questions dans {args.questions}")
+    print("Par type : " + ", ".join(f"{k} {v}" for k, v in sorted(report.by_type.items())))
+    print("Par thème : " + ", ".join(f"{k} {v}" for k, v in sorted(report.by_theme.items())))
+    for warning in report.warnings:
+        print(f"  avertissement : {warning}")
+    for error in report.errors:
+        print(f"  ERREUR : {error}")
+    if report.errors:
+        print(f"{len(report.errors)} erreur(s) bloquante(s).")
+        return 1
+    print(f"Aucune erreur ({len(report.warnings)} avertissement(s)).")
+    return 0
+
+
+def print_progress(result: QuestionResult) -> None:
+    """Une ligne par question pendant l'évaluation."""
+    if result.erreur:
+        status = f"ERREUR ({result.erreur})"
+    elif result.comportement_attendu != "repondre":
+        first = result.obtenues[0]["id"] if result.obtenues else "aucune"
+        status = f"hors périmètre, 1re fiche {first}"
+    elif result.rang_attendue:
+        status = f"OK, rang {result.rang_attendue}"
+    elif result.rang_acceptable:
+        status = f"acceptable seulement, rang {result.rang_acceptable}"
+    else:
+        status = "ÉCHEC"
+    print(f"  {result.id} : {status} ({result.duree:.1f} s)", flush=True)
+
+
+def cmd_retrieval(args: argparse.Namespace) -> int:
+    """Évalue la recherche et écrit le rapport."""
+    questions = load_questions(args.questions)
+    if args.ids:
+        wanted = {i.strip() for i in args.ids.split(",") if i.strip()}
+        unknown = wanted - {q.id for q in questions}
+        if unknown:
+            print(f"Identifiants inconnus : {', '.join(sorted(unknown))}", file=sys.stderr)
+            return 1
+        questions = [q for q in questions if q.id in wanted]
+    if args.limit:
+        questions = questions[: args.limit]
+    print(f"Évaluation de {len(questions)} question(s), k = {args.k}…")
+    results = run_retrieval(questions, search_fn=search, k=args.k, on_result=print_progress)
+    run = build_run(results, k=args.k, label=args.label, commit=git_commit(),
+                    titles=load_fiche_titles(args.fiches))
+    json_path, md_path = write_run(run, args.out)
+    g = run["metriques"]["global"]
+    failures = sum(r.comportement_attendu == "repondre" and r.erreur is None and r.rang_attendue is None
+                   for r in results)
+    print()
+    print(f"Score principal (top {args.k} attendue) : {g['top5_attendue']:.1f} % sur {g['n']} questions")
+    print(f"Top {args.k} acceptable : {g['top5_acceptable']:.1f} % · top 1 : {g['top1']:.1f} % · "
+          f"MRR : {g['mrr']:.3f}")
+    print(f"Échecs : {failures} · erreurs : {g['erreurs']} · durée moyenne : {g['duree_moyenne']:.1f} s")
+    print(f"Coût estimé : {run['meta']['cout_estime_dollars']:.4f} $")
+    print(f"Rapport : {md_path}")
+    print(f"Données : {json_path}")
+    return 0
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    """Régénère le Markdown d'un rapport JSON existant."""
+    if not args.json.exists():
+        print(f"Fichier introuvable : {args.json}", file=sys.stderr)
+        return 1
+    print(f"Rapport : {write_markdown(args.json)}")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="python -m agent_admin.evals",
+                                     description="Évaluation de la recherche sur le jeu de questions.")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    def add_paths(p: argparse.ArgumentParser) -> None:
+        p.add_argument("--questions", type=Path, default=DEFAULT_QUESTIONS, help="jeu de questions")
+        p.add_argument("--fiches", type=Path, default=DEFAULT_FICHES, help="fiches normalisées")
+
+    check = sub.add_parser("check", help="valider le jeu de questions (sans API ni base)")
+    add_paths(check)
+    check.set_defaults(func=cmd_check)
+
+    retrieval = sub.add_parser("retrieval", help="évaluer la recherche (appelle Mistral : payant)")
+    add_paths(retrieval)
+    retrieval.add_argument("--k", type=int, default=5, help="nombre de fiches regardées (défaut 5)")
+    retrieval.add_argument("--ids", help="identifiants séparés par des virgules, ex. Q001,Q007")
+    retrieval.add_argument("--limit", type=int, help="seulement les N premières questions")
+    retrieval.add_argument("--label", default="", help="texte libre noté dans le rapport")
+    retrieval.add_argument("--out", type=Path, default=DEFAULT_REPORTS, help="dossier des rapports")
+    retrieval.set_defaults(func=cmd_retrieval)
+
+    report = sub.add_parser("report", help="régénérer le Markdown d'un rapport JSON (sans API)")
+    report.add_argument("json", type=Path, help="fichier *_retrieval.json")
+    report.set_defaults(func=cmd_report)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    use_utf8_output()
+    args = build_parser().parse_args(argv)
+    try:
+        return args.func(args)
+    except (DatasetError, ConfigError) as exc:
+        print(f"Erreur : {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

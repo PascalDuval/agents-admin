@@ -82,9 +82,12 @@ uv run python -m agent_admin.index build --dry-run  # découpage + coût estimé
 uv run python -m agent_admin.index build      # découper + vectoriser (incrémental ; --limit N pour un essai)
 uv run python -m agent_admin.index stats      # fiches, morceaux, embeddings manquants, taille de la base
 uv run python -m agent_admin.index search "question"  # reformulation + 5 fiches avec extraits et temps
+uv run python -m agent_admin.evals check     # valider evals/questions.jsonl (sans API ni base)
+uv run python -m agent_admin.evals retrieval # évaluer la recherche (payant, ~0,005 $) -> evals/rapports/
+uv run python -m agent_admin.evals report <fichier.json>  # régénérer un rapport Markdown, sans API
 ```
 
-`build` sans `--dry-run` appelle l'API Mistral (payant) : faire d'abord `--dry-run` pour voir le coût. Les tests ne vectorisent jamais pour de vrai (`llm.embed` simulé) ; le test d'intégration n'utilise que des fiches `ZTEST*`, supprimées à la fin.
+`build` sans `--dry-run` appelle l'API Mistral (payant) : faire d'abord `--dry-run` pour voir le coût. Les tests ne vectorisent jamais pour de vrai (`llm.embed` simulé) ; le test d'intégration de `tests/evals/` appelle l'API et ne tourne qu'avec `-m integration` ; le test d'intégration n'utilise que des fiches `ZTEST*`, supprimées à la fin.
 
 Accents dans le terminal : chaque ligne de commande appelle `console.use_utf8_output()` au démarrage (sortie en UTF-8, même dans le terminal Windows).
 

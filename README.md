@@ -15,7 +15,7 @@ Voir [AGENTS.md](AGENTS.md) pour les règles, la stack, la structure et les conv
 | C – `agent/` | Orchestration Mistral, format de réponse, citations | à faire |
 | D – `tools/` | Outil Annuaire de l'administration | à faire |
 | E – `web/` | API FastAPI + PWA | à faire |
-| F – `evals/` | Jeu de questions et évaluation | 29 questions annotées (J7) |
+| F – `evals/` | Jeu de questions et évaluation | 50 questions (J8), évaluation de la recherche : 84,4 % en top 5 (J9) |
 
 ## Installation
 
@@ -113,11 +113,37 @@ demi-précision (`halfvec`), ce qui modifierait le schéma de la spec.
 Résultats sur les 4 questions du brouillon : voir
 [evals/questions_brouillon.md](evals/questions_brouillon.md). Temps de réponse : 1,6 à 3,5 s.
 
+## Évaluation de la recherche (module F, J9)
+
+Jeu de test : [evals/questions.jsonl](evals/questions.jsonl), 50 questions annotées (lecture seule).
+Code : [src/agent_admin/evals/](src/agent_admin/evals/), spec : [docs/spec-module-F.md](docs/spec-module-F.md).
+
+```
+uv run python -m agent_admin.evals check                       # valide le jeu (sans API ni base)
+uv run python -m agent_admin.evals retrieval --limit 3         # essai sur 3 questions
+uv run python -m agent_admin.evals retrieval --label "texte"   # tout le jeu (~0,005 $)
+uv run python -m agent_admin.evals retrieval --ids Q002,Q006   # quelques questions
+uv run python -m agent_admin.evals report evals/rapports/<fichier>.json  # régénère le Markdown
+```
+
+`retrieval` appelle Mistral (1 reformulation + 1 embedding par question) et écrit dans
+`evals/rapports/` un JSON brut et un rapport Markdown : métriques (top 5 attendue = score
+principal, top 5 acceptable, top 1, MRR) globales, par type et par thème, liste des échecs
+avec les fiches obtenues, hors périmètre, comparaison avec le rapport précédent.
+Les questions hors périmètre (`orienter`) sont lancées mais ne comptent pas dans le score.
+
+Référence J9 ([rapport](evals/rapports/2026-12-04_1918_retrieval.md)) : **84,4 %** en top 5 sur 45 questions
+(normal 96,2 %, aidant 66,7 %, fautes 71,4 %), top 1 55,6 %, MRR 0,676, 1,6 s par question.
+
+Le test d'intégration `tests/evals/test_retrieval_integration.py` appelle l'API (payant) :
+il ne tourne qu'avec `uv run pytest -m integration`.
+
 ## Documentation
 
 - [docs/donnees.md](docs/donnees.md) : format du flux DILA, champs utiles, pièges, découpage recommandé, contrôle manuel
 - [docs/spec-module-A.md](docs/spec-module-A.md) : spécification du module d'ingestion
 - [docs/spec-module-B.md](docs/spec-module-B.md) : spécification du module B (base, découpage, embeddings, recherche)
+- [docs/spec-module-F.md](docs/spec-module-F.md) : spécification du module F (évaluation de la recherche)
 - `docs/Spécifications – Agent administratif français` (.docx / .pdf) : spécifications générales
 - `docs/Documentation-technique-API-Annuaire-de-l-administration.pdf` : API utilisée par le module D
 

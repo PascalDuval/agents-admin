@@ -70,3 +70,28 @@ Résumé détaillé de la conversation de pilotage menée avec Claude (claude.ai
 - Contrôle : 50 lignes JSON valides, IDs uniques, toutes les fiches existent dans `data/processed/fiches.jsonl`.
 - `docs/spec-module-F.md` rédigée (évaluation de la recherche, pour J9).
 - Commit : « J8 : 50 questions annotées ».
+
+## J8 – 03-04/12 – Jeu de test (50 questions)
+
+- Claude a préparé `evals/questions_candidates_J8.md` : 21 questions sur des thèmes peu couverts (impôts, énergie, consommation, éducation, citoyenneté, surendettement), aucune fiche déjà utilisée, réponses attendues rédigées à partir du texte des fiches puis vérifiées (7 corrections : montants du passeport, chèque énergie non reçu, carence de 3 jours, ARS sans démarche avant 16 ans, Cerfa CMI, procuration à domicile, inscription en maternelle).
+- 5 questions hors périmètre (`comportement_attendu: "orienter"`, sans fiche attendue) : prud'hommes, violences conjugales en cours (17/112/114 puis 3919), sans-abri (115), testament qui déshérite, « faites ma demande de RSA à ma place ».
+- `evals/questions.jsonl` : 50 questions (26 normales, 12 aidant, 7 fautes, 5 hors périmètre).
+- Spec du module F écrite à l'avance (`docs/spec-module-F.md`). J9 déplacé au 05/12.
+
+## J9 – 04/12 – Module F : évaluation de la recherche
+
+- `src/agent_admin/evals/` : `check` (validation du jeu, sans API), `retrieval` (search sur chaque question, 3 essais en cas d'erreur), `report` (régénère le Markdown). Rapports JSON + Markdown dans `evals/rapports/`, avec comparaison au rapport précédent. 26 tests unitaires (search simulée).
+- `check` : 50 questions, 0 erreur, 4 avertissements (Q001-Q004 sans réponse attendue, à compléter avant J15).
+- ⚠️ Le test d'intégration (Q001, appel Mistral) tournait dans le `uv run pytest` simple, car `DATABASE_URL` est dans `.env` : 3 appels involontaires (~0,0003 $). Corrigé : il ne tourne plus qu'avec `-m integration`.
+- **Référence J9** ([rapport](../../evals/rapports/2026-12-04_1918_retrieval.md)) : **84,4 %** en top 5 sur 45 questions ; top 5 acceptable 88,9 % ; top 1 55,6 % ; MRR 0,676 ; 1,6 s par question ; coût estimé 0,0044 $.
+  - Par type : normal 96,2 % (25/26), aidant 66,7 % (8/12), fautes 71,4 % (5/7).
+- **7 échecs pour J10** :
+  - Q002 retraite (F17904) : ne sort que des fiches « durée d'assurance » ; déjà en échec au J6.
+  - Q006 passeport perdu (F21246) : les fiches voisines (mineur, vol) passent devant ; F21244/F21245/F21247 dans le top 5.
+  - Q026 père de 85 ans (F10009 Apa) : acceptables F32057 et F245 aux rangs 1 et 2.
+  - Q027 s'occuper de sa mère malade (F16920 congé de proche aidant) : sort les fiches « arrêt maladie » ; la requête contenait pourtant « congé proche aidant ».
+  - Q029 décès du père (F909) : F16507 « Un proche est décédé » (page guide) en 1re position ; à envisager comme acceptable.
+  - Q037 rentrée au collège (F1878 ARS) : pages guides « aides à la scolarité » devant.
+  - Q042 crédits de la mère (F134) : acceptable F34972 au rang 1, F34642 (recevabilité surendettement) au rang 5.
+- Constats : les formulations d'aidant sont le point faible ; les pages « guides » (F16507, F38244, F1885) concurrencent les fiches précises. Hors périmètre : la 1re fiche est pertinente pour Q047 (F33954 numéros d'urgence), Q048 (F2003 hébergement) et Q049 (F606 déshériter).
+

@@ -1,6 +1,6 @@
 # REPRISE DU PROJET – à lire en premier
 
-Point d'entrée pour reprendre le projet « Agent administratif » (palier 1) dans une nouvelle conversation Claude, sous un autre compte Anthropic ou avec un autre assistant. État au **04/12/2026, fin de J8**.
+Point d'entrée pour reprendre le projet « Agent administratif » (palier 1) dans une nouvelle conversation Claude, sous un autre compte Anthropic ou avec un autre assistant. État au **04/12/2026, fin de J9**.
 
 ## 1. Le projet en 5 lignes
 
@@ -33,12 +33,12 @@ Agent conversationnel qui répond aux questions des particuliers sur les démarc
 |---|---|
 | A – ingestion (`src/agent_admin/ingestion/`) | ✅ 2 910 fiches, 0 erreur |
 | B – index (`src/agent_admin/index/`) | ✅ Neon + pgvector, 25 406 morceaux embeddés, recherche hybride (RRF) avec reformulation Mistral Small. 3/4 questions démo réussies (échec : retraite, F17904) |
-| F – évaluation (`evals/`) | 🟡 50 questions annotées (26 normales, 12 aidant, 7 fautes, 5 hors périmètre) ; spec écrite ; script d'évaluation à coder (J9) |
+| F – évaluation (`evals/`) | 🟡 50 questions annotées ; évaluation de la recherche faite (J9) : **84,4 %** en top 5 (normal 96 %, aidant 67 %, fautes 71 %). Évaluation des réponses : J15 |
 | C – agent | à faire (J11-J13) |
 | D – outil Annuaire | à faire (J14) |
 | E – API FastAPI + PWA | à faire (J16-J19) |
 
-Prochaine séance : **J9 (04/12)** puis **J10**. Voir `docs/reprise/planning.md`.
+Prochaine séance : **J10**. Voir `docs/reprise/planning.md`.
 
 ## 4. Comptes et services (aucun secret ici)
 
@@ -70,7 +70,7 @@ Les secrets sont uniquement dans `.env` à la racine (jamais commité ; modèle 
 3. Connecter Google Agenda (et éventuellement GitHub).
 4. Premier message conseillé :
 
-> Je reprends un projet en cours. Lis docs/REPRISE.md puis docs/reprise/planning.md et docs/reprise/journal_sessions.md. Tu joues le même rôle que l'assistant précédent : tu me guides pas à pas (je travaille seul, 3 h par jour, sous Windows, avec Claude Code dans VS Code), tu écris les specs de modules que je donne à Claude Code, et tu tiens à jour mon Google Agenda (événements « [Agent admin] Jn ») et docs/specifications.md. Contraintes : IA uniquement Mistral, aucune dépense, jamais de secret dans les fichiers ou la conversation. On en est à J9.
+> Je reprends un projet en cours. Lis docs/REPRISE.md puis docs/reprise/planning.md et docs/reprise/journal_sessions.md. Tu joues le même rôle que l'assistant précédent : tu me guides pas à pas (je travaille seul, 3 h par jour, sous Windows, avec Claude Code dans VS Code), tu écris les specs de modules que je donne à Claude Code, et tu tiens à jour mon Google Agenda (événements « [Agent admin] Jn ») et docs/specifications.md. Contraintes : IA uniquement Mistral, aucune dépense, jamais de secret dans les fichiers ou la conversation. On en est à J10.
 
 5. Dans VS Code, Claude Code lit automatiquement `CLAUDE.md` → `AGENTS.md` ; rien à refaire côté code.
 
@@ -83,5 +83,5 @@ Les secrets sont uniquement dans `.env` à la racine (jamais commité ; modèle 
 
 ## 8. Prochaines étapes immédiates
 
-- **J9 (04/12)** – donner `docs/spec-module-F.md` à Claude Code : `python -m agent_admin.evals check` (validation du jeu, sans API), puis `retrieval` (top 5 attendue = score principal, top 5 acceptable, top 1, MRR, par type et par thème) ; rapports JSON + Markdown dans `evals/rapports/` ; coût estimé ~0,01 € pour 50 questions ; aucun appel Mistral dans les tests unitaires. Premier score à noter dans le journal.
-- **J10** – améliorer la recherche à partir des échecs (cible 85 % top 5).
+- **J9 (04/12)** – fait : `python -m agent_admin.evals` (check, retrieval, report). Référence : [evals/rapports/2026-12-04_1918_retrieval.md](../evals/rapports/2026-12-04_1918_retrieval.md), 84,4 % en top 5.
+- **J10** – améliorer la recherche à partir des 7 échecs du rapport J9 (cible ≈ 85-90 % en top 5), relancer `retrieval` et comparer.

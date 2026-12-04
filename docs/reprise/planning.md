@@ -1,4 +1,4 @@
-# Planning du palier 1 (état au 02/12/2026, 21 h)
+# Planning du palier 1 (état au 04/12/2026, 19 h)
 
 Rythme : séances de 3 h, du lundi au vendredi, créneau par défaut 9 h 30 – 12 h 30. Le planning a été avancé plusieurs fois (le travail va plus vite que prévu) : J1 à J7 ont été faits du 30/11 au 02/12.
 Agenda Google : événements titrés « [Agent admin] Jn – … » dans le calendrier lacsaplavud@gmail.com (identifiants en bas de page).
@@ -13,7 +13,7 @@ Agenda Google : événements titrés « [Agent admin] Jn – … » dans le cale
 | J6 | 02/12 | ✅ fait | Module B : recherche hybride + reformulation Mistral Small + regroupement par fiche | 3/4 questions de démo réussies |
 | J7 | 02/12 | ✅ fait | Jeu de test : 29 questions annotées | `evals/questions.jsonl` |
 | J8 | 03/12 | fait | 21 questions de plus (dont 5 hors périmètre : litige, urgence, juridique pointu, avec comportement « orienter ») | 50 questions |
-| J9 | 04/12 | à faire | Module F : évaluer la recherche (bonne fiche dans le top 5) | Premier score |
+| J9 | 04/12 | ✅ fait (avancé du 05/12) | Module F : évaluer la recherche (bonne fiche dans le top 5) | 84,4 % en top 5 |
 | J10 | 07/12 | à faire | Améliorer la recherche : plusieurs requêtes par question ; reclassement des 20 premiers par Mistral ; concevoir l'orientation via API Annuaire quand aucune fiche ne répond ; synonymes ; exclure morceaux vides (« infographie ») | ~85 % top 5 + règle d'orientation |
 | J11 | 08/12 | à faire | Module C : réponse sourcée (Mistral Large), format imposé, réponses de synthèse multi-fiches (2-3 pistes max), CLI | Réponse sourcée, y compris Q22 |
 | J12 | 09/12 | à faire | Citations vérifiées + contrôle de pertinence (pas de source hors sujet) | 0 source inventée ou hors sujet |
