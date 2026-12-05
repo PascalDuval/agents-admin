@@ -15,7 +15,7 @@ Voir [AGENTS.md](AGENTS.md) pour les règles, la stack, la structure et les conv
 | C – `agent/` | Orchestration Mistral, format de réponse, citations | à faire |
 | D – `tools/` | Outil Annuaire de l'administration | à faire |
 | E – `web/` | API FastAPI + PWA | à faire |
-| F – `evals/` | Jeu de questions et évaluation | 50 questions (J8), évaluation de la recherche : 84,4 % en top 5 (J9) |
+| F – `evals/` | Jeu de questions et évaluation | 50 questions (J8), évaluation de la recherche : 84,4 % en top 5 (J9), 94,4 % en moyenne avec reclassement (J10) |
 
 ## Installation
 
@@ -134,6 +134,10 @@ Les questions hors périmètre (`orienter`) sont lancées mais ne comptent pas d
 
 Référence J9 ([rapport](evals/rapports/2026-12-04_1918_retrieval.md)) : **84,4 %** en top 5 sur 45 questions
 (normal 96,2 %, aidant 66,7 %, fautes 71,4 %), top 1 55,6 %, MRR 0,676, 1,6 s par question.
+
+J10 (recherche améliorée, reformulation v2 + reclassement) : **93 à 96 %** en top 5 (moyenne 94,4 % sur 2 mesures),
+aidant 83,3 %, normal 100 %, fautes 86 à 100 %, top 1 86,7 %. Latence 3,2 à 4,0 s, objectif 3 s non atteint.
+Détail et questions gagnées / perdues : [docs/reprise/journal_sessions.md](docs/reprise/journal_sessions.md).
 
 Le test d'intégration `tests/evals/test_retrieval_integration.py` appelle l'API (payant) :
 il ne tourne qu'avec `uv run pytest -m integration`.

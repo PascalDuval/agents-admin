@@ -80,7 +80,7 @@ def test_search_uses_corrected_question_for_vectors_and_keywords_for_fulltext(mo
 
     result_reformulation, results = search_mod.search(
         "mon voisin fai du bruit la nuit", connect=FakeConn, reformulate_fn=lambda q: reformulation,
-        embed_fn=fake_embed,
+        embed_fn=fake_embed, enable_rerank=False,
     )
     assert result_reformulation is reformulation
     assert seen["embed"] == ["Mon voisin fait du bruit la nuit, que faire ?"]
@@ -88,3 +88,28 @@ def test_search_uses_corrected_question_for_vectors_and_keywords_for_fulltext(mo
     assert results[0].fiche_id == "F2"  # présent dans les deux listes
     assert {r.fiche_id for r in results} == {"F2", "F76", "F3"}
     assert results[0].titre == "Titre F2" and results[0].extraits[0].id == "F2#0001"
+
+
+def test_search_rerank_reorders_top_k_from_pool_of_twenty(monkeypatch):
+    reformulation = Reformulation("Question ?", "mots clés", False)
+    pool_sizes = []
+
+    def fake_rerank(reform, results):
+        pool_sizes.append(len(results))
+        return [r.fiche_id for r in reversed(results)], True
+
+    monkeypatch.setattr(search_mod, "fulltext_search", lambda conn, kw, limit=30: ["F1#1", "F2#1", "F3#1", "F4#1", "F5#1", "F6#1", "F7#1"])
+    monkeypatch.setattr(search_mod, "vector_search", lambda conn, emb, limit=30: [])
+    monkeypatch.setattr(search_mod, "load_chunks", lambda conn, ids: {
+        cid: Chunk(cid, cid.split("#")[0], 1, "chapitre", "T", "texte", 1, "h") for cid in ids})
+    monkeypatch.setattr(search_mod, "load_fiches", lambda conn, ids: {
+        fid: (f"Titre {fid}", f"https://x/{fid}", date(2026, 1, 1)) for fid in ids})
+    monkeypatch.setattr(search_mod.rerank_mod, "rerank", fake_rerank)
+
+    result_reformulation, results = search_mod.search(
+        "question", connect=FakeConn, reformulate_fn=lambda q: reformulation,
+        embed_fn=lambda texts: [[0.1] * 1024], k=5, enable_rerank=True,
+    )
+    assert pool_sizes == [7]
+    assert [r.fiche_id for r in results] == ["F7", "F6", "F5", "F4", "F3"]
+    assert result_reformulation.aucune_pertinente is True

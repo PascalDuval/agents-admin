@@ -103,3 +103,27 @@ Pas de code d'orientation au J10.
 - Tableau des étapes dans `docs/reprise/journal_sessions.md` ; README (score de référence) et `docs/spec-module-B.md` (section « J10 – mesures ») mis à jour ; `docs/orientation.md` écrit.
 - `uv run pytest` vert.
 - Commit : « J10 : recherche améliorée (xx % top 5, aidant yy %) ».
+
+## 12. Reprise après les premières mesures (05/12, 10 h)
+
+Constats sur les rapports 2026-12-05_0941 à 0952 :
+- **Le reclassement n'a jamais tourné** : `rerank.py` existe mais `search.py` ne l'appelle pas, et `--options` n'existe pas. Les runs « étape 2+3 » (0950, 0952) sont donc des étape 2 seule, comme 0951. Même configuration, trois résultats : 88,9 / 88,9 / 91,1 % global et 66,7 / 75 / 75 % aidant → **les écarts observés entre étapes 2 et 3 sont du bruit**, dû à la reformulation Mistral qui varie d'un run à l'autre. Avec 12 questions d'aidant, une question = 8,3 points.
+- Le « Référence J9 » du tableau de synthèse est faux (normales 96,2 %, fautes 71,4 % au J9, pas 92,3 / 85,7).
+- Étape 1 révisée : 3 des 10 succès aidant sont aux rangs 4-5 (Q026, Q041, Q042) : succès fragiles.
+- Étape 2 : la requête `besoin_aidant` règle Q027 (F16920 1re), mais la requête `situation_personne` (« personne âgée mobilité réduite… ») est trop générale et fait remonter des fiches sur l'âge (Ehpad, cumul emploi-retraite, travaux d'adaptation) devant la démarche demandée (Q041 vote par procuration, Q017 complémentaire santé).
+
+À faire, dans cet ordre :
+1. **Fiabiliser la mesure**
+   - Implémenter `--options` et noter les options actives dans le rapport (§ 7), ainsi que les champs `titre_ideal`, `situation_personne`, `besoin_aidant` et l'ordre avant / après reclassement.
+   - **Cache de reformulation** : `--cache-reformulation <fichier>` enregistre / relit la reformulation de chaque question (clé : question + version du prompt). Pour comparer des options de recherche (étapes 2 à 4), utiliser le même cache : seules les options changent.
+   - Pour un changement de prompt de reformulation : `--repetitions 3`, rapport avec moyenne, minimum et maximum, et liste des questions instables (qui passent dans certains runs seulement).
+   - Ajouter au rapport le **rang jusqu'à 20** de la fiche attendue (« rappel@20 ») : le reclassement ne peut remonter une fiche que si elle est dans les 20 premières.
+   - Diff par question avec la référence : une option est gardée seulement si elle ne fait perdre **aucune** question normale (sur le même cache).
+2. **Corriger les requêtes d'aidant**
+   - RRF pondérée : poids 1 pour `question_corrigee`, `requete_recherche`, `titre_ideal`, `besoin_aidant` ; poids réglable (essayer 0, 0,3, 0,5) pour `situation_personne`.
+   - Modifier le prompt : `situation_personne` doit décrire **la démarche demandée appliquée à la situation de la personne** (« procuration de vote personne ne pouvant pas se déplacer »), pas seulement la personne (« personne âgée mobilité réduite »). Si la démarche ne dépend pas de la situation, renvoyer `""`.
+   - Mesurer séparément : + `besoin_aidant` seul ; + `titre_ideal` seul ; + `situation_personne` (avec le nouveau prompt et les poids).
+3. **Brancher vraiment le reclassement** dans `search()` (option `rerank`), compter ses appels dans le coût, puis le mesurer sur le même cache. Ajouter au prompt : « pour une question posée pour un proche, classer d'abord la fiche de la démarche demandée, pas les fiches générales sur l'âge, le handicap ou l'hébergement de la personne ».
+4. Seulement ensuite, l'étape 4 (poids du titre, sigles, morceaux vides).
+
+Indicateur de décision : top 5 global et aidant, **plus** le nombre de succès aux rangs 1-3 (moins fragiles que les rangs 4-5).

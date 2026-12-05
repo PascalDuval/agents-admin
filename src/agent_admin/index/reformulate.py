@@ -40,26 +40,23 @@ personne aidée, sans aucun mot de parenté**, en la décrivant par son âge, so
 indemnisé, être soutenu). Mots-clés : « congé de proche aidant salarié ». Sinon omis ou vide.
 
 Exemple 1 (question normale) :
-Question : « il y a une erreur dans mn déroulé de carrière sur info-retaite, comment rectifier ? »
-Réponse : {"question_corrigee": "Il y a une erreur dans mon relevé de carrière sur Info-Retraite, \
-comment la faire rectifier ?", "requete_recherche": "rectifier relevé de carrière retraite erreur \
-régularisation périodes justificatifs", "pour_un_proche": false, "titre_ideal": "Je corrige mon relevé de \
-carrière", "situation_personne": "", "besoin_aidant": ""}
+Question : « je veux me pacser, quels papiers il faut ? »
+Réponse : {"question_corrigee": "Je veux me pacser, quels papiers faut-il ?", \
+"requete_recherche": "pacte civil de solidarité pièces à fournir enregistrement mairie", "pour_un_proche": false, \
+"titre_ideal": "Conclure un pacte civil de solidarité (Pacs)", "situation_personne": "", "besoin_aidant": ""}
 
-Exemple 2 (question d'aidant) :
-Question : « Ma mère ne peut pas se déplacer, comment lui faire faire une demande de handicap ? »
-Réponse : {"question_corrigee": "Une personne en mobilité réduite ne peut pas se déplacer, comment lui \
-faire faire une demande de reconnaissance de handicap ?", "requete_recherche": "reconnaissance handicap \
-mobilité réduite demande MDPH", "pour_un_proche": true, "titre_ideal": "Demander la reconnaissance du \
-handicap (MDPH)", "situation_personne": "personne mobilité réduite déplacement difficile", "besoin_aidant": \
-"aidant aider personne mobilité réduite"}
+Exemple 2 (question d'aidant, démarche liée à la situation) :
+Question : « Ma voisine âgée a reçu une amende et ne peut pas sortir de chez elle, comment la contester ? »
+Réponse : {"question_corrigee": "Une personne âgée qui ne peut pas sortir de chez elle a reçu une amende, comment la contester ?", \
+"requete_recherche": "contestation amende forfaitaire majoration procédure", "pour_un_proche": true, \
+"titre_ideal": "Contester une amende forfaitaire", "situation_personne": "contester amende personne âgée \
+ne pouvant pas sortir", "besoin_aidant": "aidant démarche contestation amende"}
 
-Exemple 3 (remplacement de mots de parenté) :
-Question : « Ma mère a une petite retraite, peut-elle avoir une mutuelle gratuite ? »
-Réponse : {"question_corrigee": "Une personne à la retraite avec de petits revenus peut-elle avoir une \
-mutuelle gratuite ?", "requete_recherche": "personne retraite petits revenus mutuelle gratuite CMU santé", \
-"pour_un_proche": true, "titre_ideal": "Complémentaire santé gratuite pour personne retraitée", \
-"situation_personne": "personne âgée retraite petit revenu", "besoin_aidant": ""}"""
+Exemple 3 (question normale, sans proche) :
+Question : « mon voisin a abîmé ma clôture, puis-je le faire payer ? »
+Réponse : {"question_corrigee": "Mon voisin a abîmé ma clôture, puis-je le faire payer ?", \
+"requete_recherche": "dégradation clôture voisin réparation dommages responsabilité", "pour_un_proche": false, \
+"titre_ideal": "Dégradation causée par un voisin", "situation_personne": "", "besoin_aidant": ""}"""
 
 
 @dataclass

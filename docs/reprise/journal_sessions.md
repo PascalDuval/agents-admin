@@ -88,3 +88,43 @@ Résumé détaillé de la conversation de pilotage menée avec Claude (claude.ai
   - Q042 crédits de la mère (F134) : acceptable F34972 au rang 1, F34642 (recevabilité surendettement) au rang 5.
 - Constats : les formulations d'aidant sont le point faible ; les pages « guides » (F16507, F38244, F1885) concurrencent les fiches précises. Hors périmètre : la 1re fiche est pertinente pour Q047 (F33954 numéros d'urgence), Q048 (F2003 hébergement) et Q049 (F606 déshériter).
 
+## J10 – 05/12 – Recherche améliorée (reformulation v2 + reclassement)
+
+Référence J9 : 84,4 % top 5 ; normal 96,2 % ; aidant 66,7 % ; fautes 71,4 % ; top 1 55,6 %.
+
+| Configuration | Top 5 | Aidant | Normal | Fautes | Top 1 | Latence | Gagnées / perdues vs J9 |
+|---|---|---|---|---|---|---|---|
+| Reformulation v2 (prompt nettoyé) | 84,4 % | 66,7 % | 96,2 % | 71,4 % | 57,8 % | 2,5 s | +Q026 / -Q017 |
+| **+ reclassement** (mesure 1, rapport 1046) | 93,3 % | 83,3 % | 100 % | 85,7 % | 86,7 % | 3,2 s | +Q006 +Q026 +Q027 +Q037 / aucune |
+| **+ reclassement** (mesure 2, rapport 1049) | 95,6 % | 83,3 % | 100 % | 100 % | 86,7 % | 4,0 s | +Q002 +Q006 +Q026 +Q027 +Q029 +Q037 / -Q017 |
+
+Configuration retenue (défaut de `search()`) : reformulation v2 + reclassement Mistral Small sur les 20 premières fiches. Moyenne sur 2 mesures : 94,4 % top 5.
+
+Objectifs du § 1 de la spec :
+- Top 5 ≥ 90 % : atteint (93,3 et 95,6 %).
+- Aidant ≥ 85 % : **non atteint** (83,3 %, soit 10 aidants sur 12).
+- Aucune baisse sur les normales : atteint (100 %, contre 96,2 % en J9).
+- Latence moyenne ≤ 3 s : **non atteint** (3,2 et 4,0 s).
+- Coût ≤ 0,05 $ : à confirmer, voir ci-dessous.
+
+Points à connaître avant de reprendre :
+- **Fuite corrigée** : les mesures 0946 et 0950 (88,9 % top 5) ont été faites avec des exemples du prompt qui reprenaient mot pour mot Q002 et Q017. Ces chiffres ne valent pas. Les exemples ont été remplacés par des cas inventés, vérifiés contre le jeu.
+- **Fuite corrigée** : le prompt du reclassement citait « Congé de proche aidant » (fiche attendue de Q027). Remplacé par la consigne du § 12 de la spec.
+- Le reclassement recevait les 5 fiches finales au lieu des 20 premières : corrigé (test ajouté).
+- Multi-requêtes (étape 2) : non retenue, code retiré avant commit. Régressions sur les aidants (75 %) ; la mesure 88,9 % n'était pas une amélioration.
+- Q017 (mutuelle d'une personne âgée) : trouvée en J9, perdue depuis que son exemple a été retiré du prompt. À traiter au prochain cycle, sans recopier la question dans le prompt.
+- Variance : Q002 et Q029 ne passent que dans la mesure 2, et Q017 n'est perdue que dans la mesure 2. Un écart de 2 points sur 45 questions reste dans le bruit.
+- Le coût du rapport (0,0044 $) ne compte que la reformulation et l'embedding. Les appels de reclassement (1 par question, Mistral Small) ne sont pas inclus : à corriger dans `evals/report.py`.
+- La latence moyenne passe de 2,5 s (étape 1 seule) à 3,2-4,0 s avec le reclassement.
+
+Non fait (§ 12 point 1, à reprendre en premier) :
+- `--options` et les options dans le rapport.
+- `--cache-reformulation` : un module `src/agent_admin/evals/reformulation_cache.py` existe, non testé, non commité.
+- Rappel@20 et diff par question dans le rapport (les tableaux de gains et pertes ont été calculés à la main).
+- `aucune_pertinente` n'est pas enregistré dans le rapport.
+- § 12 point 2 (RRF pondérée, `titre_ideal` et `besoin_aidant` seuls) : non mesuré.
+- Étape 4 (poids du titre, sigles, morceaux vides) : non commencée.
+
+Fichiers : `docs/orientation.md` écrit (§ 10). Rapports 0941 à 1049 dans `evals/rapports/` ; les rapports 0941 à 0952 mesurent des configurations invalides (voir ci-dessus).
+
+

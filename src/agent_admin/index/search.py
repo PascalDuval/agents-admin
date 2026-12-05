@@ -14,10 +14,12 @@ from pgvector import Vector
 from agent_admin import db, llm
 from agent_admin.index.models import Chunk, SearchResult
 from agent_admin.index.reformulate import Reformulation, reformulate
+from agent_admin.index import rerank as rerank_mod
 
 RRF_K = 60
 CANDIDATES = 30  # morceaux retenus par chaque recherche
 DEFAULT_K = 5  # fiches renvoyées
+RERANK_POOL = 20  # fiches soumises au reclassement
 MAX_EXTRACTS = 3  # extraits par fiche
 
 
@@ -120,6 +122,7 @@ def search(question: str, k: int = DEFAULT_K,
            connect: Callable[[], psycopg.Connection] = db.connect,
            reformulate_fn: Callable[[str], Reformulation] = reformulate,
            embed_fn: Callable[[Sequence[str]], list[list[float]]] | None = None,
+           enable_rerank: bool = True,
            ) -> tuple[Reformulation, list[SearchResult]]:
     """Recherche les fiches les plus pertinentes pour une question.
 
@@ -147,7 +150,8 @@ def search(question: str, k: int = DEFAULT_K,
         ranked = rrf([vector_ids, text_ids])
         chunks = load_chunks(conn, [cid for cid, _ in ranked])
         groups = group_by_fiche([(c, s) for c, s in ranked if c in chunks],
-                                {cid: ch.fiche_id for cid, ch in chunks.items()}, k=k)
+                                {cid: ch.fiche_id for cid, ch in chunks.items()},
+                                k=RERANK_POOL if enable_rerank else k)
         fiches = load_fiches(conn, [fiche_id for fiche_id, _, _ in groups])
 
     results = [
@@ -155,6 +159,16 @@ def search(question: str, k: int = DEFAULT_K,
                      date_maj=fiches[fiche_id][2], score=score, extraits=[chunks[c] for c in extract_ids])
         for fiche_id, score, extract_ids in groups if fiche_id in fiches
     ]
+
+    # Reclassement avec Mistral (optionnel, étape 3)
+    if enable_rerank and results:
+        classement, aucune_pertinente = rerank_mod.rerank(reformulation, results)
+        reformulation.aucune_pertinente = aucune_pertinente
+        fiche_to_result = {r.fiche_id: r for r in results}
+        reordered = [fiche_to_result[fid] for fid in classement if fid in fiche_to_result]
+        remaining = [r for r in results if r.fiche_id not in classement]
+        results = (reordered + remaining)[:k]
+
     end = time.perf_counter()
     last_timings = Timings(
         reformulation=after_reformulation - start, recherches=end - after_reformulation, total=end - start,

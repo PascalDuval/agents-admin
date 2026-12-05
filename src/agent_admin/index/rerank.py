@@ -19,7 +19,7 @@ Classe les fiches de la plus pertinente à la moins pertinente pour cette questi
 Consignes :
 - Préfère la fiche qui traite **précisément** la situation à une page guide générale ou un résumé.
 - Respecte les précisions de la question : majeur/mineur, perte/vol, salarié/fonctionnaire, France par défaut.
-- Pour une question d'aidant, garde en tête la fiche qui répond au besoin de la personne aidée et, s'il y en a un, celle qui répond au besoin de l'aidant.
+- Pour une question posée pour un proche, classer d'abord la fiche de la démarche demandée, pas les fiches générales sur l'âge, le handicap ou l'hébergement de la personne.
 - Juge `aucune_pertinente` vrai **seulement** si aucune fiche de la liste ne répond à la question.
 
 Renvoie un objet JSON :

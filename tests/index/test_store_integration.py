@@ -129,7 +129,7 @@ def test_build_then_search_returns_results(tmp_path: Path, monkeypatch) -> None:
             run_build(conn, path, limit=5, log=lambda _: None)
         reformulation, results = search(
             "question test", k=5,
-            reformulate_fn=lambda q: Reformulation(q, "zorglubtest", False),
+            reformulate_fn=lambda q: Reformulation(q, "zorglubtest", False), enable_rerank=False,
         )
         assert results, "la recherche doit renvoyer des fiches"
         assert len(results) <= 5

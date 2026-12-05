@@ -203,3 +203,10 @@ Génération de la réponse et citations (module C), annuaire (module D), évalu
 - Taille de la base Neon après le build : **429 Mo**, dont environ la moitié pour les index (surtout HNSW). Limite de l'offre gratuite Neon : 1 Go par projet.
 - Si la place vient à manquer (mises à jour quotidiennes, J21) : passer les vecteurs en demi-précision (`halfvec(1024)` de pgvector), ce qui divise environ par deux la place des vecteurs et de leur index. Non fait pour l'instant.
 - Fusion des petits morceaux : l'en-tête garde le chemin commun puis les titres fusionnés, séparés par « / ».
+
+## J10 – mesures
+
+- Reformulation v2 : champs `titre_ideal`, `situation_personne`, `besoin_aidant` (facultatifs), utilisés par le reclassement.
+- Reclassement par Mistral Small (`index/rerank.py`) sur les 20 premières fiches, activé par défaut dans `search()` (`enable_rerank=True`) ; en cas d'erreur, ordre d'origine.
+- Mesures (détail dans `docs/reprise/journal_sessions.md`) : 93,3 % et 95,6 % en top 5, aidant 83,3 %, normal 100 %. Latence 3,2 à 4,0 s.
+- Reste à faire : options `--options`, cache de reformulation, rappel@20, réglages plein texte (étape 4).
