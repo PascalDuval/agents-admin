@@ -211,4 +211,4 @@ Génération de la réponse et citations (module C), annuaire (module D), évalu
 - Mesures (détail dans `docs/reprise/journal_sessions.md`) : 93,3 % et 95,6 % en top 5, aidant 83,3 %, normal 100 %. Latence 2,3 à 4,0 s. Sans reclassement, à reformulations identiques : 82,2 %.
 - Options de recherche : `SearchOptions` (`rerank`, actif par défaut ; `--options aucune` pour le désactiver).
 - Évaluation : `--cache-reformulation` (mêmes reformulations d'une mesure à l'autre), rappel@20 (colonne du rapport), `--reference` (comparaison avec une référence choisie).
-- Reste à faire : RRF pondérée et mesures des champs d'aidant (§ 12 point 2), réglages plein texte (étape 4), `aucune_pertinente` dans le rapport.
+- Reste à faire : RRF pondérée et mesures des champs d'aidant (§ 12 point 2), `aucune_pertinente` dans le rapport. Réglages plein texte (étape 4) en réserve, non prioritaires.

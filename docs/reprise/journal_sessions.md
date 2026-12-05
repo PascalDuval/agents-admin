@@ -148,7 +148,7 @@ Ce qui reste :
 - Objectif latence ≤ 3 s : non atteint avec reclassement (2,3 à 3,7 s selon les mesures).
 - `aucune_pertinente` n'est toujours pas enregistré dans le rapport (spec § 7, pour J12 et J15).
 - § 12 point 2 (RRF pondérée, mesures de `titre_ideal` et `besoin_aidant` seuls, prompt `situation_personne`) : non commencé.
-- Étape 4 (poids du titre, sigles, morceaux vides) : non commencée.
+- Étape 4 (poids du titre, sigles, morceaux vides) : en réserve, non prioritaire.
 
 Fichiers : `docs/orientation.md` écrit (§ 10). Rapports 0941 à 1049 dans `evals/rapports/` ; les rapports 0941 à 0952 mesurent des configurations invalides (voir ci-dessus).
 
