@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from typing import Any
 from dataclasses import asdict
 from functools import partial
 from pathlib import Path
@@ -27,6 +28,8 @@ from agent_admin.evals.dataset import (
     load_questions,
 )
 from agent_admin.evals.reformulation_cache import ReformulationCache
+from agent_admin.agent.answer import answer_question
+from agent_admin.evals.answers import build_answers_run, run_answers, write_answers
 from agent_admin.evals.report import DEFAULT_REPORTS, build_run, git_commit, options_text, write_run, write_markdown
 from agent_admin.evals.retrieval import QuestionResult, run_retrieval
 from agent_admin.index.reformulate import reformulate
@@ -121,6 +124,38 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def print_answer_progress(row: dict[str, Any]) -> None:
+    if "erreur" in row:
+        print(f"  {row['id']} : ERREUR ({row['erreur']})", flush=True)
+        return
+    json_ok = "–" if row["json_du_premier_coup"] is None else row["json_du_premier_coup"]
+    print(f"  {row['id']} : {row['verdict_source']}, JSON 1er coup {json_ok} ({row['duree_s']} s)", flush=True)
+
+
+def cmd_answers(args: argparse.Namespace) -> int:
+    """Lance l'agent sur les questions indiquées et écrit le rapport des réponses."""
+    questions = load_questions(args.questions)
+    wanted = [i.strip() for i in args.ids.split(",") if i.strip()]
+    by_id = {q.id: q for q in questions}
+    unknown = [i for i in wanted if i not in by_id]
+    if unknown:
+        print(f"Identifiants inconnus : {', '.join(unknown)}", file=sys.stderr)
+        return 1
+    print(f"Réponses de l'agent sur {len(wanted)} question(s)…")
+    rows = run_answers([by_id[i] for i in wanted], answer_fn=answer_question, on_result=print_answer_progress)
+    run = build_answers_run(rows, label=args.label)
+    json_path, md_path = write_answers(run, args.out)
+    s = run["resume"]
+    print()
+    print(f"JSON valide du premier coup : {s['json_du_premier_coup']}/{s['json_controles']} · "
+          f"source attendue ou acceptable : {s['source_attendue_ou_acceptable']}/{s['n']} · "
+          f"chiffres sans source : {s['chiffres_sans_source']}")
+    print(f"Coût total estimé : {s['cout_total_dollars']:.4f} $ · durée moyenne : {s['duree_moyenne_s']:.1f} s")
+    print(f"Rapport : {md_path}")
+    print(f"Données : {json_path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m agent_admin.evals",
                                      description="Évaluation de la recherche sur le jeu de questions.")
@@ -151,6 +186,13 @@ def build_parser() -> argparse.ArgumentParser:
     report = sub.add_parser("report", help="régénérer le Markdown d'un rapport JSON (sans API)")
     report.add_argument("json", type=Path, help="fichier *_retrieval.json")
     report.set_defaults(func=cmd_report)
+
+    answers = sub.add_parser("answers", help="lancer l'agent sur des questions (appelle Mistral : payant)")
+    add_paths(answers)
+    answers.add_argument("--ids", required=True, help="identifiants séparés par des virgules, ex. Q001,Q026")
+    answers.add_argument("--label", default="", help="texte libre noté dans le rapport")
+    answers.add_argument("--out", type=Path, default=DEFAULT_REPORTS, help="dossier des rapports")
+    answers.set_defaults(func=cmd_answers)
     return parser
 
 

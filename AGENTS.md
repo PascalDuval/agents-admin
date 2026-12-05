@@ -85,6 +85,9 @@ uv run python -m agent_admin.index search "question"  # reformulation + 5 fiches
 uv run python -m agent_admin.evals check     # valider evals/questions.jsonl (sans API ni base)
 uv run python -m agent_admin.evals retrieval # évaluer la recherche (payant, ~0,005 $) -> evals/rapports/
 uv run python -m agent_admin.evals report <fichier.json>  # régénérer un rapport Markdown, sans API
+uv run python -m agent_admin.evals answers --ids Q001,Q026 --label "…"  # réponses de l'agent (payant) -> evals/rapports/
+uv run python -m agent_admin.agent "question"           # répondre à une question (réponse lisible, sources)
+uv run python -m agent_admin.agent "question" --json    # objet complet ; --debug : fiches, contexte, coût ; --aidant
 ```
 
 `build` sans `--dry-run` appelle l'API Mistral (payant) : faire d'abord `--dry-run` pour voir le coût. Les tests ne vectorisent jamais pour de vrai (`llm.embed` simulé) ; le test d'intégration de `tests/evals/` appelle l'API et ne tourne qu'avec `-m integration` ; le test d'intégration n'utilise que des fiches `ZTEST*`, supprimées à la fin.

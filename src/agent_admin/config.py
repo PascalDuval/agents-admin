@@ -17,6 +17,14 @@ MODEL_LARGE: str = "mistral-large-latest"
 MODEL_SMALL: str = "mistral-small-latest"
 MODEL_EMBED: str = "mistral-embed"
 
+# Tarifs en dollars par million de tokens (entrée, sortie). Large : page mistral.ai/pricing (vérifiée
+# le 05/12/2026). Small et embedding : non vérifiés, valeurs indicatives à confirmer.
+PRICE_LARGE_IN: float = 0.5
+PRICE_LARGE_OUT: float = 1.5
+PRICE_SMALL_IN: float = 0.1
+PRICE_SMALL_OUT: float = 0.3
+PRICE_EMBED: float = 0.1
+
 API_KEY_ENV_VAR: str = "MISTRAL_API_KEY"
 _PLACEHOLDER_VALUES: frozenset[str] = frozenset({"", "a_remplir"})
 

@@ -57,3 +57,28 @@ def test_non_retryable_error_stops_immediately(monkeypatch, sleeps):
 def test_network_error_is_retryable():
     assert llm.is_retryable(ConnectionError("coupure"))
     assert not llm.is_retryable(ValueError("autre"))
+
+
+def test_chat_passes_timeout_in_milliseconds(monkeypatch):
+    seen: dict = {}
+
+    class FakeChat:
+        def complete(self, **kwargs):
+            seen.update(kwargs)
+
+            class Choice:
+                class message:  # noqa: N801 - imite la réponse du SDK
+                    content = '{"ok": true}'
+
+            class Response:
+                choices = [Choice]
+
+            return Response
+
+    class FakeClient:
+        chat = FakeChat()
+
+    monkeypatch.setattr(llm, "get_client", lambda: FakeClient())
+    assert llm.chat([{"role": "user", "content": "x"}], json_mode=True, temperature=0.2, timeout=30.0) == '{"ok": true}'
+    assert seen["timeout_ms"] == 30000
+    assert seen["response_format"] == {"type": "json_object"}

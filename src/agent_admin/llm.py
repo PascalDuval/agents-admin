@@ -21,17 +21,20 @@ def get_client() -> Mistral:
 
 
 def chat(messages: Sequence[dict[str, Any]], model: str = config.MODEL_LARGE, json_mode: bool = False,
-         temperature: float | None = None) -> str:
+         temperature: float | None = None, timeout: float | None = None) -> str:
     """Envoie une conversation au modèle et renvoie le texte de la réponse.
 
     ``messages`` suit le format de l'API : ``[{"role": "user", "content": "..."}]``.
     ``json_mode=True`` impose une réponse au format JSON (``response_format`` de l'API).
+    ``timeout`` (secondes) borne la durée de l'appel.
     """
     options: dict[str, Any] = {}
     if json_mode:
         options["response_format"] = {"type": "json_object"}
     if temperature is not None:
         options["temperature"] = temperature
+    if timeout is not None:
+        options["timeout_ms"] = int(timeout * 1000)
     response = get_client().chat.complete(model=model, messages=list(messages), **options)
     content = response.choices[0].message.content
     if isinstance(content, str):

@@ -153,3 +153,26 @@ Ce qui reste :
 Fichiers : `docs/orientation.md` écrit (§ 10). Rapports 0941 à 1049 dans `evals/rapports/` ; les rapports 0941 à 0952 mesurent des configurations invalides (voir ci-dessus).
 
 
+
+## J11 – 05/12 – Module C : première réponse sourcée
+
+- Spec `docs/spec-module-C.md` commitée. Code : `src/agent_admin/agent/` (modèles, contexte, prompt C1, orchestration, affichage, CLI), `evals answers`, tests `tests/agent/` (33) et `tests/evals/test_answers.py` (6). 187 tests verts.
+- `llm.chat` accepte un délai (`timeout`, en secondes) ; tarifs dans `config.py`.
+- Tarifs : seul Mistral Large est vérifié sur mistral.ai/pricing (0,5 $ / 1,5 $ par million de tokens). Small et embedding non vérifiés. Les alias `mistral-large-latest` et `mistral-small-latest` ne figurent pas dans la documentation consultée (qui affiche Large 4 et Small 4) : à confirmer avant de figer les alias.
+- Mesure sur les 10 questions du J11 (rapport `evals/rapports/2026-12-05_1241_answers.md`, coût 0,035 $) :
+
+| Critère (§ 12 de la spec) | Objectif | Mesuré | Statut |
+|---|---|---|---|
+| JSON valide | ≥ 9/10 | 8/10 (2 délais dépassés) | non atteint |
+| Source principale attendue ou acceptable | ≥ 8/10 | 7/10 | non atteint |
+| Chiffres sans source | 0 | 1 (« 85 ans », repris de la question, Q026) | non atteint |
+| Coût | < 0,10 $ | 0,035 $ | atteint |
+| Q026 : piste principale + 2 ou 3 pistes | — | 2 pistes sourcées | atteint |
+
+Détail :
+- Q001 et Q005 : `ReadTimeout` à 30 s, deux fois de suite (Mistral Large a mis 20 à 60 s sur les autres questions). Le délai de la spec (30 s) est trop court pour la latence observée.
+- Q017 : la reformulation a renvoyé des mots-clés vides ; la recherche est partie de la question brute et n'a pas trouvé la fiche attendue F10027 (complémentaire santé solidaire). Problème du module B (reformulation non déterministe), pas de l'agent.
+- Les autres réponses citent la bonne fiche, avec les extraits. Chaque élément sourcé est affiché avec son identifiant de fiche.
+- Contrôle des chiffres : la première version comptait le symbole « € » à chaque occurrence et les chiffres repris de la question. Corrigée (un chiffre compte seulement s'il n'apparaît dans aucun élément sourcé). Les valeurs du rapport 1241 ont été recalculées hors API avec ce contrôle ; le brut est conservé dans le JSON (`chiffres_bruts`).
+- Latence : 44 s en moyenne, bien au-dessus de « quelques secondes » (spec § 7).
+- Points à décider : (1) porter le délai de Mistral Large à 60-90 s, en écart avec la spec ; (2) accepter les chiffres repris de la question de l'usager (« 85 ans ») comme non sourcés ou non ; (3) traiter le cas Q017 au module B.

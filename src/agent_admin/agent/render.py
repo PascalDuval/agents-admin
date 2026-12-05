@@ -1,0 +1,87 @@
+"""Affichage de la réponse : texte lisible (CLI) et JSON (pour la future API)."""
+
+from __future__ import annotations
+
+import json
+
+from agent_admin.agent.models import Answer, Lead, Sourced, SourceInfo
+
+LICENCE = "Source : Service-Public.gouv.fr / DILA"
+MENTION_IA = "Réponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche."
+
+
+def _source_line(info: SourceInfo) -> str:
+    return f"{info.title} ({info.url}) — mise à jour le {info.date_maj:%d/%m/%Y}"
+
+
+def _sourced(item: Sourced) -> str:
+    return f"{item.text} [{item.source}]"
+
+
+def _section(title: str, lines: list[str]) -> list[str]:
+    if not lines:
+        return []
+    return ["", title, *lines]
+
+
+def _leads(leads: list[Lead]) -> list[str]:
+    return [f"- {lead.title} : {lead.text} [{lead.source}]" if lead.title else f"- {lead.text} [{lead.source}]"
+            for lead in leads]
+
+
+def render_text(answer: Answer) -> str:
+    """Texte de la réponse, dans l'ordre de la spec : urgence, réponse courte, étapes, pièces, coût…"""
+    lines: list[str] = []
+    if answer.urgence:
+        lines += [answer.urgence, ""]
+    if answer.kind == "orientation":
+        lines.append(answer.orientation or "")
+    else:
+        lines.append(answer.short_answer)
+        numbered = [f"{i}. {_sourced(s)}" for i, s in enumerate(answer.steps, start=1)]
+        lines += _section("Étapes", numbered)
+        lines += _section("Pièces à fournir", [f"- {_sourced(s)}" for s in answer.documents])
+        if answer.cost:
+            lines += _section("Coût", [_sourced(answer.cost)])
+        if answer.delay:
+            lines += _section("Délai", [_sourced(answer.delay)])
+        if answer.where:
+            lines += _section("Où s'adresser", [_sourced(answer.where)])
+        lines += _section("Autres pistes", _leads(answer.leads))
+        lines += _section("À savoir", [f"- {_sourced(s)}" for s in answer.to_know])
+    lines += _sources(answer)
+    lines += ["", MENTION_IA]
+    return "\n".join(lines) + "\n"
+
+
+def _sources(answer: Answer) -> list[str]:
+    if not answer.sources:
+        return []
+    main = answer.sources.get(answer.main_source)
+    cited = answer.cited_ids()
+    lines = ["", LICENCE]
+    if main:
+        lines.append(f"Source : {_source_line(main)}")
+    others = [info for fid, info in answer.sources.items() if fid != answer.main_source and fid in cited]
+    lines += [f"Autre source : {_source_line(info)}" for info in others]
+    return lines
+
+
+def render_json(answer: Answer) -> str:
+    return json.dumps(answer.to_dict(), ensure_ascii=False, indent=2) + "\n"
+
+
+def render_debug(answer: Answer) -> str:
+    """Informations de débogage : fiches, durées, coût estimé, avertissements, contexte envoyé."""
+    debug = answer.debug
+    lines = ["--- débogage ---"]
+    lines += [f"Fiche {f['id']} : {f['titre']}" for f in debug.get("fiches", [])]
+    lines.append(f"Mots de contexte : {debug.get('mots_contexte', 0)}")
+    lines.append(f"Durées (s) : {debug.get('durees_s', {})}")
+    lines.append(f"Coût estimé du modèle de réponse : {debug.get('cout_estime_dollars', 0):.6f} $")
+    lines.append(f"Essais JSON : {answer.json_attempts} · éléments retirés : {answer.removed_count}")
+    lines += [f"Avertissement : {w}" for w in answer.warnings]
+    if answer.main_source_replaced:
+        lines.append("Source principale remplacée par la fiche n° 1.")
+    lines += ["", "--- contexte envoyé au modèle ---", debug.get("contexte", "")]
+    return "\n".join(lines) + "\n"

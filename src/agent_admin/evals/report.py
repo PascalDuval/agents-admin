@@ -10,18 +10,16 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from agent_admin import config
 from agent_admin.evals.retrieval import QuestionResult, compute_metrics
 
 DEFAULT_REPORTS = Path("evals/rapports")
 SUFFIX = "_retrieval"
 
-# Estimations grossières du coût (pas la facturation réelle), tarifs indicatifs en dollars par million de tokens.
-SMALL_INPUT_PRICE = 0.10
-SMALL_OUTPUT_PRICE = 0.30
-EMBED_PRICE = 0.10
-REFORMULATION_COST = (600 * SMALL_INPUT_PRICE + 80 * SMALL_OUTPUT_PRICE) / 1_000_000  # Mistral Small
-RERANK_COST = (2200 * SMALL_INPUT_PRICE + 50 * SMALL_OUTPUT_PRICE) / 1_000_000  # 20 fiches + consignes
-EMBED_COST = 40 * EMBED_PRICE / 1_000_000
+# Estimations grossières du coût (pas la facturation réelle), tarifs de config.py.
+REFORMULATION_COST = (600 * config.PRICE_SMALL_IN + 80 * config.PRICE_SMALL_OUT) / 1_000_000
+RERANK_COST = (2200 * config.PRICE_SMALL_IN + 50 * config.PRICE_SMALL_OUT) / 1_000_000  # 20 fiches + consignes
+EMBED_COST = 40 * config.PRICE_EMBED / 1_000_000
 
 
 def git_commit() -> str:

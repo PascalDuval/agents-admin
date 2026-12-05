@@ -104,14 +104,32 @@ def fulltext_search(conn: psycopg.Connection, keywords: str, limit: int = CANDID
     return [row[0] for row in rows]
 
 
+_CHUNK_COLUMNS = "id, fiche_id, ordre, type, chemin, texte, nb_mots, hash, services, refs"
+
+
+def _chunk_from_row(r: Any) -> Chunk:
+    return Chunk(id=r[0], fiche_id=r[1], ordre=r[2], type=r[3], chemin=r[4], texte=r[5], nb_mots=r[6],
+                 hash=r[7], services=r[8] or [], references=r[9] or [])
+
+
 def load_chunks(conn: psycopg.Connection, chunk_ids: Sequence[str]) -> dict[str, Chunk]:
     """Relit des morceaux par identifiant."""
-    rows = conn.execute(
-        "SELECT id, fiche_id, ordre, type, chemin, texte, nb_mots, hash, services, refs "
-        "FROM chunks WHERE id = ANY(%s)", (list(chunk_ids),),
-    ).fetchall()
-    return {r[0]: Chunk(id=r[0], fiche_id=r[1], ordre=r[2], type=r[3], chemin=r[4], texte=r[5], nb_mots=r[6],
-                        hash=r[7], services=r[8] or [], references=r[9] or []) for r in rows}
+    rows = conn.execute(f"SELECT {_CHUNK_COLUMNS} FROM chunks WHERE id = ANY(%s)", (list(chunk_ids),)).fetchall()
+    return {r[0]: _chunk_from_row(r) for r in rows}
+
+
+def load_fiche_chunks(conn: psycopg.Connection, fiche_id: str) -> list[Chunk]:
+    """Tous les morceaux d'une fiche, dans l'ordre de la fiche."""
+    rows = conn.execute(f"SELECT {_CHUNK_COLUMNS} FROM chunks WHERE fiche_id = %s ORDER BY ordre",
+                        (fiche_id,)).fetchall()
+    return [_chunk_from_row(r) for r in rows]
+
+
+def load_descriptions(conn: psycopg.Connection, fiche_ids: Sequence[str]) -> dict[str, str]:
+    """Description (chapô) des fiches indiquées."""
+    rows = conn.execute("SELECT id, COALESCE(description, '') FROM fiches WHERE id = ANY(%s)",
+                        (list(fiche_ids),)).fetchall()
+    return {r[0]: r[1] for r in rows}
 
 
 def load_fiches(conn: psycopg.Connection, fiche_ids: Sequence[str]) -> dict[str, tuple[str, str, Any]]:

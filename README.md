@@ -145,6 +145,25 @@ Options d'évaluation : `--options aucune` (sans reclassement), `--cache-reformu
 Le test d'intégration `tests/evals/test_retrieval_integration.py` appelle l'API (payant) :
 il ne tourne qu'avec `uv run pytest -m integration`.
 
+## Agent (module C, J11)
+
+```
+uv run python -m agent_admin.agent "Ma carte d'identité expire, comment la renouveler ?"
+uv run python -m agent_admin.agent "question" --json      # objet complet
+uv run python -m agent_admin.agent "question" --debug     # fiches, contexte, durées, coût estimé
+uv run python -m agent_admin.agent --aidant "question"    # force le mode aidant
+uv run python -m agent_admin.evals answers --ids Q001,Q026 --label "…"  # rapport des réponses (payant)
+```
+
+Fonctionnement : recherche du module B (reformulation, reclassement), fiche n° 1 développée et fiches 2 à 5 résumées
+dans le contexte, réponse de Mistral Large en JSON (température 0,2, délai 30 s, un nouvel essai en cas d'erreur réseau).
+Chaque source est contrôlée contre les fiches envoyées ; titres, liens et dates viennent de la base. Les situations
+d'urgence (mots-clés) affichent d'abord les numéros d'urgence. Aucune question ni réponse n'est écrite sur disque.
+
+Mesure J11 (10 questions, [rapport](evals/rapports/2026-12-05_1241_answers.md)) : JSON valide 8/8 réponses (deux délais
+dépassés), source attendue ou acceptable 7/10, chiffre sans source 1, coût 0,035 $, durée moyenne 44 s.
+Critères du § 12 de la spec non atteints ; détail dans [docs/reprise/journal_sessions.md](docs/reprise/journal_sessions.md).
+
 ## Documentation
 
 - [docs/donnees.md](docs/donnees.md) : format du flux DILA, champs utiles, pièges, découpage recommandé, contrôle manuel
