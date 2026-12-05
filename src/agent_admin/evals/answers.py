@@ -12,6 +12,8 @@ from pathlib import Path
 from typing import Any
 
 from agent_admin.agent.models import Answer
+from agent_admin import config
+from agent_admin.agent.answer import MAX_TOKENS, TIMEOUT_SECONDS
 from agent_admin.agent.prompts import PROMPT_VERSION
 from agent_admin.agent.render import render_text
 from agent_admin.evals.dataset import Question
@@ -68,8 +70,14 @@ def check_answer(question: Question, answer: Answer, seconds: float, search_cost
         "sources": {fid: {"titre": s.title, "url": s.url, "date_maj": s.date_maj.isoformat()}
                     for fid, s in answer.sources.items()},
         "duree_s": round(seconds, 2),
-        "cout_estime_dollars": round(answer.debug.get("cout_estime_dollars", 0.0) + search_cost, 6)
-        if model_called else round(search_cost, 6),
+        "duree_recherche_s": answer.debug.get("duree_recherche_s"),
+        "duree_modele_s": answer.debug.get("duree_modele_s"),
+        "appels_modele": answer.debug.get("appels_modele", 0),
+        "tokens_entree": answer.debug.get("tokens_entree", 0),
+        "tokens_sortie": answer.debug.get("tokens_sortie", 0),
+        "cout_modele_dollars": answer.debug.get("cout_modele_dollars", 0.0),
+        "cout_recherche_dollars": round(search_cost, 6),
+        "cout_estime_dollars": round(answer.debug.get("cout_modele_dollars", 0.0) + search_cost, 6),
         "texte": render_text(answer),
     }
 
@@ -84,7 +92,8 @@ def run_answers(questions: Sequence[Question], answer_fn: Callable[[str], Answer
             answer = answer_fn(question.question)
             row = check_answer(question, answer, time.perf_counter() - start)
         except Exception as error:  # noqa: BLE001 - on note l'erreur et on continue
-            row = {"id": question.id, "question": question.question, "erreur": f"{type(error).__name__}: {error}",
+            row = {"id": question.id, "question": question.question, "type": question.type,
+                   "erreur": f"{type(error).__name__}: {error}",
                    "duree_s": round(time.perf_counter() - start, 2)}
         if on_result:
             on_result(row)
@@ -107,10 +116,13 @@ def summary(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def build_answers_run(rows: Sequence[dict[str, Any]], label: str, now: datetime | None = None) -> dict[str, Any]:
+def build_answers_run(rows: Sequence[dict[str, Any]], label: str, model: str = config.MODEL_ANSWER,
+                      reasoning_effort: str | None = None, now: datetime | None = None) -> dict[str, Any]:
     now = now or datetime.now()
     return {"meta": {"date": now.isoformat(timespec="seconds"), "label": label, "commit": git_commit(),
-                     "prompt_version": PROMPT_VERSION},
+                     "prompt_version": PROMPT_VERSION, "modele": model,
+                     "reasoning_effort": reasoning_effort or "non réglé", "max_tokens": MAX_TOKENS,
+                     "delai_s": TIMEOUT_SECONDS},
             "resume": summary(rows), "resultats": list(rows)}
 
 
@@ -126,7 +138,9 @@ def render_answers_md(run: dict[str, Any]) -> str:
     lines = [
         "# Évaluation des réponses de l'agent", "",
         f"- Date : {meta['date']}", f"- Label : {meta['label'] or '–'}", f"- Commit : {meta['commit']}",
-        f"- Prompt : {meta['prompt_version']}", "",
+        f"- Prompt : {meta['prompt_version']}",
+        f"- Modèle : {meta.get('modele', '–')} · réflexion : {meta.get('reasoning_effort', '–')} · "
+        f"max_tokens : {meta.get('max_tokens', '–')} · délai : {meta.get('delai_s', '–')} s", "",
         "## Contrôles automatiques", "",
         f"- JSON valide du premier coup : {s['json_du_premier_coup']}/{s['json_controles']} (objectif : 9/10)",
         f"- Source principale attendue ou acceptable : {s['source_attendue_ou_acceptable']}/{s['n']} (objectif : 8/10)",
@@ -134,16 +148,19 @@ def render_answers_md(run: dict[str, Any]) -> str:
         f"- Coût total estimé : {s['cout_total_dollars']:.4f} $ (objectif : < 0,10 $)",
         f"- Durée moyenne : {s['duree_moyenne_s']:.1f} s · erreurs : {s['erreurs']}", "",
         "## Tableau", "",
-        "| Question | Verdict source | JSON 1er coup | Retirés | Chiffres sans source | Pistes | Durée | Coût |",
-        "|---|---|---|---:|---:|---:|---:|---:|",
+        "| Question | Verdict source | JSON 1er coup | Retirés | Chiffres sans source | Pistes | Recherche | Mistral Large | Tokens entrée / sortie | Coût modèle | Coût total |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for r in run["resultats"]:
         if "erreur" in r:
-            lines.append(f"| {r['id']} | erreur : {r['erreur']} | – | – | – | – | {r['duree_s']} s | – |")
+            lines.append(f"| {r['id']} | erreur après {r['duree_s']} s : {r['erreur']} | – | – | – | – | – | – | – | – | – |")
             continue
         json_ok = "–" if r["json_du_premier_coup"] is None else ("oui" if r["json_du_premier_coup"] else "non")
+        search_s = "–" if r["duree_recherche_s"] is None else f"{r['duree_recherche_s']} s"
+        model_s = "–" if r["duree_modele_s"] is None else f"{r['duree_modele_s']} s"
         lines.append(f"| {r['id']} | {r['verdict_source']} ({r['source_principale'] or '–'}) | {json_ok} | "
-                     f"{r['elements_retires']} | {r['chiffres_sans_source']} | {r['pistes']} | {r['duree_s']} s | "
+                     f"{r['elements_retires']} | {r['chiffres_sans_source']} | {r['pistes']} | {search_s} | "
+                     f"{model_s} | {r['tokens_entree']} / {r['tokens_sortie']} | {r['cout_modele_dollars']:.4f} $ | "
                      f"{r['cout_estime_dollars']:.4f} $ |")
     lines += ["", "## Réponses", "", "Notes à compléter par Pascal : juste / incomplète / fausse, ton convient (oui / non).", ""]
     for r in run["resultats"]:

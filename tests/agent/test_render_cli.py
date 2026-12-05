@@ -83,8 +83,9 @@ def test_cli_refuses_empty_question(capsys):
 
 def test_cli_debug_prints_context(monkeypatch, capsys):
     answer = full_answer()
-    answer.debug = {"contexte": "[F1] Carte — mise à jour le 07/03/2025", "fiches": [], "durees_s": {},
-                    "cout_estime_dollars": 0.0, "mots_contexte": 6}
+    answer.debug = {"contexte": "[F1] Carte — mise à jour le 07/03/2025", "fiches": [], "mots_contexte": 6,
+                    "duree_recherche_s": 1.0, "duree_modele_s": 2.0, "appels_modele": 1, "tokens_entree": 9,
+                    "tokens_sortie": 4, "cout_modele_dollars": 0.0}
     monkeypatch.setattr(cli, "answer_question", lambda question, aidant=False: answer)
     assert cli.main(["question", "--debug"]) == 0
     assert "contexte envoyé au modèle" in capsys.readouterr().out

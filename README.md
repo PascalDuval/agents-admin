@@ -156,7 +156,7 @@ uv run python -m agent_admin.evals answers --ids Q001,Q026 --label "…"  # rapp
 ```
 
 Fonctionnement : recherche du module B (reformulation, reclassement), fiche n° 1 développée et fiches 2 à 5 résumées
-dans le contexte, réponse de Mistral Large en JSON (température 0,2, délai 30 s, un nouvel essai en cas d'erreur réseau).
+dans le contexte, réponse de Mistral Medium 3.5 sans réflexion, en JSON (température 0,2, 1 200 tokens au plus, délai 45 s, un nouvel essai en cas d'erreur réseau).
 Chaque source est contrôlée contre les fiches envoyées ; titres, liens et dates viennent de la base. Les situations
 d'urgence (mots-clés) affichent d'abord les numéros d'urgence. Aucune question ni réponse n'est écrite sur disque.
 

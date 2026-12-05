@@ -28,6 +28,7 @@ from agent_admin.evals.dataset import (
     load_questions,
 )
 from agent_admin.evals.reformulation_cache import ReformulationCache
+from agent_admin import config
 from agent_admin.agent.answer import answer_question
 from agent_admin.evals.answers import build_answers_run, run_answers, write_answers
 from agent_admin.evals.report import DEFAULT_REPORTS, build_run, git_commit, options_text, write_run, write_markdown
@@ -141,9 +142,10 @@ def cmd_answers(args: argparse.Namespace) -> int:
     if unknown:
         print(f"Identifiants inconnus : {', '.join(unknown)}", file=sys.stderr)
         return 1
-    print(f"Réponses de l'agent sur {len(wanted)} question(s)…")
-    rows = run_answers([by_id[i] for i in wanted], answer_fn=answer_question, on_result=print_answer_progress)
-    run = build_answers_run(rows, label=args.label)
+    print(f"Réponses de l'agent sur {len(wanted)} question(s), modèle {args.model}…")
+    answer_fn = partial(answer_question, model=args.model, reasoning_effort=args.reasoning_effort)
+    rows = run_answers([by_id[i] for i in wanted], answer_fn=answer_fn, on_result=print_answer_progress)
+    run = build_answers_run(rows, label=args.label, model=args.model, reasoning_effort=args.reasoning_effort)
     json_path, md_path = write_answers(run, args.out)
     s = run["resume"]
     print()
@@ -192,6 +194,9 @@ def build_parser() -> argparse.ArgumentParser:
     answers.add_argument("--ids", required=True, help="identifiants séparés par des virgules, ex. Q001,Q026")
     answers.add_argument("--label", default="", help="texte libre noté dans le rapport")
     answers.add_argument("--out", type=Path, default=DEFAULT_REPORTS, help="dossier des rapports")
+    answers.add_argument("--model", default=config.MODEL_ANSWER, help="modèle de réponse (défaut : config.MODEL_ANSWER)")
+    answers.add_argument("--reasoning-effort", choices=["none", "low", "medium", "high"],
+                         default=config.ANSWER_REASONING_EFFORT, help="réflexion du modèle, si le modèle l'accepte")
     answers.set_defaults(func=cmd_answers)
     return parser
 

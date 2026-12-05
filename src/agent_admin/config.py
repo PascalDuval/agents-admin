@@ -12,10 +12,15 @@ from dotenv import load_dotenv
 # Charge .env depuis la racine du projet ; n'écrase pas les variables déjà définies.
 load_dotenv()
 
-# Identifiants des modèles (alias « latest » ; à figer après vérification sur docs.mistral.ai).
+# Identifiants des modèles (alias « latest »). Résolus le 05/12/2026 via l'API (models.list) :
+# mistral-large-latest -> mistral-large-4-0 ; mistral-small-latest -> mistral-small-2603 ;
+# mistral-embed -> mistral-embed-2312.
 MODEL_LARGE: str = "mistral-large-latest"
 MODEL_SMALL: str = "mistral-small-latest"
 MODEL_EMBED: str = "mistral-embed"
+# Modèle des réponses de l'agent (mesuré au J11 : Medium 3.5 sans réflexion, 10/10 JSON valides).
+MODEL_ANSWER: str = "mistral-medium-latest"
+ANSWER_REASONING_EFFORT: str = "none"
 
 # Tarifs en dollars par million de tokens (entrée, sortie). Large : page mistral.ai/pricing (vérifiée
 # le 05/12/2026). Small et embedding : non vérifiés, valeurs indicatives à confirmer.

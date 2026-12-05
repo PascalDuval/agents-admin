@@ -5,6 +5,7 @@ facilement dans les tests (monkeypatch de ``get_client``, ``chat`` ou ``embed``)
 """
 
 import time
+from dataclasses import dataclass
 from collections.abc import Sequence
 from functools import cache
 from typing import Any
@@ -20,13 +21,22 @@ def get_client() -> Mistral:
     return Mistral(api_key=config.get_api_key())
 
 
-def chat(messages: Sequence[dict[str, Any]], model: str = config.MODEL_LARGE, json_mode: bool = False,
-         temperature: float | None = None, timeout: float | None = None) -> str:
-    """Envoie une conversation au modèle et renvoie le texte de la réponse.
+@dataclass(frozen=True)
+class ChatResult:
+    """Réponse du modèle et nombre de tokens facturés (0 si l'API ne les renvoie pas)."""
 
-    ``messages`` suit le format de l'API : ``[{"role": "user", "content": "..."}]``.
-    ``json_mode=True`` impose une réponse au format JSON (``response_format`` de l'API).
-    ``timeout`` (secondes) borne la durée de l'appel.
+    text: str
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+
+
+def chat_result(messages: Sequence[dict[str, Any]], model: str = config.MODEL_LARGE, json_mode: bool = False,
+                temperature: float | None = None, timeout: float | None = None, max_tokens: int | None = None,
+                reasoning_effort: str | None = None) -> ChatResult:
+    """Comme ``chat``, avec l'usage (tokens en entrée et en sortie) renvoyé par l'API.
+
+    ``max_tokens`` plafonne la sortie (réflexion comprise pour les modèles de raisonnement) ;
+    ``reasoning_effort`` règle la réflexion cachée (« none », « low », « medium », « high »), si le modèle l'accepte.
     """
     options: dict[str, Any] = {}
     if json_mode:
@@ -35,12 +45,31 @@ def chat(messages: Sequence[dict[str, Any]], model: str = config.MODEL_LARGE, js
         options["temperature"] = temperature
     if timeout is not None:
         options["timeout_ms"] = int(timeout * 1000)
+    if max_tokens is not None:
+        options["max_tokens"] = max_tokens
+    if reasoning_effort is not None:
+        options["reasoning_effort"] = reasoning_effort
     response = get_client().chat.complete(model=model, messages=list(messages), **options)
     content = response.choices[0].message.content
-    if isinstance(content, str):
-        return content
-    # Réponse découpée en morceaux : on ne garde que les parties textuelles.
-    return "".join(getattr(chunk, "text", "") for chunk in content or [])
+    if not isinstance(content, str):
+        # Réponse découpée en morceaux : on ne garde que les parties textuelles.
+        content = "".join(getattr(chunk, "text", "") for chunk in content or [])
+    usage = getattr(response, "usage", None)
+    return ChatResult(text=content,
+                      prompt_tokens=int(getattr(usage, "prompt_tokens", 0) or 0),
+                      completion_tokens=int(getattr(usage, "completion_tokens", 0) or 0))
+
+
+def chat(messages: Sequence[dict[str, Any]], model: str = config.MODEL_LARGE, json_mode: bool = False,
+         temperature: float | None = None, timeout: float | None = None, max_tokens: int | None = None) -> str:
+    """Envoie une conversation au modèle et renvoie le texte de la réponse.
+
+    ``messages`` suit le format de l'API : ``[{"role": "user", "content": "..."}]``.
+    ``json_mode=True`` impose une réponse au format JSON (``response_format`` de l'API).
+    ``timeout`` (secondes) borne la durée de l'appel.
+    """
+    return chat_result(messages, model=model, json_mode=json_mode, temperature=temperature,
+                       timeout=timeout, max_tokens=max_tokens).text
 
 
 def embed(texts: Sequence[str]) -> list[list[float]]:

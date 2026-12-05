@@ -176,3 +176,18 @@ Détail :
 - Contrôle des chiffres : la première version comptait le symbole « € » à chaque occurrence et les chiffres repris de la question. Corrigée (un chiffre compte seulement s'il n'apparaît dans aucun élément sourcé). Les valeurs du rapport 1241 ont été recalculées hors API avec ce contrôle ; le brut est conservé dans le JSON (`chiffres_bruts`).
 - Latence : 44 s en moyenne, bien au-dessus de « quelques secondes » (spec § 7).
 - Points à décider : (1) porter le délai de Mistral Large à 60-90 s, en écart avec la spec ; (2) accepter les chiffres repris de la question de l'usager (« 85 ans ») comme non sourcés ou non ; (3) traiter le cas Q017 au module B.
+
+### Mesure C2 : trois modèles sur les 10 questions (05/12, après-midi)
+
+Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases de moins de 20 mots, pas d'extrait recopié), max_tokens 1 200, délai 45 s. Coût modèle calculé au tarif de Large (tarifs de Medium 3.5 et Small 4 non publiés : indicatif).
+
+| Modèle | Réflexion | Durée modèle moyenne (max) | Tokens entrée / sortie | Coût modèle | JSON 1er coup | Source attendue ou acceptable | Chiffre sans source | Rapport |
+|---|---|---|---|---|---|---|---|---|
+| Large 4 (`mistral-large-4-0`) | low | – (0/10 : erreur) | – | – | 0/10 | 0/10 | – | `2026-12-05_1353_answers` |
+| Medium 3.5 (`mistral-medium-3-5`) | none | 4,57 s (11,7 s, Q010) | 56 471 / 4 964 | 0,0357 $ | 10/10 | 9/10 | 1 (« 85 ans ») | `2026-12-05_1356_answers` |
+| Small 4 (`mistral-small-2603`) | none | 3,48 s (5,1 s) | 60 650 / 6 088 | 0,0395 $ | 10/10 | 8/10 | 1 (« 85 ans ») | `2026-12-05_1358_answers` |
+
+- **Large 4, erreur 400 (réflexion « low ») — à examiner plus tard.** Toutes les requêtes ont échoué. Diagnostic : avec `max_tokens = 1 200`, la réflexion consomme toute la limite, le texte renvoyé est vide ; au second essai, le message assistant vide provoquait l'erreur « Assistant message must have either content or tool_calls ». Le code ne réinjecte plus les réponses vides (test ajouté), mais Large ne répond pas sous 1 200 tokens. Reste à mesurer Large avec une limite plus haute, et à vérifier que `reasoning_effort = low` n'est pas la cause de l'erreur 400 elle-même.
+- Sur Q005, Large a facturé 4 783 tokens de sortie pour un JSON de 1 858 caractères : environ 4 000 tokens de réflexion cachée.
+- Choix retenu : **Medium 3.5 sans réflexion** comme modèle de réponse par défaut (`config.MODEL_ANSWER`, `config.ANSWER_REASONING_EFFORT = "none"`). Raisons : 10/10 JSON valides, meilleure source (9/10), moyenne de 4,6 s, aucune erreur de personne relevée à la lecture (Small 4 se trompe sur Q027, « votre père » au lieu de « votre mère »).
+- Points ouverts : objectif « moins de 10 s pour le modèle » atteint en moyenne, dépassé une fois (Q010, 11,7 s) ; « 85 ans » compté comme chiffre sans source dans les trois ; Q029 : délai de 24 h à vérifier sur F16507 (absent de la réponse de Medium).

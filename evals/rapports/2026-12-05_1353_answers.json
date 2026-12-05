@@ -1,0 +1,94 @@
+{
+ "meta": {
+  "date": "2026-12-05T13:53:58",
+  "label": "J11 C2 : Large, réflexion low",
+  "commit": "385390a",
+  "prompt_version": "C2",
+  "modele": "mistral-large-latest",
+  "reasoning_effort": "low",
+  "max_tokens": 1200,
+  "delai_s": 45.0
+ },
+ "resume": {
+  "n": 10,
+  "erreurs": 10,
+  "json_du_premier_coup": 0,
+  "json_controles": 0,
+  "source_attendue_ou_acceptable": 0,
+  "chiffres_sans_source": 0,
+  "cout_total_dollars": 0.0,
+  "duree_moyenne_s": 0.0
+ },
+ "resultats": [
+  {
+   "id": "Q001",
+   "question": "Je déménage, qui dois-je prévenir ?",
+   "type": "normal",
+   "erreur": "SDKError: API error occurred: Status 400. Body: {\"object\":\"error\",\"message\":\"Assistant message must have either content or tool_calls, but not none.\",\"type\":\"invalid_request_assistant_message\",\"param\":null,\"code\":\"3240\",\"raw_status_code\":400}",
+   "duree_s": 15.72
+  },
+  {
+   "id": "Q005",
+   "question": "Ma carte d'identité expire le mois prochain, comment je la renouvelle ?",
+   "type": "normal",
+   "erreur": "SDKError: API error occurred: Status 400. Body: {\"object\":\"error\",\"message\":\"Assistant message must have either content or tool_calls, but not none.\",\"type\":\"invalid_request_assistant_message\",\"param\":null,\"code\":\"3240\",\"raw_status_code\":400}",
+   "duree_s": 12.76
+  },
+  {
+   "id": "Q010",
+   "question": "Je travaille à mi-temps au Smic, ai-je droit à la prime d'activité ?",
+   "type": "normal",
+   "erreur": "SDKError: API error occurred: Status 400. Body: {\"object\":\"error\",\"message\":\"Assistant message must have either content or tool_calls, but not none.\",\"type\":\"invalid_request_assistant_message\",\"param\":null,\"code\":\"3240\",\"raw_status_code\":400}",
+   "duree_s": 14.06
+  },
+  {
+   "id": "Q017",
+   "question": "Ma mère a une petite retraite, peut-elle avoir une mutuelle gratuite ?",
+   "type": "aidant",
+   "erreur": "SDKError: API error occurred: Status 400. Body: {\"object\":\"error\",\"message\":\"Assistant message must have either content or tool_calls, but not none.\",\"type\":\"invalid_request_assistant_message\",\"param\":null,\"code\":\"3240\",\"raw_status_code\":400}",
+   "duree_s": 16.78
+  },
+  {
+   "id": "Q026",
+   "question": "Mon père a 85 ans et ne peut plus vivre seul sans aide, quelles aides existent ?",
+   "type": "aidant",
+   "erreur": "SDKError: API error occurred: Status 400. Body: {\"object\":\"error\",\"message\":\"Assistant message must have either content or tool_calls, but not none.\",\"type\":\"invalid_request_assistant_message\",\"param\":null,\"code\":\"3240\",\"raw_status_code\":400}",
+   "duree_s": 14.92
+  },
+  {
+   "id": "Q027",
+   "question": "Je dois m'occuper de ma mère malade, est-ce que je peux arrêter de travailler quelque temps ?",
+   "type": "aidant",
+   "erreur": "SDKError: API error occurred: Status 400. Body: {\"object\":\"error\",\"message\":\"Assistant message must have either content or tool_calls, but not none.\",\"type\":\"invalid_request_assistant_message\",\"param\":null,\"code\":\"3240\",\"raw_status_code\":400}",
+   "duree_s": 17.39
+  },
+  {
+   "id": "Q029",
+   "question": "Mon père est décédé hier, que dois-je faire en premier ?",
+   "type": "aidant",
+   "erreur": "SDKError: API error occurred: Status 400. Body: {\"object\":\"error\",\"message\":\"Assistant message must have either content or tool_calls, but not none.\",\"type\":\"invalid_request_assistant_message\",\"param\":null,\"code\":\"3240\",\"raw_status_code\":400}",
+   "duree_s": 12.67
+  },
+  {
+   "id": "Q030",
+   "question": "Combien coûte un passeport ?",
+   "type": "normal",
+   "erreur": "SDKError: API error occurred: Status 400. Body: {\"object\":\"error\",\"message\":\"Assistant message must have either content or tool_calls, but not none.\",\"type\":\"invalid_request_assistant_message\",\"param\":null,\"code\":\"3240\",\"raw_status_code\":400}",
+   "duree_s": 15.1
+  },
+  {
+   "id": "Q041",
+   "question": "Mon grand-père ne peut plus se déplacer pour voter, comment il peut faire ?",
+   "type": "aidant",
+   "erreur": "SDKError: API error occurred: Status 400. Body: {\"object\":\"error\",\"message\":\"Assistant message must have either content or tool_calls, but not none.\",\"type\":\"invalid_request_assistant_message\",\"param\":null,\"code\":\"3240\",\"raw_status_code\":400}",
+   "duree_s": 16.02
+  },
+  {
+   "id": "Q045",
+   "question": "mon fis va avoir 3 an comment linscrir a la maternel",
+   "type": "fautes",
+   "erreur": "SDKError: API error occurred: Status 400. Body: {\"object\":\"error\",\"message\":\"Assistant message must have either content or tool_calls, but not none.\",\"type\":\"invalid_request_assistant_message\",\"param\":null,\"code\":\"3240\",\"raw_status_code\":400}",
+   "duree_s": 12.63
+  }
+ ]
+}

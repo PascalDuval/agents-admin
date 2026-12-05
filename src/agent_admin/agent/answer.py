@@ -10,6 +10,7 @@ from dataclasses import replace
 from typing import Any
 
 from agent_admin import config, db, llm
+from agent_admin.llm import ChatResult
 from agent_admin.agent.context import BUDGET_WORDS, Context, FicheMaterial, build_context, words
 from agent_admin.agent.models import ANSWER_TYPES, Answer, Lead, Sourced, SourceInfo
 from agent_admin.agent.prompts import SYSTEM_PROMPT, user_message
@@ -18,7 +19,8 @@ from agent_admin.index.reformulate import Reformulation
 from agent_admin.index.search import load_descriptions, load_fiche_chunks, search
 
 TEMPERATURE = 0.2
-TIMEOUT_SECONDS = 30.0
+TIMEOUT_SECONDS = 45.0
+MAX_TOKENS = 1200
 MAX_STEPS = 6
 MAX_LEADS = 3
 MAX_TO_KNOW = 2
@@ -161,21 +163,23 @@ def _materials(results: Sequence[SearchResult], connect: Callable[[], Any]) -> l
             for i, r in enumerate(results)]
 
 
-def _call_model(messages: list[dict[str, str]], chat_fn: Callable[..., str]) -> str:
+def _call_model(messages: list[dict[str, str]], chat_fn: Callable[..., ChatResult], model: str,
+                reasoning_effort: str | None) -> ChatResult:
     """Un seul nouvel essai, et seulement en cas d'erreur réseau ou de limite de débit."""
     for attempt in (1, 2):
         try:
-            return chat_fn(messages, model=config.MODEL_LARGE, json_mode=True,
-                           temperature=TEMPERATURE, timeout=TIMEOUT_SECONDS)
+            return chat_fn(messages, model=model, json_mode=True, temperature=TEMPERATURE,
+                           timeout=TIMEOUT_SECONDS, max_tokens=MAX_TOKENS, reasoning_effort=reasoning_effort)
         except Exception as error:  # noqa: BLE001 - tri ci-dessous
             if attempt == 2 or not llm.is_retryable(error):
                 raise
     raise AssertionError("inatteignable")
 
 
-def answer_question(question: str, *, aidant: bool = False,
+def answer_question(question: str, *, aidant: bool = False, model: str = config.MODEL_ANSWER,
+                    reasoning_effort: str | None = config.ANSWER_REASONING_EFFORT,
                     search_fn: Callable[..., tuple[Reformulation, list[SearchResult]]] = search,
-                    chat_fn: Callable[..., str] = llm.chat,
+                    chat_fn: Callable[..., ChatResult] = llm.chat_result,
                     connect: Callable[[], Any] = db.connect) -> Answer:
     """Répond à une question à partir des fiches : urgence d'abord, puis recherche et modèle."""
     urgence = URGENCE_TEXTE if detect_urgence(question) else None
@@ -197,12 +201,13 @@ def answer_question(question: str, *, aidant: bool = False,
     ]
     model_start = time.perf_counter()
     answer: Answer | None = None
-    attempts_tokens_in = 0
-    attempts_tokens_out = 0
+    prompt_tokens = completion_tokens = model_calls = 0
     for attempt in (1, 2):
-        raw = _call_model(messages, chat_fn)
-        attempts_tokens_in += _tokens(sum(len(m["content"]) for m in messages))
-        attempts_tokens_out += _tokens(len(raw))
+        result = _call_model(messages, chat_fn, model, reasoning_effort)
+        model_calls += 1
+        prompt_tokens += result.prompt_tokens
+        completion_tokens += result.completion_tokens
+        raw = result.text
         try:
             answer = parse_answer(raw, context.fiche_ids, main_id)
             answer.json_attempts = attempt
@@ -210,19 +215,24 @@ def answer_question(question: str, *, aidant: bool = False,
         except ValueError as error:
             if attempt == 2:
                 break
-            messages += [
-                {"role": "assistant", "content": raw},
-                {"role": "user", "content": f"Ta réponse n'était pas un JSON valide : {error}. "
-                                            "Réponds uniquement par l'objet JSON demandé."},
-            ]
+            if raw.strip():
+                messages.append({"role": "assistant", "content": raw})
+            messages.append({"role": "user", "content": f"Ta réponse n'était pas un JSON valide : {error}. "
+                                                        "Réponds uniquement par l'objet JSON demandé."})
     model_seconds = time.perf_counter() - model_start
-    cost = (attempts_tokens_in * config.PRICE_LARGE_IN + attempts_tokens_out * config.PRICE_LARGE_OUT) / 1_000_000
+    cost = (prompt_tokens * config.PRICE_LARGE_IN + completion_tokens * config.PRICE_LARGE_OUT) / 1_000_000
     debug = {
         "fiches": [{"id": m.result.fiche_id, "titre": m.result.titre} for m in materials],
         "contexte": context.text,
-        "durees_s": {"recherche": round(search_seconds, 2), "modele": round(model_seconds, 2)},
-        "cout_estime_dollars": round(cost, 6),
         "mots_contexte": words(context.text),
+        "duree_recherche_s": round(search_seconds, 2),
+        "duree_modele_s": round(model_seconds, 2),
+        "appels_modele": model_calls,
+        "tokens_entree": prompt_tokens,
+        "tokens_sortie": completion_tokens,
+        "cout_modele_dollars": round(cost, 6),
+        "modele": model,
+        "reasoning_effort": reasoning_effort,
     }
     if answer is None:
         answer = _orientation(urgence, warnings=["réponse du modèle invalide après 2 essais"])
@@ -236,8 +246,3 @@ def answer_question(question: str, *, aidant: bool = False,
     answer.urgence = urgence
     answer.debug = debug
     return answer
-
-
-def _tokens(characters: int) -> int:
-    """Estimation grossière : environ 4 caractères par token."""
-    return max(1, characters // 4)

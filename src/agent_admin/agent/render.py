@@ -77,8 +77,10 @@ def render_debug(answer: Answer) -> str:
     lines = ["--- débogage ---"]
     lines += [f"Fiche {f['id']} : {f['titre']}" for f in debug.get("fiches", [])]
     lines.append(f"Mots de contexte : {debug.get('mots_contexte', 0)}")
-    lines.append(f"Durées (s) : {debug.get('durees_s', {})}")
-    lines.append(f"Coût estimé du modèle de réponse : {debug.get('cout_estime_dollars', 0):.6f} $")
+    lines.append(f"Durée recherche : {debug.get('duree_recherche_s', 0)} s · Mistral Large : "
+                 f"{debug.get('duree_modele_s', 0)} s · appels : {debug.get('appels_modele', 0)}")
+    lines.append(f"Tokens : {debug.get('tokens_entree', 0)} en entrée, {debug.get('tokens_sortie', 0)} en sortie")
+    lines.append(f"Coût du modèle de réponse : {debug.get('cout_modele_dollars', 0):.6f} $")
     lines.append(f"Essais JSON : {answer.json_attempts} · éléments retirés : {answer.removed_count}")
     lines += [f"Avertissement : {w}" for w in answer.warnings]
     if answer.main_source_replaced:

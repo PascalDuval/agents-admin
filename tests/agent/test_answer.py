@@ -10,6 +10,7 @@ from agent_admin.agent import answer as answer_mod
 from agent_admin.agent.answer import MAX_LEADS, MAX_STEPS, answer_question, detect_urgence, parse_answer
 from agent_admin.index.models import Chunk, SearchResult
 from agent_admin.index.reformulate import Reformulation
+from agent_admin.llm import ChatResult
 
 
 class FakeConn:
@@ -27,13 +28,15 @@ class ScriptedChat:
         self.script = list(script)
         self.calls: list[dict] = []
 
-    def __call__(self, messages, model=None, json_mode=False, temperature=None, timeout=None):
+    def __call__(self, messages, model=None, json_mode=False, temperature=None, timeout=None, **kwargs):
         self.calls.append({"messages": [dict(m) for m in messages], "model": model, "json_mode": json_mode,
-                           "temperature": temperature, "timeout": timeout})
+                           "temperature": temperature, "timeout": timeout, **kwargs})
         step = self.script.pop(0)
         if isinstance(step, Exception):
             raise step
-        return step
+        if isinstance(step, ChatResult):
+            return step
+        return ChatResult(text=step, prompt_tokens=10, completion_tokens=5)
 
 
 def chunk(fiche: str, texte: str = "Démarche : déposer le dossier en mairie.") -> Chunk:
@@ -99,8 +102,9 @@ def test_model_called_with_large_model_json_mode_temperature_and_timeout():
     chat = ScriptedChat(reply())
     ask(chat)
     (call,) = chat.calls
-    assert call["model"] == config.MODEL_LARGE
-    assert call["json_mode"] is True and call["temperature"] == 0.2 and call["timeout"] == 30.0
+    assert call["model"] == config.MODEL_ANSWER
+    assert call["json_mode"] is True and call["temperature"] == 0.2 and call["timeout"] == 45.0
+    assert call["max_tokens"] == 1200 and call["reasoning_effort"] == config.ANSWER_REASONING_EFFORT
 
 
 def test_invalid_json_then_valid_retries_once_with_message():
@@ -198,5 +202,29 @@ def test_aidant_flag_reaches_the_model():
 def test_debug_holds_context_and_cost_but_not_json_output():
     answer = ask(ScriptedChat(reply()))
     assert "[F1] Titre F1" in answer.debug["contexte"]
-    assert answer.debug["cout_estime_dollars"] >= 0
+    assert answer.debug["cout_modele_dollars"] >= 0
     assert "debug" not in answer.to_dict()
+
+
+def test_tokens_are_summed_over_both_attempts():
+    chat = ScriptedChat("pas du json", ChatResult(text=reply(), prompt_tokens=100, completion_tokens=40))
+    answer = ask(chat)
+    assert answer.debug["appels_modele"] == 2
+    assert answer.debug["tokens_entree"] == 110 and answer.debug["tokens_sortie"] == 45
+    assert answer.debug["cout_modele_dollars"] > 0
+
+
+def test_model_and_reasoning_effort_are_passed_to_the_model():
+    chat = ScriptedChat(reply())
+    answer = answer_question("Ma question ?", model="mistral-medium-latest", reasoning_effort="none",
+                             search_fn=search_returning(RESULTS), chat_fn=chat, connect=FakeConn)
+    assert chat.calls[0]["model"] == "mistral-medium-latest"
+    assert chat.calls[0]["reasoning_effort"] == "none"
+    assert answer.debug["modele"] == "mistral-medium-latest"
+
+
+def test_empty_reply_is_not_echoed_back_as_assistant_message():
+    chat = ScriptedChat(ChatResult(text="", prompt_tokens=1, completion_tokens=1200), reply())
+    answer = ask(chat)
+    assert answer.kind == "reponse" and answer.json_attempts == 2
+    assert all(m["role"] != "assistant" for m in chat.calls[1]["messages"])
