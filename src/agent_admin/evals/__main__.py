@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import argparse
 import sys
+from dataclasses import asdict
+from functools import partial
 from pathlib import Path
 
 from agent_admin.config import ConfigError
@@ -24,9 +26,11 @@ from agent_admin.evals.dataset import (
     load_fiche_titles,
     load_questions,
 )
-from agent_admin.evals.report import DEFAULT_REPORTS, build_run, git_commit, write_markdown, write_run
+from agent_admin.evals.reformulation_cache import ReformulationCache
+from agent_admin.evals.report import DEFAULT_REPORTS, build_run, git_commit, options_text, write_run, write_markdown
 from agent_admin.evals.retrieval import QuestionResult, run_retrieval
-from agent_admin.index.search import search
+from agent_admin.index.reformulate import reformulate
+from agent_admin.index.search import SearchOptions, search
 
 
 def cmd_check(args: argparse.Namespace) -> int:
@@ -68,6 +72,11 @@ def print_progress(result: QuestionResult) -> None:
 
 def cmd_retrieval(args: argparse.Namespace) -> int:
     """Évalue la recherche et écrit le rapport."""
+    try:
+        options = SearchOptions.from_names(args.options) if args.options is not None else SearchOptions()
+    except ValueError as exc:
+        print(f"Erreur : {exc}", file=sys.stderr)
+        return 1
     questions = load_questions(args.questions)
     if args.ids:
         wanted = {i.strip() for i in args.ids.split(",") if i.strip()}
@@ -78,18 +87,24 @@ def cmd_retrieval(args: argparse.Namespace) -> int:
         questions = [q for q in questions if q.id in wanted]
     if args.limit:
         questions = questions[: args.limit]
-    print(f"Évaluation de {len(questions)} question(s), k = {args.k}…")
-    results = run_retrieval(questions, search_fn=search, k=args.k, on_result=print_progress)
+    cache = ReformulationCache(args.cache_reformulation) if args.cache_reformulation else None
+    reformulate_fn = cache.wrap(reformulate) if cache else reformulate
+    search_fn = partial(search, options=options, reformulate_fn=reformulate_fn)
+    print(f"Évaluation de {len(questions)} question(s), k = {args.k}, options : {options_text(asdict(options))}…")
+    results = run_retrieval(questions, search_fn=search_fn, k=args.k, on_result=print_progress)
+    if cache:
+        cache.save()
     run = build_run(results, k=args.k, label=args.label, commit=git_commit(),
-                    titles=load_fiche_titles(args.fiches))
-    json_path, md_path = write_run(run, args.out)
+                    titles=load_fiche_titles(args.fiches), options=asdict(options),
+                    cache_stats={"hits": cache.hits, "misses": cache.misses} if cache else None)
+    json_path, md_path = write_run(run, args.out, reference=args.reference)
     g = run["metriques"]["global"]
     failures = sum(r.comportement_attendu == "repondre" and r.erreur is None and r.rang_attendue is None
                    for r in results)
     print()
     print(f"Score principal (top {args.k} attendue) : {g['top5_attendue']:.1f} % sur {g['n']} questions")
     print(f"Top {args.k} acceptable : {g['top5_acceptable']:.1f} % · top 1 : {g['top1']:.1f} % · "
-          f"MRR : {g['mrr']:.3f}")
+          f"rappel@20 : {g['rappel20']:.1f} % · MRR : {g['mrr']:.3f}")
     print(f"Échecs : {failures} · erreurs : {g['erreurs']} · durée moyenne : {g['duree_moyenne']:.1f} s")
     print(f"Coût estimé : {run['meta']['cout_estime_dollars']:.4f} $")
     print(f"Rapport : {md_path}")
@@ -126,6 +141,11 @@ def build_parser() -> argparse.ArgumentParser:
     retrieval.add_argument("--limit", type=int, help="seulement les N premières questions")
     retrieval.add_argument("--label", default="", help="texte libre noté dans le rapport")
     retrieval.add_argument("--out", type=Path, default=DEFAULT_REPORTS, help="dossier des rapports")
+    retrieval.add_argument("--options", help="options actives séparées par des virgules (rerank), "
+                                             "« aucune » pour les désactiver toutes ; défaut : valeurs du code")
+    retrieval.add_argument("--cache-reformulation", type=Path,
+                           help="fichier JSON des reformulations : relues si présentes, complétées sinon")
+    retrieval.add_argument("--reference", type=Path, help="rapport JSON de référence pour la comparaison")
     retrieval.set_defaults(func=cmd_retrieval)
 
     report = sub.add_parser("report", help="régénérer le Markdown d'un rapport JSON (sans API)")

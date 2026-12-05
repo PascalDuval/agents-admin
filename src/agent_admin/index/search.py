@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from typing import Any
 
 import psycopg
@@ -21,6 +21,24 @@ CANDIDATES = 30  # morceaux retenus par chaque recherche
 DEFAULT_K = 5  # fiches renvoyées
 RERANK_POOL = 20  # fiches soumises au reclassement
 MAX_EXTRACTS = 3  # extraits par fiche
+
+
+@dataclass(frozen=True)
+class SearchOptions:
+    """Options de recherche activables ; les valeurs par défaut sont celles du déploiement."""
+
+    rerank: bool = True
+
+    @classmethod
+    def from_names(cls, names: str) -> SearchOptions:
+        """Options actives d'une liste « rerank » ou « aucune » ; toute autre option lève ValueError."""
+        wanted = {n.strip() for n in names.split(",") if n.strip()} - {"aucune"}
+        known = {f.name for f in fields(cls)}
+        unknown = wanted - known
+        if unknown:
+            raise ValueError(f"option inconnue : {', '.join(sorted(unknown))} "
+                             f"(options connues : {', '.join(sorted(known))}, ou « aucune »)")
+        return cls(**{name: name in wanted for name in known})
 
 
 # --- Fonctions pures -------------------------------------------------------------------
@@ -122,7 +140,7 @@ def search(question: str, k: int = DEFAULT_K,
            connect: Callable[[], psycopg.Connection] = db.connect,
            reformulate_fn: Callable[[str], Reformulation] = reformulate,
            embed_fn: Callable[[Sequence[str]], list[list[float]]] | None = None,
-           enable_rerank: bool = True,
+           options: SearchOptions = SearchOptions(),
            ) -> tuple[Reformulation, list[SearchResult]]:
     """Recherche les fiches les plus pertinentes pour une question.
 
@@ -151,7 +169,7 @@ def search(question: str, k: int = DEFAULT_K,
         chunks = load_chunks(conn, [cid for cid, _ in ranked])
         groups = group_by_fiche([(c, s) for c, s in ranked if c in chunks],
                                 {cid: ch.fiche_id for cid, ch in chunks.items()},
-                                k=RERANK_POOL if enable_rerank else k)
+                                k=RERANK_POOL if options.rerank else k)
         fiches = load_fiches(conn, [fiche_id for fiche_id, _, _ in groups])
 
     results = [
@@ -161,7 +179,7 @@ def search(question: str, k: int = DEFAULT_K,
     ]
 
     # Reclassement avec Mistral (optionnel, étape 3)
-    if enable_rerank and results:
+    if options.rerank and results:
         classement, aucune_pertinente = rerank_mod.rerank(reformulation, results)
         reformulation.aucune_pertinente = aucune_pertinente
         fiche_to_result = {r.fiche_id: r for r in results}

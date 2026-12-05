@@ -39,7 +39,7 @@ def test_markdown_has_all_sections():
     text = render_markdown(_run(results), previous)
     for section in ("# Évaluation de la recherche", "essai", "abc1234", "## Métriques", "Par type",
                     "Par thème", "## Échecs", "## Réussites limites", "## Hors périmètre",
-                    "## Erreurs", "## Comparaison avec le rapport précédent"):
+                    "## Erreurs", "## Comparaison avec la référence"):
         assert section in text, section
     assert "Fiche un" in text  # titre de la fiche attendue
     assert "Fiche neuf" in text  # fiche obtenue
@@ -48,7 +48,7 @@ def test_markdown_has_all_sections():
 
 def test_markdown_without_previous():
     text = render_markdown(_run([_result("Q001", 1)]), None)
-    assert "Aucun rapport précédent" in text
+    assert "Aucun rapport de référence" in text
 
 
 def test_compare_runs():
@@ -80,3 +80,35 @@ def test_run_contains_cost_estimate():
     run = _run([_result("Q001", 1), _result("Q002", None)])
     assert run["meta"]["cout_estime_dollars"] > 0
     assert run["meta"]["nb_questions"] == 2
+
+
+def test_compare_runs_lists_lost_normal_questions_only():
+    previous = _run([_result("Q001", 1), _result("Q002", 1), _result("Q003", 1, qtype="aidant")])
+    current = _run([_result("Q001", None), _result("Q002", 1), _result("Q003", None, qtype="aidant")])
+    diff = compare_runs(current, previous)
+    assert diff["echouent"] == ["Q001", "Q003"]
+    assert diff["normales_perdues"] == ["Q001"]
+
+
+def test_write_run_compares_to_given_reference(tmp_path):
+    reference = _run([_result("Q001", None)], when="2026-12-01T09:00:00")
+    reference_json, _ = write_run(reference, tmp_path)
+    previous = _run([_result("Q001", 1)], when="2026-12-03T09:00:00")
+    write_run(previous, tmp_path)
+    new = _run([_result("Q001", 1)], when="2026-12-05T09:00:00")
+    _, new_md = write_run(new, tmp_path, reference=reference_json)
+    text = new_md.read_text(encoding="utf-8")
+    assert reference_json.name in text
+    assert "Passent désormais : Q001" in text
+
+
+def test_cost_counts_reranking_and_cache_misses():
+    results = [_result("Q001", 1), _result("Q002", None)]
+    with_rerank = build_run(results, k=5, label="", commit="x", titles={}, options={"rerank": True},
+                            cache_stats={"hits": 1, "misses": 1})
+    without = build_run(results, k=5, label="", commit="x", titles={}, options={"rerank": False},
+                        cache_stats={"hits": 2, "misses": 0})
+    assert with_rerank["meta"]["appels"] == {"mistral_small": 3, "embeddings": 2}
+    assert without["meta"]["appels"] == {"mistral_small": 0, "embeddings": 2}
+    assert with_rerank["meta"]["cout_estime_dollars"] > without["meta"]["cout_estime_dollars"] > 0
+    assert without["meta"]["options"] == {"rerank": False}

@@ -111,3 +111,24 @@ def test_k_limits_results():
     results = {r.id: r for r in _run(k=2)}
     assert len(results["Q001"].obtenues) == 2
     assert results["Q002"].rang_attendue is None
+
+
+def test_rappel_counts_ranks_up_to_twenty_while_top_k_ignores_them():
+    answers = {"question Q007": ["F9"] * 6 + ["F1"] + ["F8"] * 13}  # F1 au rang 7
+    seen_k: list[int] = []
+    base = _fake_search(answers)
+
+    def recording_search(question: str, k: int = 5):
+        seen_k.append(k)
+        return base(question, k=k)
+
+    (result,) = run_retrieval([_question("Q007", ["F1"])], search_fn=recording_search, k=5)
+    assert seen_k == [20]
+    assert result.rang_attendue is None
+    assert result.rang_rappel == 7
+    assert len(result.obtenues) == 5
+
+
+def test_rappel_metric_is_in_group_metrics():
+    results = _run(k=5)
+    assert compute_metrics(results)["global"]["rappel20"] == 50.0

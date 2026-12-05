@@ -117,12 +117,37 @@ Points à connaître avant de reprendre :
 - Le coût du rapport (0,0044 $) ne compte que la reformulation et l'embedding. Les appels de reclassement (1 par question, Mistral Small) ne sont pas inclus : à corriger dans `evals/report.py`.
 - La latence moyenne passe de 2,5 s (étape 1 seule) à 3,2-4,0 s avec le reclassement.
 
-Non fait (§ 12 point 1, à reprendre en premier) :
-- `--options` et les options dans le rapport.
-- `--cache-reformulation` : un module `src/agent_admin/evals/reformulation_cache.py` existe, non testé, non commité.
-- Rappel@20 et diff par question dans le rapport (les tableaux de gains et pertes ont été calculés à la main).
-- `aucune_pertinente` n'est pas enregistré dans le rapport.
-- § 12 point 2 (RRF pondérée, `titre_ideal` et `besoin_aidant` seuls) : non mesuré.
+Reprise du § 12 point 1 (05/12, après-midi) : fait.
+- `--options` : objet `SearchOptions` (`rerank`, actif par défaut). `--options aucune` désactive tout ; une option inconnue est refusée. Les options sont notées dans le rapport.
+- `--cache-reformulation FICHIER` : relit les reformulations déjà calculées et complète le fichier. La clé dépend de la question, du modèle et du prompt : toute modification du prompt invalide le cache. Les reformulations en échec ne sont pas enregistrées. Fichier conseillé : `data/cache/reformulations.json` (ignoré par git).
+- Rappel@20 : la recherche renvoie 20 fiches, le top 5 reste calculé sur 5. Colonne « rappel@20 » dans les tableaux.
+- `--reference RAPPORT.json` : comparaison avec la référence choisie (au lieu du rapport précédent), avec la liste des questions normales perdues (critère § 2 : aucune perte).
+- Coût estimé : appels de reclassement compris ; arrondi à 6 décimales.
+- Module `reformulation_cache.py` : testé (6 tests), commité.
+- Tests : 147 réussis, 1 ignoré.
+
+Mesures avec le même cache de reformulations (rapports 1103, 1105, 1108) :
+
+| Mesure | Top 5 | Aidant | Normal | Fautes | Top 1 | Rappel@20 | Rang 1-3 | Latence | Coût |
+|---|---|---|---|---|---|---|---|---|---|
+| A : reclassement (construit le cache) | 95,6 % | 83,3 % | 100 % | 100 % | 88,9 % | 95,6 % | 42 | 3,7 s | 0,0162 $ |
+| B : sans reclassement (même cache) | 82,2 % | 58,3 % | 96,2 % | 71,4 % | 60,0 % | 95,6 % | 34 | 1,1 s | 0,0002 $ |
+| C : reclassement, répétition (même cache) | 95,6 % | 83,3 % | 100 % | 100 % | 88,9 % | 95,6 % | 43 | 2,3 s | 0,0120 $ |
+
+Questions gagnées ou perdues par rapport à J9 (critère strict : fiche attendue dans le top 5) :
+- A : gagnées Q002, Q006, Q026, Q027, Q037 ; aucune perdue. Normales : 100 % (J9 : 96,2 %).
+- B : gagnée Q026 ; perdues Q017 et Q039 (aidants).
+- C : mêmes questions que A.
+
+Effet du reclassement, à reformulations identiques (A contre B) : +13,4 points en top 5 ; gagnées Q002, Q006, Q017, Q027, Q037, Q039 ; aucune perdue. A et C donnent exactement les mêmes résultats : les écarts entre les mesures 1046 et 1049 viennent probablement de la reformulation, pas du reclassement.
+
+Restent en échec en A : Q029 (la fiche acceptable F16507 est en tête, la fiche attendue F909 n'est pas dans le top 5 ; décision § 9 de la spec toujours en attente) et Q042 (absente du top 20).
+
+Ce qui reste :
+- Objectif aidant ≥ 85 % : non atteint (83,3 %, 10 aidants sur 12).
+- Objectif latence ≤ 3 s : non atteint avec reclassement (2,3 à 3,7 s selon les mesures).
+- `aucune_pertinente` n'est toujours pas enregistré dans le rapport (spec § 7, pour J12 et J15).
+- § 12 point 2 (RRF pondérée, mesures de `titre_ideal` et `besoin_aidant` seuls, prompt `situation_personne`) : non commencé.
 - Étape 4 (poids du titre, sigles, morceaux vides) : non commencée.
 
 Fichiers : `docs/orientation.md` écrit (§ 10). Rapports 0941 à 1049 dans `evals/rapports/` ; les rapports 0941 à 0952 mesurent des configurations invalides (voir ci-dessus).

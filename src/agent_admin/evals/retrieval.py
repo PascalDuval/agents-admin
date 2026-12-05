@@ -13,6 +13,7 @@ from agent_admin.index.reformulate import Reformulation
 
 SearchFn = Callable[..., tuple[Reformulation, list[SearchResult]]]
 RETRY_DELAYS = (1, 2)  # secondes d'attente entre les essais (3 essais au total)
+RAPPEL_K = 20  # rang maximal regardé pour le rappel (le reclassement ne porte que sur ces fiches)
 
 
 @dataclass
@@ -28,6 +29,7 @@ class QuestionResult:
     fiches_acceptables: list[str]
     rang_attendue: int | None = None  # rang (1 à k) de la 1re fiche attendue, None si absente
     rang_acceptable: int | None = None  # rang de la 1re fiche attendue ou acceptable
+    rang_rappel: int | None = None  # rang de la 1re fiche attendue parmi les RAPPEL_K premières
     obtenues: list[dict[str, str]] = field(default_factory=list)  # [{"id", "titre"}]
     question_corrigee: str = ""
     requete_recherche: str = ""
@@ -52,6 +54,7 @@ def first_rank(obtained: Sequence[str], wanted: Sequence[str]) -> int | None:
 def search_with_retry(search_fn: SearchFn, question: str, k: int,
                       sleep_fn: Callable[[float], None]) -> tuple[Reformulation, list[SearchResult]]:
     """Appelle la recherche ; en cas d'erreur, réessaie après 1 s puis 2 s (3 essais en tout)."""
+    k = max(k, RAPPEL_K)
     for delay in RETRY_DELAYS:
         try:
             return search_fn(question, k=k)
@@ -76,6 +79,7 @@ def evaluate_question(question: Question, search_fn: SearchFn, k: int,
         result.duree = time.perf_counter() - start
         return result
     result.duree = time.perf_counter() - start
+    all_ids = [r.fiche_id for r in found]
     found = found[:k]
     ids = [r.fiche_id for r in found]
     result.obtenues = [{"id": r.fiche_id, "titre": r.titre} for r in found]
@@ -83,6 +87,7 @@ def evaluate_question(question: Question, search_fn: SearchFn, k: int,
     result.requete_recherche = reformulation.requete_recherche
     result.rang_attendue = first_rank(ids, question.fiches_attendues)
     result.rang_acceptable = first_rank(ids, question.fiches_attendues + question.fiches_acceptables)
+    result.rang_rappel = first_rank(all_ids[:RAPPEL_K], question.fiches_attendues)
     return result
 
 
@@ -113,6 +118,7 @@ def group_metrics(results: Sequence[QuestionResult]) -> dict[str, Any]:
         "top5_attendue": percent(sum(r.rang_attendue is not None for r in scored)),
         "top5_acceptable": percent(sum(r.rang_acceptable is not None for r in scored)),
         "top1": percent(sum(r.rang_attendue == 1 for r in scored)),
+        "rappel20": percent(sum(r.rang_rappel is not None for r in scored)),
         "mrr": sum(1 / r.rang_attendue for r in scored if r.rang_attendue) / n if n else 0.0,
         "erreurs": sum(r.erreur is not None for r in answerable),
         "duree_moyenne": round(sum(r.duree for r in scored) / n, 2) if n else 0.0,

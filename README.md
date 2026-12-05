@@ -135,9 +135,12 @@ Les questions hors périmètre (`orienter`) sont lancées mais ne comptent pas d
 Référence J9 ([rapport](evals/rapports/2026-12-04_1918_retrieval.md)) : **84,4 %** en top 5 sur 45 questions
 (normal 96,2 %, aidant 66,7 %, fautes 71,4 %), top 1 55,6 %, MRR 0,676, 1,6 s par question.
 
-J10 (recherche améliorée, reformulation v2 + reclassement) : **93 à 96 %** en top 5 (moyenne 94,4 % sur 2 mesures),
-aidant 83,3 %, normal 100 %, fautes 86 à 100 %, top 1 86,7 %. Latence 3,2 à 4,0 s, objectif 3 s non atteint.
+J10 (recherche améliorée, reformulation v2 + reclassement) : **93 à 96 %** en top 5 (95,6 % avec cache de reformulations),
+aidant 83,3 %, normal 100 %, fautes 86 à 100 %, top 1 88,9 %. Sans reclassement : 82,2 %. Latence 2,3 à 3,7 s, objectif 3 s non atteint.
 Détail et questions gagnées / perdues : [docs/reprise/journal_sessions.md](docs/reprise/journal_sessions.md).
+
+Options d'évaluation : `--options aucune` (sans reclassement), `--cache-reformulation data/cache/reformulations.json`
+(mêmes reformulations d'une mesure à l'autre), `--reference <rapport.json>` (comparaison à une référence).
 
 Le test d'intégration `tests/evals/test_retrieval_integration.py` appelle l'API (payant) :
 il ne tourne qu'avec `uv run pytest -m integration`.

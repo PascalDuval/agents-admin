@@ -7,7 +7,7 @@ import pytest
 from agent_admin.index import search as search_mod
 from agent_admin.index.models import Chunk
 from agent_admin.index.reformulate import Reformulation
-from agent_admin.index.search import group_by_fiche, or_query, rrf
+from agent_admin.index.search import SearchOptions, group_by_fiche, or_query, rrf
 
 
 # 6. RRF
@@ -46,7 +46,16 @@ def test_group_fiche_score_is_best_chunk_score():
     assert groups == [("F1", 0.9, ["F1#1", "F1#2"])]
 
 
-def test_or_query():
+def test_search_options_from_names():
+    assert SearchOptions.from_names("rerank") == SearchOptions(rerank=True)
+    assert SearchOptions.from_names("aucune") == SearchOptions(rerank=False)
+    assert SearchOptions.from_names("") == SearchOptions(rerank=False)
+    assert SearchOptions() == SearchOptions(rerank=True)
+
+
+def test_search_options_unknown_name_is_an_error():
+    with pytest.raises(ValueError, match="option inconnue : titre_ideal"):
+        SearchOptions.from_names("rerank,titre_ideal")
     assert or_query("troubles voisinage tapage nocturne") == "troubles or voisinage or tapage or nocturne"
     assert or_query('  "APL"  or - ') == "APL"
     assert or_query("") == ""
@@ -80,7 +89,7 @@ def test_search_uses_corrected_question_for_vectors_and_keywords_for_fulltext(mo
 
     result_reformulation, results = search_mod.search(
         "mon voisin fai du bruit la nuit", connect=FakeConn, reformulate_fn=lambda q: reformulation,
-        embed_fn=fake_embed, enable_rerank=False,
+        embed_fn=fake_embed, options=SearchOptions(rerank=False),
     )
     assert result_reformulation is reformulation
     assert seen["embed"] == ["Mon voisin fait du bruit la nuit, que faire ?"]
@@ -108,7 +117,7 @@ def test_search_rerank_reorders_top_k_from_pool_of_twenty(monkeypatch):
 
     result_reformulation, results = search_mod.search(
         "question", connect=FakeConn, reformulate_fn=lambda q: reformulation,
-        embed_fn=lambda texts: [[0.1] * 1024], k=5, enable_rerank=True,
+        embed_fn=lambda texts: [[0.1] * 1024], k=5, options=SearchOptions(rerank=True),
     )
     assert pool_sizes == [7]
     assert [r.fiche_id for r in results] == ["F7", "F6", "F5", "F4", "F3"]

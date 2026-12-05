@@ -112,7 +112,7 @@ def test_build_then_search_returns_results(tmp_path: Path, monkeypatch) -> None:
     from agent_admin import llm
     from agent_admin.index.build import run_build
     from agent_admin.index.reformulate import Reformulation
-    from agent_admin.index.search import search
+    from agent_admin.index.search import SearchOptions, search
 
     query_vector = [0.0] * 1024
     query_vector[7] = 1.0  # vecteur propre aux fiches de test : elles sont les plus proches
@@ -129,7 +129,7 @@ def test_build_then_search_returns_results(tmp_path: Path, monkeypatch) -> None:
             run_build(conn, path, limit=5, log=lambda _: None)
         reformulation, results = search(
             "question test", k=5,
-            reformulate_fn=lambda q: Reformulation(q, "zorglubtest", False), enable_rerank=False,
+            reformulate_fn=lambda q: Reformulation(q, "zorglubtest", False), options=SearchOptions(rerank=False),
         )
         assert results, "la recherche doit renvoyer des fiches"
         assert len(results) <= 5
