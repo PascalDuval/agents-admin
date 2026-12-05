@@ -56,3 +56,48 @@ def test_empty_question_makes_no_call(monkeypatch):
     calls = fake_chat(monkeypatch, "{}")
     assert reformulate("   ").brute is True
     assert calls == []
+
+
+def test_new_optional_fields_present(monkeypatch):
+    reply = json.dumps({
+        "question_corrigee": "Ma mère ne peut pas se déplacer, comment lui faire faire une demande de handicap ?",
+        "requete_recherche": "reconnaissance handicap mobilité réduite MDPH",
+        "pour_un_proche": True,
+        "titre_ideal": "Demander la reconnaissance du handicap",
+        "situation_personne": "personne mobilité réduite déplacement difficile",
+        "besoin_aidant": "aidant aider personne",
+    })
+    fake_chat(monkeypatch, reply)
+    result = reformulate("Ma mère ne peut pas se déplacer, comment lui faire faire une demande de handicap ?")
+    assert result.titre_ideal == "Demander la reconnaissance du handicap"
+    assert result.situation_personne == "personne mobilité réduite déplacement difficile"
+    assert result.besoin_aidant == "aidant aider personne"
+
+
+def test_new_optional_fields_absent_default_to_empty(monkeypatch):
+    reply = json.dumps({
+        "question_corrigee": "Ma question ?",
+        "requete_recherche": "mots clés",
+        "pour_un_proche": False,
+    })
+    fake_chat(monkeypatch, reply)
+    result = reformulate("Ma question ?")
+    assert result.titre_ideal == ""
+    assert result.situation_personne == ""
+    assert result.besoin_aidant == ""
+
+
+def test_new_optional_fields_invalid_default_to_empty(monkeypatch):
+    reply = json.dumps({
+        "question_corrigee": "Ma question ?",
+        "requete_recherche": "mots clés",
+        "pour_un_proche": False,
+        "titre_ideal": 123,  # nombre au lieu de string
+        "situation_personne": None,  # null au lieu de string
+        "besoin_aidant": ["liste"],  # liste au lieu de string
+    })
+    fake_chat(monkeypatch, reply)
+    result = reformulate("Ma question ?")
+    assert result.titre_ideal == ""
+    assert result.situation_personne == ""
+    assert result.besoin_aidant == ""

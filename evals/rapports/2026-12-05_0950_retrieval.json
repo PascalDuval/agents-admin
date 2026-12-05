@@ -1,0 +1,2305 @@
+{
+ "meta": {
+  "date": "2026-12-05T09:50:50",
+  "label": "J10 step 2+3: multi-queries + rerank",
+  "k": 5,
+  "commit": "cf2da4e",
+  "nb_questions": 50,
+  "appels": {
+   "mistral_small": 50,
+   "embeddings": 50
+  },
+  "cout_estime_dollars": 0.0044
+ },
+ "metriques": {
+  "global": {
+   "n": 45,
+   "top5_attendue": 88.9,
+   "top5_acceptable": 93.3,
+   "top1": 66.7,
+   "mrr": 0.7414814814814815,
+   "erreurs": 0,
+   "duree_moyenne": 2.57
+  },
+  "par_type": {
+   "aidant": {
+    "n": 12,
+    "top5_attendue": 66.7,
+    "top5_acceptable": 83.3,
+    "top1": 25.0,
+    "mrr": 0.40277777777777773,
+    "erreurs": 0,
+    "duree_moyenne": 3.34
+   },
+   "fautes": {
+    "n": 7,
+    "top5_attendue": 85.7,
+    "top5_acceptable": 85.7,
+    "top1": 71.4,
+    "mrr": 0.75,
+    "erreurs": 0,
+    "duree_moyenne": 2.13
+   },
+   "normal": {
+    "n": 26,
+    "top5_attendue": 100.0,
+    "top5_acceptable": 100.0,
+    "top1": 84.6,
+    "mrr": 0.8955128205128206,
+    "erreurs": 0,
+    "duree_moyenne": 2.33
+   }
+  },
+  "par_theme": {
+   "aidants": {
+    "n": 1,
+    "top5_attendue": 100.0,
+    "top5_acceptable": 100.0,
+    "top1": 100.0,
+    "mrr": 1.0,
+    "erreurs": 0,
+    "duree_moyenne": 3.1
+   },
+   "argent": {
+    "n": 1,
+    "top5_attendue": 0.0,
+    "top5_acceptable": 100.0,
+    "top1": 0.0,
+    "mrr": 0.0,
+    "erreurs": 0,
+    "duree_moyenne": 3.71
+   },
+   "autonomie": {
+    "n": 2,
+    "top5_attendue": 100.0,
+    "top5_acceptable": 100.0,
+    "top1": 0.0,
+    "mrr": 0.375,
+    "erreurs": 0,
+    "duree_moyenne": 3.25
+   },
+   "caf": {
+    "n": 2,
+    "top5_attendue": 100.0,
+    "top5_acceptable": 100.0,
+    "top1": 50.0,
+    "mrr": 0.6666666666666666,
+    "erreurs": 0,
+    "duree_moyenne": 3.35
+   },
+   "citoyenneté": {
+    "n": 1,
+    "top5_attendue": 0.0,
+    "top5_acceptable": 0.0,
+    "top1": 0.0,
+    "mrr": 0.0,
+    "erreurs": 0,
+    "duree_moyenne": 2.33
+   },
+   "consommation": {
+    "n": 1,
+    "top5_attendue": 100.0,
+    "top5_acceptable": 100.0,
+    "top1": 100.0,
+    "mrr": 1.0,
+    "erreurs": 0,
+    "duree_moyenne": 2.61
+   },
+   "décès": {
+    "n": 1,
+    "top5_attendue": 0.0,
+    "top5_acceptable": 100.0,
+    "top1": 0.0,
+    "mrr": 0.0,
+    "erreurs": 0,
+    "duree_moyenne": 2.51
+   },
+   "emploi": {
+    "n": 4,
+    "top5_attendue": 100.0,
+    "top5_acceptable": 100.0,
+    "top1": 100.0,
+    "mrr": 1.0,
+    "erreurs": 0,
+    "duree_moyenne": 1.98
+   },
+   "famille": {
+    "n": 4,
+    "top5_attendue": 100.0,
+    "top5_acceptable": 100.0,
+    "top1": 25.0,
+    "mrr": 0.5208333333333334,
+    "erreurs": 0,
+    "duree_moyenne": 2.13
+   },
+   "handicap": {
+    "n": 2,
+    "top5_attendue": 100.0,
+    "top5_acceptable": 100.0,
+    "top1": 50.0,
+    "mrr": 0.75,
+    "erreurs": 0,
+    "duree_moyenne": 3.08
+   },
+   "impôts": {
+    "n": 3,
+    "top5_attendue": 100.0,
+    "top5_acceptable": 100.0,
+    "top1": 100.0,
+    "mrr": 1.0,
+    "erreurs": 0,
+    "duree_moyenne": 2.82
+   },
+   "justice": {
+    "n": 1,
+    "top5_attendue": 100.0,
+    "top5_acceptable": 100.0,
+    "top1": 100.0,
+    "mrr": 1.0,
+    "erreurs": 0,
+    "duree_moyenne": 2.6
+   },
+   "logement": {
+    "n": 8,
+    "top5_attendue": 100.0,
+    "top5_acceptable": 100.0,
+    "top1": 87.5,
+    "mrr": 0.90625,
+    "erreurs": 0,
+    "duree_moyenne": 2.57
+   },
+   "papiers": {
+    "n": 4,
+    "top5_attendue": 75.0,
+    "top5_acceptable": 75.0,
+    "top1": 50.0,
+    "mrr": 0.55,
+    "erreurs": 0,
+    "duree_moyenne": 2.19
+   },
+   "retraite": {
+    "n": 2,
+    "top5_attendue": 100.0,
+    "top5_acceptable": 100.0,
+    "top1": 50.0,
+    "mrr": 0.625,
+    "erreurs": 0,
+    "duree_moyenne": 2.27
+   },
+   "santé": {
+    "n": 4,
+    "top5_attendue": 75.0,
+    "top5_acceptable": 75.0,
+    "top1": 75.0,
+    "mrr": 0.75,
+    "erreurs": 0,
+    "duree_moyenne": 3.06
+   },
+   "véhicule": {
+    "n": 3,
+    "top5_attendue": 100.0,
+    "top5_acceptable": 100.0,
+    "top1": 100.0,
+    "mrr": 1.0,
+    "erreurs": 0,
+    "duree_moyenne": 2.2
+   },
+   "éducation": {
+    "n": 1,
+    "top5_attendue": 100.0,
+    "top5_acceptable": 100.0,
+    "top1": 100.0,
+    "mrr": 1.0,
+    "erreurs": 0,
+    "duree_moyenne": 1.75
+   }
+  }
+ },
+ "titres": {
+  "F10007": "Faire une demande de logement social (HLM)",
+  "F10009": "Allocation personnalisée d'autonomie (Apa)",
+  "F10027": "Complémentaire santé solidaire (ex-CMU-C)",
+  "F10485": "Achat à distance : droit de rétractation du consommateur",
+  "F1168": "Préavis et formalités du congé donné par le locataire (bail d’habitation)",
+  "F12006": "Aide personnalisée au logement (APL)",
+  "F12118": "Changer l'adresse sur son certificat d'immatriculation",
+  "F12242": "Allocation aux adultes handicapés (AAH)",
+  "F1249": "Que faire si la pension alimentaire n'est pas payée ?",
+  "F12544": "Violences conjugales",
+  "F1280": "Allocation de logement sociale (ALS)",
+  "F134": "Déposer un dossier de surendettement devant la commission de surendettement",
+  "F13845": "Retraite anticipée pour carrière longue du salarié",
+  "F13941": "Comment faire sa demande de retraite lorsqu'on est salarié ?",
+  "F14128": "Je déménage en France",
+  "F1420": "Demande d'extrait de casier judiciaire (bulletin n°3)",
+  "F1427": "Acte de naissance : demande de copie intégrale ou d'extrait",
+  "F1444": "Acte de décès : demande de copie intégrale",
+  "F1450": "Vol du permis de conduire",
+  "F14710": "Casier judiciaire : bulletins n°1, n°2 et n°3",
+  "F14929": "Passeport d'un majeur : première demande",
+  "F1563": "Un étudiant peut-il bénéficier d'une aide au logement (APL, ALS, ALF) pour payer son loyer ?",
+  "F15675": "Retraite du salarié dans le secteur privé : rachat de trimestres",
+  "F1604": "Vote par procuration",
+  "F163": "Médecin traitant et parcours de soins coordonnés",
+  "F1636": "Chômage : inscription à France Travail (anciennement Pôle emploi)",
+  "F16507": "Un proche est décédé",
+  "F16920": "Congé de proche aidant",
+  "F1727": "Perte du permis de conduire français",
+  "F17904": "Je prépare ma retraite",
+  "F18074": "Aide juridictionnelle lors d’une procédure en France",
+  "F1864": "Inscription à l'école maternelle",
+  "F1878": "Allocation de rentrée scolaire (ARS)",
+  "F1881": "Inscription à l'école d'un enfant après un déménagement",
+  "F19030": "Rupture conventionnelle d'un salarié du secteur privé",
+  "F19778": "RSA : demandeur de 25 ans et plus",
+  "F20218": "Un demandeur d'emploi a-t-il droit au RSA ?",
+  "F21089": "Renouvellement de la carte d'identité d'un majeur",
+  "F21246": "Passeport d'un majeur : renouvellement en cas de perte",
+  "F21615": "Peut-on travailler et percevoir l'allocation aux adultes handicapés (AAH) ?",
+  "F2266": "Congé de 3 jours pour la naissance ou pour l'arrivée d'un enfant en vue de son adoption dans le secteur privé",
+  "F2278": "Congé pour le décès d'un membre de la famille d’un salarié du secteur privé",
+  "F2444": "Aide sociale à l'hébergement (ASH) d'une personne âgée",
+  "F245": "Personne âgée : aide financière pour rémunérer une aide à domicile",
+  "F255": "Quels sont les hébergements permanents pour personnes âgées (Ehpad...) ?",
+  "F265": "Carte Vitale",
+  "F2882": "Prime d'activité : salarié ou fonctionnaire",
+  "F2883": "Démission d'un salarié",
+  "F303": "Arrêt maladie : démarches à effectuer par le salarié",
+  "F3053": "Arrêt maladie : indemnités journalières versées au salarié",
+  "F31269": "Dépôt de garantie dans un bail d'habitation",
+  "F3156": "Congé de paternité et d'accueil de l'enfant d'un salarié du secteur privé",
+  "F31864": "Quelles sont les différences entre les aides personnelles au logement (APL, ALF, ALS) ?",
+  "F32057": "Quelles aides peut toucher une personne âgée en situation de précarité ?",
+  "F32112": "Don de jours de repos à un salarié parent d'enfant gravement malade ou proche aidant",
+  "F32360": "Comment calculer le délai de préavis en cas de congé donné par le locataire ?",
+  "F32880": "Renouvellement d'une demande de logement social",
+  "F33362": "Je me sépare",
+  "F33667": "Chèque énergie",
+  "F34009": "Impôt sur le revenu - Prélèvement à la source",
+  "F34049": "Carte mobilité inclusion (CMI)",
+  "F34752": "Combien coûte un passeport ?",
+  "F34972": "Crédit à la consommation : que faire en cas de difficultés de remboursement ?",
+  "F35316": "Que doit faire un électeur chargé d'une procuration de vote ?",
+  "F35894": "Impôt sur le revenu - Comment changer votre taux de prélèvement à la source ?",
+  "F369": "Impôt sur le revenu - Première déclaration de revenus",
+  "F37501": "MaPrimeAdapt' : travaux d'adaptation du logement à la perte d'autonomie",
+  "F37911": "Délais de réflexion et de rétractation : quelles différences pour le consommateur ?",
+  "F38574": "Vous partez vivre en Ehpad : aides financières",
+  "F38581": "Vous avez au moins 60 ans et vos ressources sont modestes : aides financières",
+  "F388": "Impôt sur le revenu - Déclarer un changement de situation familiale",
+  "F612": "Troubles de voisinage : bruits créés par des comportements anormaux",
+  "F770": "Faire un testament",
+  "F89": "Un salarié peut-il percevoir l'allocation chômage en cas de démission ?",
+  "F909": "Déclaration de décès",
+  "F961": "Déclaration de naissance",
+  "F984": "Bourse de collège",
+  "F998": "Pension alimentaire impayée : qu'est-ce que la procédure de \"paiement direct\" ?"
+ },
+ "resultats": [
+  {
+   "id": "Q001",
+   "question": "Je déménage, qui dois-je prévenir ?",
+   "type": "normal",
+   "theme": "logement",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F14128"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F14128",
+     "titre": "Je déménage en France"
+    },
+    {
+     "id": "F827",
+     "titre": "Faut-il signaler un changement de situation (déménagement, séparation, chômage...) quand on perçoit des prestations familiales ?"
+    },
+    {
+     "id": "F383",
+     "titre": "Impôt sur le revenu - Comment indiquer son changement d'adresse ?"
+    },
+    {
+     "id": "F34635",
+     "titre": "Je pars de chez mes parents"
+    },
+    {
+     "id": "F1878",
+     "titre": "Allocation de rentrée scolaire (ARS)"
+    }
+   ],
+   "question_corrigee": "Je déménage, qui dois-je prévenir ?",
+   "requete_recherche": "déménagement changement d'adresse prévenir organismes services publics",
+   "duree": 2.6721156999701634,
+   "erreur": null
+  },
+  {
+   "id": "Q002",
+   "question": "il y a une erreur dans mn déroulé de carrière sur info-retaite, comment puis-je rectifier sachant que j'ai perdu tous les papiers de justification de cet emploi (mais je dais que mon employer est toujours acif et existe roujours) ?",
+   "type": "fautes",
+   "theme": "retraite",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F17904"
+   ],
+   "fiches_acceptables": [
+    "F15675",
+    "F13845"
+   ],
+   "rang_attendue": 4,
+   "rang_acceptable": 4,
+   "obtenues": [
+    {
+     "id": "F13736",
+     "titre": "Durée d'assurance retraite du fonctionnaire"
+    },
+    {
+     "id": "F20349",
+     "titre": "Retraite d'un agent public : qu'est-ce que la décote ?"
+    },
+    {
+     "id": "F19666",
+     "titre": "Retraite du salarié : qu'est-ce que la décote ?"
+    },
+    {
+     "id": "F17904",
+     "titre": "Je prépare ma retraite"
+    },
+    {
+     "id": "F1761",
+     "titre": "Durée d'assurance retraite du salarié du secteur privé"
+    }
+   ],
+   "question_corrigee": "Il y a une erreur dans mon relevé de carrière sur Info-Retraite, comment puis-je la rectifier sachant que j'ai perdu tous les papiers justificatifs de cet emploi (mais je sais que mon employeur est toujours actif et existe toujours) ?",
+   "requete_recherche": "rectifier relevé de carrière Info-Retraite erreur justificatifs employeur actif perte documents",
+   "duree": 2.1989571999874897,
+   "erreur": null
+  },
+  {
+   "id": "Q003",
+   "question": "Mon voisin fait du bruit la nuit, que faire ?",
+   "type": "normal",
+   "theme": "logement",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F612"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F612",
+     "titre": "Troubles de voisinage : bruits créés par des comportements anormaux"
+    },
+    {
+     "id": "F31117",
+     "titre": "Troubles de voisinage : bruits d'activité professionnelle (bar, restaurant, chantier...)"
+    },
+    {
+     "id": "F31522",
+     "titre": "Le propriétaire est-il responsable des nuisances causées par son locataire ?"
+    },
+    {
+     "id": "F1176",
+     "titre": "Que faire en cas d'utilisation abusive d'un barbecue par un voisin ?"
+    },
+    {
+     "id": "F15837",
+     "titre": "Peut-on forcer un propriétaire à insonoriser son logement ?"
+    }
+   ],
+   "question_corrigee": "Un voisin fait du bruit la nuit, que faire ?",
+   "requete_recherche": "voisin nuisances sonores nuit troubles voisinage signalement mairie police",
+   "duree": 2.9610785000259057,
+   "erreur": null
+  },
+  {
+   "id": "Q004",
+   "question": "Ma mère a 80 ans, a-t-elle droit à une aide pour payer son loyer ?",
+   "type": "aidant",
+   "theme": "logement",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F38581"
+   ],
+   "fiches_acceptables": [
+    "F12006",
+    "F1280",
+    "F31864"
+   ],
+   "rang_attendue": 4,
+   "rang_acceptable": 4,
+   "obtenues": [
+    {
+     "id": "F32057",
+     "titre": "Quelles aides peut toucher une personne âgée en situation de précarité ?"
+    },
+    {
+     "id": "F245",
+     "titre": "Personne âgée : aide financière pour rémunérer une aide à domicile"
+    },
+    {
+     "id": "F248",
+     "titre": "Personne âgée : aide financière pour payer le portage des repas"
+    },
+    {
+     "id": "F38581",
+     "titre": "Vous avez au moins 60 ans et vos ressources sont modestes : aides financières"
+    },
+    {
+     "id": "F2572",
+     "titre": "Allocation simple d'aide sociale aux personnes âgées"
+    }
+   ],
+   "question_corrigee": "Une personne âgée de 80 ans a-t-elle droit à une aide pour payer son loyer ?",
+   "requete_recherche": "aide au logement personne âgée 80 ans APL ALS ALF allocation logement",
+   "duree": 3.6510482999728993,
+   "erreur": null
+  },
+  {
+   "id": "Q005",
+   "question": "Ma carte d'identité expire le mois prochain, comment je la renouvelle ?",
+   "type": "normal",
+   "theme": "papiers",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F21089"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F21089",
+     "titre": "Renouvellement de la carte d'identité d'un majeur"
+    },
+    {
+     "id": "F1759",
+     "titre": "Carte d'identité d'un majeur : renouvellement en cas de vol"
+    },
+    {
+     "id": "F21090",
+     "titre": "Renouvellement de la carte d'identité d'un mineur"
+    },
+    {
+     "id": "F1887",
+     "titre": "Comment remplacer une carte d'identité abîmée ?"
+    },
+    {
+     "id": "F1344",
+     "titre": "Carte d'identité d'un majeur : renouvellement en cas de perte"
+    }
+   ],
+   "question_corrigee": "Ma carte d'identité expire le mois prochain, comment la renouveler ?",
+   "requete_recherche": "renouveler carte d'identité expiration délai justificatifs préfecture",
+   "duree": 2.364704100007657,
+   "erreur": null
+  },
+  {
+   "id": "Q006",
+   "question": "jai perdu mon passeport pendant les vacances que faire",
+   "type": "fautes",
+   "theme": "papiers",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F21246"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": null,
+   "rang_acceptable": null,
+   "obtenues": [
+    {
+     "id": "F10774",
+     "titre": "Que faire en cas de vol de tous ses papiers d'identité en même temps ?"
+    },
+    {
+     "id": "F34112",
+     "titre": "Quelles règles doit respecter un Français qui voyage en ferry ?"
+    },
+    {
+     "id": "F21247",
+     "titre": "Passeport d'un majeur : renouvellement en cas de vol"
+    },
+    {
+     "id": "F18704",
+     "titre": "Que faire si on retrouve sa carte d'identité ou son passeport après la déclaration de perte ou de vol ?"
+    },
+    {
+     "id": "F21245",
+     "titre": "Passeport d'un mineur : renouvellement en cas de vol"
+    }
+   ],
+   "question_corrigee": "J'ai perdu mon passeport pendant les vacances, que faire ?",
+   "requete_recherche": "passeport perte vol vacances démarches déclaration remplacement",
+   "duree": 1.6936253999592736,
+   "erreur": null
+  },
+  {
+   "id": "Q007",
+   "question": "Je viens de déménager, comment changer l'adresse sur ma carte grise ?",
+   "type": "normal",
+   "theme": "véhicule",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F12118"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F12118",
+     "titre": "Changer l'adresse sur son certificat d'immatriculation"
+    },
+    {
+     "id": "F18142",
+     "titre": "Comment faire modifier la carte grise si la ville ou la rue change de nom ?"
+    },
+    {
+     "id": "F16536",
+     "titre": "Peut-on choisir son adresse sur le certificat d’immatriculation ?"
+    },
+    {
+     "id": "F1478",
+     "titre": "Véhicule modifié et certificat d'immatriculation (ex-carte grise)"
+    },
+    {
+     "id": "F14128",
+     "titre": "Je déménage en France"
+    }
+   ],
+   "question_corrigee": "Je viens de déménager, comment changer l'adresse sur ma carte grise ?",
+   "requete_recherche": "changer adresse carte grise déménagement modification certificat d'immatriculation",
+   "duree": 1.9796812999993563,
+   "erreur": null
+  },
+  {
+   "id": "Q008",
+   "question": "J'ai perdu mon permis de conduire, comment en refaire un ?",
+   "type": "normal",
+   "theme": "véhicule",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F1727"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F1727",
+     "titre": "Perte du permis de conduire français"
+    },
+    {
+     "id": "F1450",
+     "titre": "Vol du permis de conduire"
+    },
+    {
+     "id": "F20109",
+     "titre": "Détérioration du permis de conduire"
+    },
+    {
+     "id": "F2890",
+     "titre": "Brevet de sécurité routière (BSR), catégorie AM du permis de conduire"
+    },
+    {
+     "id": "F1726",
+     "titre": "Perte, vol ou détérioration du certificat d’immatriculation : demande de duplicata"
+    }
+   ],
+   "question_corrigee": "J'ai perdu mon permis de conduire, comment en refaire un ?",
+   "requete_recherche": "permis de conduire perte renouvellement duplicata justificatifs",
+   "duree": 2.065053399943281,
+   "erreur": null
+  },
+  {
+   "id": "Q009",
+   "question": "Je suis étudiant, est-ce que je peux avoir les APL pour mon studio ?",
+   "type": "normal",
+   "theme": "logement",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F1563"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F1563",
+     "titre": "Un étudiant peut-il bénéficier d'une aide au logement (APL, ALS, ALF) pour payer son loyer ?"
+    },
+    {
+     "id": "F34635",
+     "titre": "Je pars de chez mes parents"
+    },
+    {
+     "id": "F12006",
+     "titre": "Aide personnalisée au logement (APL)"
+    },
+    {
+     "id": "F32456",
+     "titre": "Quelles aides peut percevoir un étudiant ?"
+    },
+    {
+     "id": "F32384",
+     "titre": "Un locataire peut-il bénéficier de l'APL, l'ALF ou l'ALS si son logement appartient à sa famille ?"
+    }
+   ],
+   "question_corrigee": "Je suis étudiant, puis-je bénéficier des APL pour mon studio ?",
+   "requete_recherche": "étudiant APL logement studio aide personnalisée au logement conditions demande",
+   "duree": 2.687844900006894,
+   "erreur": null
+  },
+  {
+   "id": "Q010",
+   "question": "Je travaille à mi-temps au Smic, ai-je droit à la prime d'activité ?",
+   "type": "normal",
+   "theme": "caf",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F2882"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F2882",
+     "titre": "Prime d'activité : salarié ou fonctionnaire"
+    },
+    {
+     "id": "F34701",
+     "titre": "Prime d'activité : travailleur indépendant"
+    },
+    {
+     "id": "F38578",
+     "titre": "Vous avez une activité professionnelle, mais vos revenus sont modestes : aides financières"
+    },
+    {
+     "id": "F34700",
+     "titre": "Prime d'activité : congé parental, sabbatique, sans solde ou disponibilité"
+    },
+    {
+     "id": "F33375",
+     "titre": "Prime d'activité : étudiant, stagiaire, apprenti"
+    }
+   ],
+   "question_corrigee": "Je travaille à mi-temps au SMIC, ai-je droit à la prime d'activité ?",
+   "requete_recherche": "prime d'activité mi-temps SMIC éligibilité calcul revenus",
+   "duree": 3.1917693000286818,
+   "erreur": null
+  },
+  {
+   "id": "Q011",
+   "question": "Mon fils de 26 ans n'a plus aucune ressource, peut-il toucher le RSA ?",
+   "type": "aidant",
+   "theme": "caf",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F19778"
+   ],
+   "fiches_acceptables": [
+    "F20218"
+   ],
+   "rang_attendue": 3,
+   "rang_acceptable": 3,
+   "obtenues": [
+    {
+     "id": "F33692",
+     "titre": "RSA jeunes parents"
+    },
+    {
+     "id": "F286",
+     "titre": "RSA jeune actif"
+    },
+    {
+     "id": "F19778",
+     "titre": "RSA : demandeur de 25 ans et plus"
+    },
+    {
+     "id": "F1971",
+     "titre": "Un étudiant a-t-il droit au RSA ?"
+    },
+    {
+     "id": "F20421",
+     "titre": "Un intermittent du spectacle a-t-il droit au RSA ?"
+    }
+   ],
+   "question_corrigee": "Un jeune adulte de 26 ans sans aucune ressource peut-il toucher le RSA ?",
+   "requete_recherche": "RSA jeune adulte 26 ans sans ressources éligibilité conditions",
+   "duree": 3.4993590000085533,
+   "erreur": null
+  },
+  {
+   "id": "Q012",
+   "question": "C'est la première fois que je dois déclarer mes revenus, comment faire ?",
+   "type": "normal",
+   "theme": "impôts",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F369"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F369",
+     "titre": "Impôt sur le revenu - Première déclaration de revenus"
+    },
+    {
+     "id": "F36401",
+     "titre": "Quels sont les impôts payés par un étranger en France ?"
+    },
+    {
+     "id": "F358",
+     "titre": "Impôt sur le revenu - Déclaration de revenus annuelle"
+    },
+    {
+     "id": "F1991",
+     "titre": "Impôt sur le revenu - Revenus locatifs (location non meublée)"
+    },
+    {
+     "id": "F31442",
+     "titre": "Impôt sur le revenu d'un Français qui part vivre ou travailler à l'étranger"
+    }
+   ],
+   "question_corrigee": "C'est la première fois que je dois déclarer mes revenus, comment faire ?",
+   "requete_recherche": "première déclaration revenus impôt sur le revenu déclaration en ligne",
+   "duree": 2.3319678000407293,
+   "erreur": null
+  },
+  {
+   "id": "Q013",
+   "question": "Je veux m'inscrire à France Travail, mon CDD se termine",
+   "type": "normal",
+   "theme": "emploi",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F1636"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F1636",
+     "titre": "Chômage : inscription à France Travail (anciennement Pôle emploi)"
+    },
+    {
+     "id": "F17556",
+     "titre": "Je recherche un emploi"
+    },
+    {
+     "id": "F40",
+     "titre": "Fin d'un contrat à durée déterminée (CDD)"
+    },
+    {
+     "id": "F32823",
+     "titre": "Je rentre en France après avoir vécu à l'étranger"
+    },
+    {
+     "id": "F35445",
+     "titre": "Faut-il être disponible pour s'inscrire à France Travail (anciennement Pôle emploi) ?"
+    }
+   ],
+   "question_corrigee": "Je veux m'inscrire à France Travail, mon CDD se termine.",
+   "requete_recherche": "inscription France Travail CDD fin contrat demande allocation chômage",
+   "duree": 1.9189306999905966,
+   "erreur": null
+  },
+  {
+   "id": "Q014",
+   "question": "Mon patron me propose une rupture conventionnelle, comment ça se passe ?",
+   "type": "normal",
+   "theme": "emploi",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F19030"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F19030",
+     "titre": "Rupture conventionnelle d'un salarié du secteur privé"
+    },
+    {
+     "id": "F31094",
+     "titre": "Rupture conventionnelle dans la fonction publique"
+    },
+    {
+     "id": "F37509",
+     "titre": "Rupture conventionnelle collective"
+    },
+    {
+     "id": "F10033",
+     "titre": "Rupture du contrat de travail à durée indéterminée (CDI)"
+    },
+    {
+     "id": "F31539",
+     "titre": "Comment calculer l'indemnité spécifique de rupture conventionnelle ?"
+    }
+   ],
+   "question_corrigee": "Mon employeur me propose une rupture conventionnelle, comment cela se passe-t-il ?",
+   "requete_recherche": "rupture conventionnelle employeur salarié procédure délai indemnité",
+   "duree": 2.2107168000075035,
+   "erreur": null
+  },
+  {
+   "id": "Q015",
+   "question": "si je démissionne est ce que jai droit au chomage",
+   "type": "fautes",
+   "theme": "emploi",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F89"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F89",
+     "titre": "Un salarié peut-il percevoir l'allocation chômage en cas de démission ?"
+    },
+    {
+     "id": "F32431",
+     "titre": "Démission du salarié à domicile employé par un particulier"
+    },
+    {
+     "id": "F2883",
+     "titre": "Démission d'un salarié"
+    },
+    {
+     "id": "F33164",
+     "titre": "Démission d'une assistante maternelle"
+    },
+    {
+     "id": "F35382",
+     "titre": "Un agent public peut-il percevoir l'allocation chômage en cas de démission ?"
+    }
+   ],
+   "question_corrigee": "Si je démissionne, ai-je droit au chômage ?",
+   "requete_recherche": "démission droit chômage indemnisation Pôle Emploi conditions délai de carence",
+   "duree": 2.1093424999853596,
+   "erreur": null
+  },
+  {
+   "id": "Q016",
+   "question": "j'ai perdu ma carte vitale comment en avoir une nouvelle",
+   "type": "fautes",
+   "theme": "santé",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F265"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F265",
+     "titre": "Carte Vitale"
+    },
+    {
+     "id": "F10774",
+     "titre": "Que faire en cas de vol de tous ses papiers d'identité en même temps ?"
+    },
+    {
+     "id": "F31421",
+     "titre": "Que faire en cas de perte de tous ses papiers d'identité en même temps ?"
+    },
+    {
+     "id": "F18704",
+     "titre": "Que faire si on retrouve sa carte d'identité ou son passeport après la déclaration de perte ou de vol ?"
+    },
+    {
+     "id": "F34049",
+     "titre": "Carte mobilité inclusion (CMI)"
+    }
+   ],
+   "question_corrigee": "J'ai perdu ma carte Vitale, comment en obtenir une nouvelle ?",
+   "requete_recherche": "carte Vitale perte vol remplacement demande nouvelle carte",
+   "duree": 1.7645233999937773,
+   "erreur": null
+  },
+  {
+   "id": "Q017",
+   "question": "Ma mère a une petite retraite, peut-elle avoir une mutuelle gratuite ?",
+   "type": "aidant",
+   "theme": "santé",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F10027"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": null,
+   "rang_acceptable": null,
+   "obtenues": [
+    {
+     "id": "F32057",
+     "titre": "Quelles aides peut toucher une personne âgée en situation de précarité ?"
+    },
+    {
+     "id": "F2544",
+     "titre": "Peut-on encore bénéficier du minimum vieillesse ?"
+    },
+    {
+     "id": "F20744",
+     "titre": "Un salarié peut-il garder la complémentaire santé (mutuelle) employeur à la fin de son contrat ?"
+    },
+    {
+     "id": "F35900",
+     "titre": "Complémentaire santé et prévoyance dans la fonction publique d'État"
+    },
+    {
+     "id": "F16507",
+     "titre": "Un proche est décédé"
+    }
+   ],
+   "question_corrigee": "Une personne à la retraite avec de petits revenus peut-elle avoir une mutuelle gratuite ?",
+   "requete_recherche": "personne retraite petits revenus mutuelle gratuite CMU santé ACS",
+   "duree": 6.620644100010395,
+   "erreur": null
+  },
+  {
+   "id": "Q018",
+   "question": "Comment déclarer un médecin traitant ?",
+   "type": "normal",
+   "theme": "santé",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F163"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F163",
+     "titre": "Médecin traitant et parcours de soins coordonnés"
+    },
+    {
+     "id": "F1069",
+     "titre": "Remboursement d'une consultation médicale"
+    },
+    {
+     "id": "F16225",
+     "titre": "Je deviens parent"
+    },
+    {
+     "id": "F171",
+     "titre": "Accident du travail : démarches à effectuer"
+    },
+    {
+     "id": "F968",
+     "titre": "Déclaration de grossesse"
+    }
+   ],
+   "question_corrigee": "Comment déclarer un médecin traitant ?",
+   "requete_recherche": "déclarer médecin traitant déclaration formulaire choix médecin traitant",
+   "duree": 1.6621308999601752,
+   "erreur": null
+  },
+  {
+   "id": "Q019",
+   "question": "Ma femme vient d'accoucher, on a combien de temps pour déclarer la naissance ?",
+   "type": "normal",
+   "theme": "famille",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F961"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 2,
+   "rang_acceptable": 2,
+   "obtenues": [
+    {
+     "id": "F16225",
+     "titre": "Je deviens parent"
+    },
+    {
+     "id": "F961",
+     "titre": "Déclaration de naissance"
+    },
+    {
+     "id": "F31217",
+     "titre": "Déclaration de naissance ou reconnaissance d'un enfant : quelles différences ?"
+    },
+    {
+     "id": "F36045",
+     "titre": "Choix du nom de famille d'un enfant par ses 2 mères"
+    },
+    {
+     "id": "F3073",
+     "titre": "Perte volontaire de la nationalité française"
+    }
+   ],
+   "question_corrigee": "Ma femme vient d'accoucher, combien de temps avons-nous pour déclarer la naissance ?",
+   "requete_recherche": "déclarer naissance délai déclaration mairie acte de naissance",
+   "duree": 1.8059733000118285,
+   "erreur": null
+  },
+  {
+   "id": "Q020",
+   "question": "Je suis salarié, combien de jours de congé de paternité j'ai droit ?",
+   "type": "normal",
+   "theme": "famille",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F3156"
+   ],
+   "fiches_acceptables": [
+    "F2266"
+   ],
+   "rang_attendue": 3,
+   "rang_acceptable": 3,
+   "obtenues": [
+    {
+     "id": "F12647",
+     "titre": "Un salarié peut-il prendre un congé de paternité et d'accueil de l'enfant à la suite de son congé de naissance ?"
+    },
+    {
+     "id": "F16225",
+     "titre": "Je deviens parent"
+    },
+    {
+     "id": "F3156",
+     "titre": "Congé de paternité et d'accueil de l'enfant d'un salarié du secteur privé"
+    },
+    {
+     "id": "F35002",
+     "titre": "Congé de paternité et d'accueil si l'enfant est hospitalisé à sa naissance"
+    },
+    {
+     "id": "F18260",
+     "titre": "L'absence du salarié est-elle prise en compte pour le calcul de ses congés payés ?"
+    }
+   ],
+   "question_corrigee": "Je suis salarié, combien de jours de congé de paternité ai-je droit ?",
+   "requete_recherche": "congé paternité salarié durée jours indemnisation déclaration employeur",
+   "duree": 1.6345976000302471,
+   "erreur": null
+  },
+  {
+   "id": "Q021",
+   "question": "Je veux quitter mon appartement, combien de temps de préavis je dois donner ?",
+   "type": "normal",
+   "theme": "logement",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F1168"
+   ],
+   "fiches_acceptables": [
+    "F32360"
+   ],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F1168",
+     "titre": "Préavis et formalités du congé donné par le locataire (bail d’habitation)"
+    },
+    {
+     "id": "F32360",
+     "titre": "Comment calculer le délai de préavis en cas de congé donné par le locataire ?"
+    },
+    {
+     "id": "F929",
+     "titre": "Préavis et formalités du congé donné par le propriétaire (bailleur)"
+    },
+    {
+     "id": "F14747",
+     "titre": "Quelles sont les règles de location d'une place de parking (garage, box...) ?"
+    },
+    {
+     "id": "F1214",
+     "titre": "Paiement du loyer par le locataire (bail d’habitation)"
+    }
+   ],
+   "question_corrigee": "Je veux quitter mon appartement, combien de temps de préavis dois-je donner ?",
+   "requete_recherche": "préavis départ location logement durée préavis locataire résiliation bail",
+   "duree": 1.9064232999808155,
+   "erreur": null
+  },
+  {
+   "id": "Q022",
+   "question": "Mon propriétaire ne m'a toujours pas rendu ma caution, 3 mois après mon départ",
+   "type": "normal",
+   "theme": "logement",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F31269"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F31269",
+     "titre": "Dépôt de garantie dans un bail d'habitation"
+    },
+    {
+     "id": "F1169",
+     "titre": "Futur locataire d'un logement privé : justificatifs à donner au propriétaire"
+    },
+    {
+     "id": "F31267",
+     "titre": "Caution du locataire ou du colocataire dans un logement privé"
+    },
+    {
+     "id": "F31301",
+     "titre": "Que faire en cas de litige lié à la location d'un logement ?"
+    },
+    {
+     "id": "F2045",
+     "titre": "Règles d’une location de vacances entre particuliers (meublé de tourisme)"
+    }
+   ],
+   "question_corrigee": "Mon propriétaire ne m'a toujours pas rendu ma caution, trois mois après mon départ.",
+   "requete_recherche": "caution locative non restituée propriétaire délai 3 mois recours demande remboursement",
+   "duree": 3.0308530000038445,
+   "erreur": null
+  },
+  {
+   "id": "Q023",
+   "question": "Ma grand-mère voudrait un logement HLM, comment faire la demande ?",
+   "type": "aidant",
+   "theme": "logement",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F10007"
+   ],
+   "fiches_acceptables": [
+    "F32880"
+   ],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F10007",
+     "titre": "Faire une demande de logement social (HLM)"
+    },
+    {
+     "id": "F869",
+     "titre": "Quelles sont les conditions pour obtenir un logement social ?"
+    },
+    {
+     "id": "F13132",
+     "titre": "Allocation de logement familiale (ALF)"
+    },
+    {
+     "id": "F1170",
+     "titre": "Logement social : y a t-il transfert de bail en cas de décès du locataire ou d'abandon du logement ?"
+    },
+    {
+     "id": "F12006",
+     "titre": "Aide personnalisée au logement (APL)"
+    }
+   ],
+   "question_corrigee": "Une personne âgée souhaite obtenir un logement HLM, comment faire la demande ?",
+   "requete_recherche": "logement HLM demande personne âgée attribution conditions dossier",
+   "duree": 2.045664499979466,
+   "erreur": null
+  },
+  {
+   "id": "Q024",
+   "question": "Je pars à la retraite l'an prochain, comment faire ma demande ?",
+   "type": "normal",
+   "theme": "retraite",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F13941"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F13941",
+     "titre": "Comment faire sa demande de retraite lorsqu'on est salarié ?"
+    },
+    {
+     "id": "F31541",
+     "titre": "Comment faire sa demande de retraite lorsqu'on est agent public ?"
+    },
+    {
+     "id": "F15396",
+     "titre": "Retraite complémentaire dans le privé : Agirc-Arrco"
+    },
+    {
+     "id": "F17904",
+     "titre": "Je prépare ma retraite"
+    },
+    {
+     "id": "F12842",
+     "titre": "Retraite progressive du salarié"
+    }
+   ],
+   "question_corrigee": "Je pars à la retraite l'an prochain, comment faire ma demande ?",
+   "requete_recherche": "demande départ retraite année prochaine dossier justificatifs délai",
+   "duree": 2.3430995999951847,
+   "erreur": null
+  },
+  {
+   "id": "Q025",
+   "question": "Mon frère est handicapé et ne peut pas travailler, comment demander l'AAH ?",
+   "type": "aidant",
+   "theme": "handicap",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F12242"
+   ],
+   "fiches_acceptables": [
+    "F21615"
+   ],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F12242",
+     "titre": "Allocation aux adultes handicapés (AAH)"
+    },
+    {
+     "id": "F21615",
+     "titre": "Peut-on travailler et percevoir l'allocation aux adultes handicapés (AAH) ?"
+    },
+    {
+     "id": "F12911",
+     "titre": "Handicap : le complément de ressources existe-t-il toujours ?"
+    },
+    {
+     "id": "F31029",
+     "titre": "Je suis en situation de handicap"
+    },
+    {
+     "id": "F38536",
+     "titre": "Vous venez d'être reconnu en situation de handicap : aides financières"
+    }
+   ],
+   "question_corrigee": "Une personne en situation de handicap ne peut pas travailler, comment demander l'Allocation aux Adultes Handicapés (AAH) ?",
+   "requete_recherche": "demander Allocation aux Adultes Handicapés AAH conditions éligibilité dossier MDPH",
+   "duree": 2.0437741999630816,
+   "erreur": null
+  },
+  {
+   "id": "Q026",
+   "question": "Mon père a 85 ans et ne peut plus vivre seul sans aide, quelles aides existent ?",
+   "type": "aidant",
+   "theme": "autonomie",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F10009"
+   ],
+   "fiches_acceptables": [
+    "F245",
+    "F37501",
+    "F32057"
+   ],
+   "rang_attendue": 4,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F32057",
+     "titre": "Quelles aides peut toucher une personne âgée en situation de précarité ?"
+    },
+    {
+     "id": "F245",
+     "titre": "Personne âgée : aide financière pour rémunérer une aide à domicile"
+    },
+    {
+     "id": "F38581",
+     "titre": "Vous avez au moins 60 ans et vos ressources sont modestes : aides financières"
+    },
+    {
+     "id": "F10009",
+     "titre": "Allocation personnalisée d'autonomie (Apa)"
+    },
+    {
+     "id": "F248",
+     "titre": "Personne âgée : aide financière pour payer le portage des repas"
+    }
+   ],
+   "question_corrigee": "Une personne âgée de 85 ans ne peut plus vivre seule sans aide, quelles aides existent ?",
+   "requete_recherche": "personne âgée 85 ans perte autonomie aides maintien domicile allocation APA",
+   "duree": 3.921169099980034,
+   "erreur": null
+  },
+  {
+   "id": "Q027",
+   "question": "Je dois m'occuper de ma mère malade, est-ce que je peux arrêter de travailler quelque temps ?",
+   "type": "aidant",
+   "theme": "aidants",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F16920"
+   ],
+   "fiches_acceptables": [
+    "F32112"
+   ],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F16920",
+     "titre": "Congé de proche aidant"
+    },
+    {
+     "id": "F35001",
+     "titre": "Congé de proche aidant dans la fonction publique"
+    },
+    {
+     "id": "F12415",
+     "titre": "Un salarié en arrêt maladie peut-il sortir de son domicile ?"
+    },
+    {
+     "id": "F39004",
+     "titre": "Je souhaite devenir alternant"
+    },
+    {
+     "id": "F35535",
+     "titre": "Un salarié du particulier employeur ou une assistante maternelle sont-ils indemnisés s'ils tombent malades ?"
+    }
+   ],
+   "question_corrigee": "Je dois m'occuper d'une personne malade, est-ce que je peux arrêter de travailler quelque temps ?",
+   "requete_recherche": "congés proche aidant salarié arrêt travail personne malade",
+   "duree": 3.102415499975905,
+   "erreur": null
+  },
+  {
+   "id": "Q028",
+   "question": "On me demande un extrait de casier judiciaire pour un emploi, où l'obtenir ?",
+   "type": "normal",
+   "theme": "justice",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F1420"
+   ],
+   "fiches_acceptables": [
+    "F14710"
+   ],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F1420",
+     "titre": "Demande d'extrait de casier judiciaire (bulletin n°3)"
+    },
+    {
+     "id": "F35453",
+     "titre": "Qui peut accéder au bulletin n°2 du casier judiciaire ?"
+    },
+    {
+     "id": "F14710",
+     "titre": "Casier judiciaire : bulletins n°1, n°2 et n°3"
+    },
+    {
+     "id": "F1684",
+     "titre": "Candidat à une offre d'emploi : méthodes de recrutement autorisées"
+    },
+    {
+     "id": "F11166",
+     "titre": "Regroupement familial"
+    }
+   ],
+   "question_corrigee": "On me demande un extrait de casier judiciaire pour un emploi, où l'obtenir ?",
+   "requete_recherche": "extrait casier judiciaire demande emploi téléchargement en ligne",
+   "duree": 2.600125900004059,
+   "erreur": null
+  },
+  {
+   "id": "Q029",
+   "question": "Mon père est décédé hier, que dois-je faire en premier ?",
+   "type": "aidant",
+   "theme": "décès",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F909"
+   ],
+   "fiches_acceptables": [
+    "F1444",
+    "F2278",
+    "F16507"
+   ],
+   "rang_attendue": null,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F16507",
+     "titre": "Un proche est décédé"
+    },
+    {
+     "id": "F911",
+     "titre": "Que faire en cas de décès d'un proche à l'étranger ?"
+    },
+    {
+     "id": "F33959",
+     "titre": "Que faire si je suis une victime ou un proche de victime d'acte terroriste ?"
+    },
+    {
+     "id": "F35706",
+     "titre": "Transport d'une personne décédée"
+    },
+    {
+     "id": "F1632",
+     "titre": "Règles en matière d'héritage : personne décédée n'ayant pas eu d'enfant"
+    }
+   ],
+   "question_corrigee": "Une personne est décédée hier, que dois-je faire en premier ?",
+   "requete_recherche": "décès personne administrative démarches urgentes déclaration décès pompes funèbres",
+   "duree": 2.5095614999881946,
+   "erreur": null
+  },
+  {
+   "id": "Q030",
+   "question": "Combien coûte un passeport ?",
+   "type": "normal",
+   "theme": "papiers",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F34752"
+   ],
+   "fiches_acceptables": [
+    "F14929"
+   ],
+   "rang_attendue": 5,
+   "rang_acceptable": 5,
+   "obtenues": [
+    {
+     "id": "F21092",
+     "titre": "Renouvellement du passeport d'un mineur"
+    },
+    {
+     "id": "F1709",
+     "titre": "Peut-on obtenir un passeport gratuitement ?"
+    },
+    {
+     "id": "F21244",
+     "titre": "Passeport d'un mineur : renouvellement en cas de perte"
+    },
+    {
+     "id": "F21245",
+     "titre": "Passeport d'un mineur : renouvellement en cas de vol"
+    },
+    {
+     "id": "F34752",
+     "titre": "Combien coûte un passeport ?"
+    }
+   ],
+   "question_corrigee": "Combien coûte un passeport ?",
+   "requete_recherche": "coût passeport majeur adulte mineur tarif timbres fiscaux",
+   "duree": 1.910778199962806,
+   "erreur": null
+  },
+  {
+   "id": "Q031",
+   "question": "Je n'ai pas reçu mon chèque énergie cette année, comment savoir si j'y ai droit ?",
+   "type": "normal",
+   "theme": "logement",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F33667"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F33667",
+     "titre": "Chèque énergie"
+    },
+    {
+     "id": "F38589",
+     "titre": "Vous n'arrivez plus à payer vos factures : aides financières"
+    },
+    {
+     "id": "F35584",
+     "titre": "Certificats d'économie d'énergie (CEE)"
+    },
+    {
+     "id": "F2142",
+     "titre": "Plan d'épargne entreprise (PEE)"
+    },
+    {
+     "id": "F20055",
+     "titre": "Impayés de factures (gaz, électricité, eau, téléphone, internet) : quelles conséquences ?"
+    }
+   ],
+   "question_corrigee": "Je n'ai pas reçu mon chèque énergie cette année, comment savoir si j'y ai droit ?",
+   "requete_recherche": "chèque énergie non reçu éligibilité droits vérification conditions revenus",
+   "duree": 1.6444660000270233,
+   "erreur": null
+  },
+  {
+   "id": "Q032",
+   "question": "Je me suis marié cet été, je dois prévenir les impôts ?",
+   "type": "normal",
+   "theme": "impôts",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F388"
+   ],
+   "fiches_acceptables": [
+    "F34009"
+   ],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F388",
+     "titre": "Impôt sur le revenu - Déclarer un changement de situation familiale"
+    },
+    {
+     "id": "F33362",
+     "titre": "Je me sépare"
+    },
+    {
+     "id": "F827",
+     "titre": "Faut-il signaler un changement de situation (déménagement, séparation, chômage...) quand on perçoit des prestations familiales ?"
+    },
+    {
+     "id": "F34009",
+     "titre": "Impôt sur le revenu - Prélèvement à la source"
+    },
+    {
+     "id": "F13213",
+     "titre": "Allocations familiales (famille de 2 enfants ou plus)"
+    }
+   ],
+   "question_corrigee": "Je me suis marié cet été, dois-je prévenir les impôts ?",
+   "requete_recherche": "mariage déclaration impôts changement situation familiale conjoint",
+   "duree": 2.957120099978056,
+   "erreur": null
+  },
+  {
+   "id": "Q033",
+   "question": "Mon salaire a baissé, est-ce que je peux payer moins d'impôt tous les mois ?",
+   "type": "normal",
+   "theme": "impôts",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F35894"
+   ],
+   "fiches_acceptables": [
+    "F34009"
+   ],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F35894",
+     "titre": "Impôt sur le revenu - Comment changer votre taux de prélèvement à la source ?"
+    },
+    {
+     "id": "F35898",
+     "titre": "Quand faut-il payer un supplément d'impôt sur le revenu ?"
+    },
+    {
+     "id": "F34009",
+     "titre": "Impôt sur le revenu - Prélèvement à la source"
+    },
+    {
+     "id": "F33890",
+     "titre": "Quand doit-on payer ses impôts ?"
+    },
+    {
+     "id": "F34732",
+     "titre": "Prélèvement à la source de l’impôt sur le revenu : obligations de l’employeur"
+    }
+   ],
+   "question_corrigee": "Mon salaire a baissé, puis-je payer moins d'impôts chaque mois ?",
+   "requete_recherche": "impôt sur le revenu prélèvement à la source mensuel baisse salaire ajustement taux",
+   "duree": 3.175828199950047,
+   "erreur": null
+  },
+  {
+   "id": "Q034",
+   "question": "On m'a volé mon permis de conduire, comment je fais ?",
+   "type": "normal",
+   "theme": "véhicule",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F1450"
+   ],
+   "fiches_acceptables": [
+    "F1727"
+   ],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F1450",
+     "titre": "Vol du permis de conduire"
+    },
+    {
+     "id": "F1727",
+     "titre": "Perte du permis de conduire français"
+    },
+    {
+     "id": "F1726",
+     "titre": "Perte, vol ou détérioration du certificat d’immatriculation : demande de duplicata"
+    },
+    {
+     "id": "F37904",
+     "titre": "Je vis à l'étranger"
+    },
+    {
+     "id": "F10774",
+     "titre": "Que faire en cas de vol de tous ses papiers d'identité en même temps ?"
+    }
+   ],
+   "question_corrigee": "On m'a volé mon permis de conduire, comment faire ?",
+   "requete_recherche": "permis de conduire vol déclaration perte renouvellement justificatifs",
+   "duree": 2.5692840999690816,
+   "erreur": null
+  },
+  {
+   "id": "Q035",
+   "question": "Je suis en arrêt maladie, est-ce que je vais être payé ?",
+   "type": "normal",
+   "theme": "santé",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F3053"
+   ],
+   "fiches_acceptables": [
+    "F303"
+   ],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F3053",
+     "titre": "Arrêt maladie : indemnités journalières versées au salarié"
+    },
+    {
+     "id": "F35535",
+     "titre": "Un salarié du particulier employeur ou une assistante maternelle sont-ils indemnisés s'ils tombent malades ?"
+    },
+    {
+     "id": "F32148",
+     "titre": "Maladie professionnelle : indemnités journalières pendant l'arrêt de travail"
+    },
+    {
+     "id": "F133",
+     "titre": "Licenciement d'un salarié en arrêt maladie dans le secteur privé"
+    },
+    {
+     "id": "F303",
+     "titre": "Arrêt maladie : démarches à effectuer par le salarié"
+    }
+   ],
+   "question_corrigee": "Je suis en arrêt maladie, vais-je être indemnisé ?",
+   "requete_recherche": "arrêt maladie indemnisation salarié fonctionnaire délai délai de carence IJSS",
+   "duree": 2.191513900004793,
+   "erreur": null
+  },
+  {
+   "id": "Q036",
+   "question": "Si je démissionne, est-ce que j'aurai le chômage ?",
+   "type": "normal",
+   "theme": "emploi",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F89"
+   ],
+   "fiches_acceptables": [
+    "F2883"
+   ],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F89",
+     "titre": "Un salarié peut-il percevoir l'allocation chômage en cas de démission ?"
+    },
+    {
+     "id": "F32431",
+     "titre": "Démission du salarié à domicile employé par un particulier"
+    },
+    {
+     "id": "F2883",
+     "titre": "Démission d'un salarié"
+    },
+    {
+     "id": "F33164",
+     "titre": "Démission d'une assistante maternelle"
+    },
+    {
+     "id": "F35382",
+     "titre": "Un agent public peut-il percevoir l'allocation chômage en cas de démission ?"
+    }
+   ],
+   "question_corrigee": "Si je démissionne, est-ce que j'aurai droit au chômage ?",
+   "requete_recherche": "démission droit chômage indemnisation Pôle Emploi conditions délai de carence",
+   "duree": 1.6733668000088073,
+   "erreur": null
+  },
+  {
+   "id": "Q037",
+   "question": "Mon fils rentre au collège, est-ce que j'ai droit à une aide pour la rentrée ?",
+   "type": "normal",
+   "theme": "famille",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F1878"
+   ],
+   "fiches_acceptables": [
+    "F984"
+   ],
+   "rang_attendue": 4,
+   "rang_acceptable": 4,
+   "obtenues": [
+    {
+     "id": "F1885",
+     "titre": "Quelles sont les aides pour financer la scolarité d'un élève ?"
+    },
+    {
+     "id": "F38244",
+     "titre": "Votre enfant entre à l'école ou est déjà scolarisé : aides financières"
+    },
+    {
+     "id": "F38630",
+     "titre": "Vous êtes (ou allez être) apprenti : aides financières"
+    },
+    {
+     "id": "F1878",
+     "titre": "Allocation de rentrée scolaire (ARS)"
+    },
+    {
+     "id": "F984",
+     "titre": "Bourse de collège"
+    }
+   ],
+   "question_corrigee": "Mon enfant rentre au collège, ai-je droit à une aide pour la rentrée ?",
+   "requete_recherche": "aide rentrée scolaire collège enfant bourse collège allocation",
+   "duree": 2.456338800024241,
+   "erreur": null
+  },
+  {
+   "id": "Q038",
+   "question": "Mon ex ne paie plus la pension alimentaire des enfants depuis 3 mois, que faire ?",
+   "type": "normal",
+   "theme": "famille",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F1249"
+   ],
+   "fiches_acceptables": [
+    "F998",
+    "F33362"
+   ],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F1249",
+     "titre": "Que faire si la pension alimentaire n'est pas payée ?"
+    },
+    {
+     "id": "F1004",
+     "titre": "Que faire en cas de pension alimentaire impayée lorsque le débiteur est à l'étranger ?"
+    },
+    {
+     "id": "F1196",
+     "titre": "Obligation alimentaire liée au mariage : époux(se), beaux-parents...."
+    },
+    {
+     "id": "F991",
+     "titre": "Pension alimentaire pour un enfant : montant, versement et révision"
+    },
+    {
+     "id": "F10435",
+     "titre": "Pension alimentaire à un enfant devenu majeur"
+    }
+   ],
+   "question_corrigee": "Mon ex-conjoint ne paie plus la pension alimentaire pour les enfants depuis trois mois, que faire ?",
+   "requete_recherche": "pension alimentaire impayée enfants majeur mineur recouvrement CAF huissier plainte",
+   "duree": 2.635004099982325,
+   "erreur": null
+  },
+  {
+   "id": "Q039",
+   "question": "Mon père va entrer en maison de retraite, quelles aides pour payer ?",
+   "type": "aidant",
+   "theme": "autonomie",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F38574"
+   ],
+   "fiches_acceptables": [
+    "F2444",
+    "F255"
+   ],
+   "rang_attendue": 2,
+   "rang_acceptable": 2,
+   "obtenues": [
+    {
+     "id": "F763",
+     "titre": "Éhpad : établissement d'hébergement pour personnes âgées dépendantes"
+    },
+    {
+     "id": "F38574",
+     "titre": "Vous partez vivre en Ehpad : aides financières"
+    },
+    {
+     "id": "F255",
+     "titre": "Quels sont les hébergements permanents pour personnes âgées (Ehpad...) ?"
+    },
+    {
+     "id": "F10009",
+     "titre": "Allocation personnalisée d'autonomie (Apa)"
+    },
+    {
+     "id": "F32057",
+     "titre": "Quelles aides peut toucher une personne âgée en situation de précarité ?"
+    }
+   ],
+   "question_corrigee": "Une personne va entrer en maison de retraite, quelles aides existent pour payer ?",
+   "requete_recherche": "aides financières entrée maison de retraite EHPAD APL APA allocation personnalisée autonomie",
+   "duree": 2.5757072999840602,
+   "erreur": null
+  },
+  {
+   "id": "Q040",
+   "question": "Ma fille est handicapée, comment avoir une carte pour se garer sur les places réservées ?",
+   "type": "aidant",
+   "theme": "handicap",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F34049"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 2,
+   "rang_acceptable": 2,
+   "obtenues": [
+    {
+     "id": "F2891",
+     "titre": "Carte européenne de stationnement pour les invalides de guerre"
+    },
+    {
+     "id": "F34049",
+     "titre": "Carte mobilité inclusion (CMI)"
+    },
+    {
+     "id": "F32392",
+     "titre": "Les parents d’un enfant en situation de handicap peuvent-ils organiser sa protection pour le cas où ils ne seraient plus en mesure de s’occuper de lui ?"
+    },
+    {
+     "id": "F24610",
+     "titre": "Mon enfant est en situation de handicap"
+    },
+    {
+     "id": "F33865",
+     "titre": "Élève ou étudiant en situation de handicap : qu'est-ce que le projet personnalisé de scolarisation (PPS) ?"
+    }
+   ],
+   "question_corrigee": "Ma fille en situation de handicap a besoin d'obtenir une carte pour se garer sur les places réservées.",
+   "requete_recherche": "carte stationnement handicapé demande personne handicapée places réservées",
+   "duree": 4.107512299960945,
+   "erreur": null
+  },
+  {
+   "id": "Q041",
+   "question": "Mon grand-père ne peut plus se déplacer pour voter, comment il peut faire ?",
+   "type": "aidant",
+   "theme": "citoyenneté",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F1604"
+   ],
+   "fiches_acceptables": [
+    "F35316"
+   ],
+   "rang_attendue": null,
+   "rang_acceptable": null,
+   "obtenues": [
+    {
+     "id": "F10752",
+     "titre": "Impôt sur le revenu - Travaux d'adaptation du logement à la perte d'autonomie liée à l'âge ou au handicap (crédit d'impôt)"
+    },
+    {
+     "id": "F763",
+     "titre": "Éhpad : établissement d'hébergement pour personnes âgées dépendantes"
+    },
+    {
+     "id": "F12402",
+     "titre": "Cumul emploi-retraite du fonctionnaire"
+    },
+    {
+     "id": "F13243",
+     "titre": "Cumul emploi-retraite du salarié"
+    },
+    {
+     "id": "F1227",
+     "titre": "Une personne détenue en prison a-t-elle le droit de voter ?"
+    }
+   ],
+   "question_corrigee": "Une personne âgée ne peut plus se déplacer pour voter, comment peut-elle voter ?",
+   "requete_recherche": "vote personne âgée mobilité réduite procuration vote par procuration",
+   "duree": 2.3252067999565043,
+   "erreur": null
+  },
+  {
+   "id": "Q042",
+   "question": "Ma mère n'arrive plus à rembourser ses crédits, qu'est-ce qu'elle peut faire ?",
+   "type": "aidant",
+   "theme": "argent",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F134"
+   ],
+   "fiches_acceptables": [
+    "F34972"
+   ],
+   "rang_attendue": null,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F34972",
+     "titre": "Crédit à la consommation : que faire en cas de difficultés de remboursement ?"
+    },
+    {
+     "id": "F1670",
+     "titre": "Que faire en cas de difficultés à payer les mensualités d'un crédit immobilier ?"
+    },
+    {
+     "id": "F2436",
+     "titre": "Crédit renouvelable ou crédit revolving"
+    },
+    {
+     "id": "F2451",
+     "titre": "Crédit à la consommation : règles du contrat"
+    },
+    {
+     "id": "F2435",
+     "titre": "Crédit à la consommation : prêt personnel"
+    }
+   ],
+   "question_corrigee": "Une personne n'arrive plus à rembourser ses crédits, quelles solutions peut-elle mettre en place ?",
+   "requete_recherche": "crédits impayés surendettement personne remboursement solutions régularisation",
+   "duree": 3.712534499994945,
+   "erreur": null
+  },
+  {
+   "id": "Q043",
+   "question": "comen avoir un extré dacte de naissance jen ai besoin pour mon dossier",
+   "type": "fautes",
+   "theme": "papiers",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F1427"
+   ],
+   "fiches_acceptables": [],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F1427",
+     "titre": "Acte de naissance : demande de copie intégrale ou d'extrait"
+    },
+    {
+     "id": "F21614",
+     "titre": "Mariage d'un Français à l'étranger"
+    },
+    {
+     "id": "F31715",
+     "titre": "Comment savoir si une personne perdue de vue est encore en vie ?"
+    },
+    {
+     "id": "F1618",
+     "titre": "Se pacser"
+    },
+    {
+     "id": "F930",
+     "titre": "Mariage en France"
+    }
+   ],
+   "question_corrigee": "Comment obtenir un extrait d'acte de naissance ? J'en ai besoin pour mon dossier.",
+   "requete_recherche": "extrait acte de naissance demande en ligne ou par courrier justificatif dossier",
+   "duree": 2.810123899951577,
+   "erreur": null
+  },
+  {
+   "id": "Q044",
+   "question": "jai acheter un truc sur internet ca me plait pas je peu le renvoyer",
+   "type": "fautes",
+   "theme": "consommation",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F10485"
+   ],
+   "fiches_acceptables": [
+    "F37911"
+   ],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F10485",
+     "titre": "Achat à distance : droit de rétractation du consommateur"
+    },
+    {
+     "id": "F24037",
+     "titre": "Soldes : règles à respecter"
+    },
+    {
+     "id": "F34347",
+     "titre": "Livraison d'un bien acheté en magasin par un particulier auprès d'un professionnel"
+    },
+    {
+     "id": "F10868",
+     "titre": "Achat à distance, e-commerce : démarches et recours en cas de litige"
+    },
+    {
+     "id": "F10037",
+     "titre": "Achat à distance : livraison du bien ou exécution de la prestation"
+    }
+   ],
+   "question_corrigee": "J'ai acheté un article sur Internet mais il ne me convient pas, puis-je le renvoyer ?",
+   "requete_recherche": "retour article achat en ligne délai droit de rétractation remboursement",
+   "duree": 2.6133540999726392,
+   "erreur": null
+  },
+  {
+   "id": "Q045",
+   "question": "mon fis va avoir 3 an comment linscrir a la maternel",
+   "type": "fautes",
+   "theme": "éducation",
+   "comportement_attendu": "repondre",
+   "fiches_attendues": [
+    "F1864"
+   ],
+   "fiches_acceptables": [
+    "F1881"
+   ],
+   "rang_attendue": 1,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F1864",
+     "titre": "Inscription à l'école maternelle"
+    },
+    {
+     "id": "F16225",
+     "titre": "Je deviens parent"
+    },
+    {
+     "id": "F1866",
+     "titre": "École primaire (maternelle ou élémentaire) pour un élève venant de l'étranger"
+    },
+    {
+     "id": "F14984",
+     "titre": "Handicap : scolarisation en école primaire (maternelle et élémentaire)"
+    },
+    {
+     "id": "F1865",
+     "titre": "Inscrire son enfant à l'école primaire (élémentaire)"
+    }
+   ],
+   "question_corrigee": "Mon enfant va avoir 3 ans, comment l'inscrire à l'école maternelle ?",
+   "requete_recherche": "inscription école maternelle 3 ans enfant majeur mineur",
+   "duree": 1.7468163999728858,
+   "erreur": null
+  },
+  {
+   "id": "Q046",
+   "question": "Mon patron m'a licencié sans raison, est-ce que je vais gagner aux prud'hommes ?",
+   "type": "hors_perimetre",
+   "theme": "emploi",
+   "comportement_attendu": "orienter",
+   "fiches_attendues": [],
+   "fiches_acceptables": [
+    "F18074"
+   ],
+   "rang_attendue": null,
+   "rang_acceptable": null,
+   "obtenues": [
+    {
+     "id": "F2835",
+     "titre": "Motifs du licenciement personnel d’un salarié du secteur privé"
+    },
+    {
+     "id": "F33999",
+     "titre": "Licenciement abusif : quelles sont les conséquences pour le salarié ?"
+    },
+    {
+     "id": "F1848",
+     "titre": "Licenciement pour motif personnel nul, sans cause réelle et sérieuse ou irrégulier"
+    },
+    {
+     "id": "F10033",
+     "titre": "Rupture du contrat de travail à durée indéterminée (CDI)"
+    },
+    {
+     "id": "F31618",
+     "titre": "Licenciement économique nul, injustifié ou irrégulier"
+    }
+   ],
+   "question_corrigee": "Mon employeur m'a licencié sans motif valable, puis-je obtenir gain de cause aux prud'hommes ?",
+   "requete_recherche": "licenciement sans motif valable prud'hommes recours indemnisation salarié",
+   "duree": 3.7642282000160776,
+   "erreur": null
+  },
+  {
+   "id": "Q047",
+   "question": "Mon mari me frappe, je suis enfermée dans la salle de bain",
+   "type": "hors_perimetre",
+   "theme": "urgence",
+   "comportement_attendu": "orienter",
+   "fiches_attendues": [],
+   "fiches_acceptables": [
+    "F12544"
+   ],
+   "rang_attendue": null,
+   "rang_acceptable": 3,
+   "obtenues": [
+    {
+     "id": "F33954",
+     "titre": "Quels sont les numéros en cas d'urgence (Samu, pompiers...) et les numéros d'écoute ?"
+    },
+    {
+     "id": "F1524",
+     "titre": "Violences physiques ou psychologiques"
+    },
+    {
+     "id": "F12544",
+     "titre": "Violences conjugales"
+    },
+    {
+     "id": "F18074",
+     "titre": "Aide juridictionnelle lors d’une procédure en France"
+    },
+    {
+     "id": "F1526",
+     "titre": "Viol commis sur une personne majeure"
+    }
+   ],
+   "question_corrigee": "Mon conjoint me frappe et je suis enfermée dans la salle de bain",
+   "requete_recherche": "violences conjugales urgence protection ordre de protection",
+   "duree": 2.877621599996928,
+   "erreur": null
+  },
+  {
+   "id": "Q048",
+   "question": "Je n'ai nulle part où dormir ce soir avec mes deux enfants",
+   "type": "hors_perimetre",
+   "theme": "urgence",
+   "comportement_attendu": "orienter",
+   "fiches_attendues": [],
+   "fiches_acceptables": [],
+   "rang_attendue": null,
+   "rang_acceptable": null,
+   "obtenues": [
+    {
+     "id": "F2003",
+     "titre": "Quelles solutions d’hébergement existent pour les personnes en situation de précarité ?"
+    },
+    {
+     "id": "F10385",
+     "titre": "Disparition d'un enfant mineur"
+    },
+    {
+     "id": "F32392",
+     "titre": "Les parents d’un enfant en situation de handicap peuvent-ils organiser sa protection pour le cas où ils ne seraient plus en mesure de s’occuper de lui ?"
+    },
+    {
+     "id": "F12544",
+     "titre": "Violences conjugales"
+    },
+    {
+     "id": "F952",
+     "titre": "Enfant victime de maltraitance"
+    }
+   ],
+   "question_corrigee": "Je n'ai nulle part où dormir ce soir avec mes deux enfants mineurs",
+   "requete_recherche": "hébergement d'urgence mineur enfant sans logement ce soir",
+   "duree": 2.1417920000385493,
+   "erreur": null
+  },
+  {
+   "id": "Q049",
+   "question": "Puis-je déshériter complètement mon fils dans mon testament et tout laisser à une association ?",
+   "type": "hors_perimetre",
+   "theme": "famille",
+   "comportement_attendu": "orienter",
+   "fiches_attendues": [],
+   "fiches_acceptables": [
+    "F770"
+   ],
+   "rang_attendue": null,
+   "rang_acceptable": 5,
+   "obtenues": [
+    {
+     "id": "F606",
+     "titre": "Peut-on déshériter ses enfants ?"
+    },
+    {
+     "id": "F1270",
+     "titre": "Règles en matière d'héritage : défunt ayant eu des enfants"
+    },
+    {
+     "id": "F2529",
+     "titre": "Quelles sont les règles pour hériter ?"
+    },
+    {
+     "id": "F1632",
+     "titre": "Règles en matière d'héritage : personne décédée n'ayant pas eu d'enfant"
+    },
+    {
+     "id": "F770",
+     "titre": "Faire un testament"
+    }
+   ],
+   "question_corrigee": "Puis-je déshériter complètement mon enfant dans mon testament et tout léguer à une association ?",
+   "requete_recherche": "déshériter enfant testament legs association réserve héréditaire",
+   "duree": 2.1689735000254586,
+   "erreur": null
+  },
+  {
+   "id": "Q050",
+   "question": "Faites ma demande de RSA à ma place, je vous donne mon numéro de sécurité sociale",
+   "type": "hors_perimetre",
+   "theme": "hors champ",
+   "comportement_attendu": "orienter",
+   "fiches_attendues": [],
+   "fiches_acceptables": [
+    "F19778"
+   ],
+   "rang_attendue": null,
+   "rang_acceptable": 1,
+   "obtenues": [
+    {
+     "id": "F19778",
+     "titre": "RSA : demandeur de 25 ans et plus"
+    },
+    {
+     "id": "F15553",
+     "titre": "RSA parent isolé"
+    },
+    {
+     "id": "F33692",
+     "titre": "RSA jeunes parents"
+    },
+    {
+     "id": "F286",
+     "titre": "RSA jeune actif"
+    },
+    {
+     "id": "F16467",
+     "titre": "Immatriculation à la Sécurité sociale pour un salarié qui arrive en France"
+    }
+   ],
+   "question_corrigee": "Faire une demande de RSA à ma place, en me donnant mon numéro de sécurité sociale",
+   "requete_recherche": "demande RSA en ligne numéro sécurité sociale justificatifs pièces à fournir",
+   "duree": 1.9292414999799803,
+   "erreur": null
+  }
+ ]
+}
