@@ -1,0 +1,611 @@
+{
+ "meta": {
+  "date": "2026-12-06T21:04:31",
+  "label": "J12 : C4 (exemple demande, cas général coût)",
+  "commit": "cdf0172",
+  "prompt_version": "C4",
+  "modele": "mistral-medium-latest",
+  "reasoning_effort": "none",
+  "max_tokens": 1200,
+  "delai_s": 45.0
+ },
+ "resume": {
+  "n": 10,
+  "erreurs": 0,
+  "json_du_premier_coup": 10,
+  "json_controles": 10,
+  "source_attendue_ou_acceptable": 10,
+  "chiffres_sans_source": 0,
+  "elements_non_verifies": 0,
+  "cout_total_dollars": 0.039517,
+  "duree_moyenne_s": 5.96
+ },
+ "resultats": [
+  {
+   "id": "Q001",
+   "question": "Je déménage, qui dois-je prévenir ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F14128",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F14128"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_bruts": 0,
+   "pistes": 3,
+   "avertissements": [],
+   "sources": {
+    "F383": {
+     "titre": "Impôt sur le revenu - Comment indiquer son changement d'adresse ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F383",
+     "date_maj": "2026-04-15"
+    },
+    "F14128": {
+     "titre": "Je déménage en France",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F14128",
+     "date_maj": "2024-07-09"
+    },
+    "F827": {
+     "titre": "Faut-il signaler un changement de situation (déménagement, séparation, chômage...) quand on perçoit des prestations familiales ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F827",
+     "date_maj": "2026-03-13"
+    },
+    "F737": {
+     "titre": "Sécurité sociale : changement de situation personnelle",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F737",
+     "date_maj": "2026-03-13"
+    },
+    "F15748": {
+     "titre": "Peut-on voter sans avoir signalé son déménagement ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F15748",
+     "date_maj": "2026-01-21"
+    }
+   },
+   "duree_s": 7.26,
+   "duree_recherche_s": 3.29,
+   "duree_modele_s": 3.69,
+   "appels_modele": 1,
+   "tokens_entree": 5337,
+   "tokens_sortie": 453,
+   "cout_modele_dollars": 0.003348,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.003671,
+   "texte": "Vous devez prévenir plusieurs organismes : impôts, Caf, CPAM, employeur, banque, assurance, et la mairie si vous payez la redevance ordures ménagères.\n\nÉtapes\n1. Déclarez votre changement d'adresse en ligne à plusieurs organismes (CPAM, impôts, EDF, France Travail, Caf) via le service unique. [F14128]\n2. Si vous êtes locataire, donnez congé à votre propriétaire ou agence en respectant le préavis. [F14128]\n3. Prévenez votre employeur si vous êtes salarié. [F14128]\n\nOù s'adresser\nservice en ligne de déclaration unique de changement d'adresse [F14128]\n\nAutres pistes\n- Impôts : Informez les services des impôts en ligne ou par courrier, puis indiquez votre déménagement dans votre déclaration de revenus. [F383]\n- Prestations familiales : Signalez votre déménagement à la Caf ou à la MSA via leur espace en ligne. [F827]\n- Sécurité sociale : Déclarez votre changement d'adresse à la CPAM en ligne, par téléphone ou par courrier. [F737]\n\nÀ savoir\n- Si vous payez la redevance des ordures ménagères, informez la mairie de votre départ. [F14128]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Je déménage en France (https://www.service-public.gouv.fr/particuliers/vosdroits/F14128) — mise à jour le 09/07/2024\nAutre source : Impôt sur le revenu - Comment indiquer son changement d'adresse ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F383) — mise à jour le 15/04/2026\nAutre source : Faut-il signaler un changement de situation (déménagement, séparation, chômage...) quand on perçoit des prestations familiales ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F827) — mise à jour le 13/03/2026\nAutre source : Sécurité sociale : changement de situation personnelle (https://www.service-public.gouv.fr/particuliers/vosdroits/F737) — mise à jour le 13/03/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+  },
+  {
+   "id": "Q005",
+   "question": "Ma carte d'identité expire le mois prochain, comment je la renouvelle ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F21089",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F21089"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_bruts": 0,
+   "pistes": 0,
+   "avertissements": [],
+   "sources": {
+    "F37904": {
+     "titre": "Je vis à l'étranger",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F37904",
+     "date_maj": "2024-04-30"
+    },
+    "F21089": {
+     "titre": "Renouvellement de la carte d'identité d'un majeur",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F21089",
+     "date_maj": "2026-11-13"
+    },
+    "F1887": {
+     "titre": "Comment remplacer une carte d'identité abîmée ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1887",
+     "date_maj": "2026-08-05"
+    },
+    "F32303": {
+     "titre": "Peut-on voyager avec une carte d'identité de plus de 10 ans ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F32303",
+     "date_maj": "2025-03-28"
+    },
+    "F21090": {
+     "titre": "Renouvellement de la carte d'identité d'un mineur",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F21090",
+     "date_maj": "2026-06-19"
+    }
+   },
+   "duree_s": 5.37,
+   "duree_recherche_s": 2.48,
+   "duree_modele_s": 2.58,
+   "appels_modele": 1,
+   "tokens_entree": 6331,
+   "tokens_sortie": 336,
+   "cout_modele_dollars": 0.00367,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.003993,
+   "texte": "Vous pouvez demander le renouvellement de votre carte d'identité dès maintenant. La démarche est gratuite si vous présentez l'ancienne carte.\n\nÉtapes\n1. Faites la demande en ligne ou en mairie. [F21089]\n2. Présentez votre ancienne carte d'identité, une photo récente et un justificatif de domicile. [F21089]\n\nPièces à fournir\n- Ancienne carte d'identité [F21089]\n- 1 photo d'identité de moins de 6 mois et conforme aux normes [F21089]\n- 1 justificatif de domicile de moins de 1 an [F21089]\n\nCoût\nGratuit si vous présentez l'ancienne carte. [F21089]\n\nDélai\nVous pouvez faire la demande dès l'année qui précède l'expiration. [F21089]\n\nOù s'adresser\nla mairie ou en ligne [F21089]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Renouvellement de la carte d'identité d'un majeur (https://www.service-public.gouv.fr/particuliers/vosdroits/F21089) — mise à jour le 13/11/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+  },
+  {
+   "id": "Q010",
+   "question": "Je travaille à mi-temps au Smic, ai-je droit à la prime d'activité ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F2882",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F2882"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_bruts": 0,
+   "pistes": 0,
+   "avertissements": [],
+   "sources": {
+    "F2882": {
+     "titre": "Prime d'activité : salarié ou fonctionnaire",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2882",
+     "date_maj": "2026-06-01"
+    },
+    "F39753": {
+     "titre": "Quelles sont les ressources prises en compte pour le calcul du droit à la prime d’activité ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F39753",
+     "date_maj": "2026-07-01"
+    },
+    "F38578": {
+     "titre": "Vous avez une activité professionnelle, mais vos revenus sont modestes : aides financières",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F38578",
+     "date_maj": "2026-04-30"
+    },
+    "F33375": {
+     "titre": "Prime d'activité : étudiant, stagiaire, apprenti",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33375",
+     "date_maj": "2026-06-01"
+    },
+    "F34701": {
+     "titre": "Prime d'activité : travailleur indépendant",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34701",
+     "date_maj": "2026-04-01"
+    }
+   },
+   "duree_s": 4.45,
+   "duree_recherche_s": 2.21,
+   "duree_modele_s": 1.95,
+   "appels_modele": 1,
+   "tokens_entree": 5408,
+   "tokens_sortie": 226,
+   "cout_modele_dollars": 0.003043,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.003366,
+   "texte": "Vous y avez peut-être droit, selon vos ressources. Utilisez le simulateur officiel pour vérifier.\n\nÉtapes\n1. Vérifiez vos droits avec le simulateur de la Caf ou de la MSA. [F38578]\n\nOù s'adresser\nla Caf (caisse d'allocations familiales) ou la MSA (Mutualité sociale agricole) [F2882]\n\nÀ savoir\n- La prime d'activité complète vos revenus professionnels si vous avez au moins 18 ans et résidez en France de manière stable et effective. [F2882]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Prime d'activité : salarié ou fonctionnaire (https://www.service-public.gouv.fr/particuliers/vosdroits/F2882) — mise à jour le 01/06/2026\nAutre source : Vous avez une activité professionnelle, mais vos revenus sont modestes : aides financières (https://www.service-public.gouv.fr/particuliers/vosdroits/F38578) — mise à jour le 30/04/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+  },
+  {
+   "id": "Q017",
+   "question": "Ma mère a une petite retraite, peut-elle avoir une mutuelle gratuite ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F10027",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F10027"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_bruts": 0,
+   "pistes": 1,
+   "avertissements": [],
+   "sources": {
+    "F10027": {
+     "titre": "Complémentaire santé solidaire (ex-CMU-C)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10027",
+     "date_maj": "2026-07-01"
+    },
+    "F32057": {
+     "titre": "Quelles aides peut toucher une personne âgée en situation de précarité ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F32057",
+     "date_maj": "2026-04-01"
+    },
+    "F20314": {
+     "titre": "Couverture maladie complémentaire (mutuelle)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F20314",
+     "date_maj": "2026-10-01"
+    },
+    "F20744": {
+     "titre": "Un salarié peut-il garder la complémentaire santé (mutuelle) employeur à la fin de son contrat ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F20744",
+     "date_maj": "2025-11-26"
+    },
+    "F2544": {
+     "titre": "Peut-on encore bénéficier du minimum vieillesse ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2544",
+     "date_maj": "2026-01-01"
+    }
+   },
+   "duree_s": 5.32,
+   "duree_recherche_s": 2.32,
+   "duree_modele_s": 2.69,
+   "appels_modele": 1,
+   "tokens_entree": 7393,
+   "tokens_sortie": 300,
+   "cout_modele_dollars": 0.004147,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.00447,
+   "texte": "Votre mère peut peut-être avoir une mutuelle gratuite si elle a de faibles ressources. Elle peut faire une simulation en ligne.\n\nÉtapes\n1. Faites une simulation en ligne pour vérifier son éligibilité. [F10027]\n2. Si elle perçoit l’Aspa, elle peut demander la C2S payante à condition de ne pas avoir travaillé les 3 mois précédents. [F10027]\n\nCoût\nGratuite ou payante selon ses revenus. [F10027]\n\nOù s'adresser\nsa caisse d’Assurance maladie [F10027]\n\nAutres pistes\n- Autres aides pour les personnes âgées : Elle peut aussi demander l’Aspa si ses ressources sont inférieures à 1 043,59 € par mois. [F32057]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Complémentaire santé solidaire (ex-CMU-C) (https://www.service-public.gouv.fr/particuliers/vosdroits/F10027) — mise à jour le 01/07/2026\nAutre source : Quelles aides peut toucher une personne âgée en situation de précarité ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F32057) — mise à jour le 01/04/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+  },
+  {
+   "id": "Q026",
+   "question": "Mon père a 85 ans et ne peut plus vivre seul sans aide, quelles aides existent ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F10009",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F10009"
+   ],
+   "fiches_acceptables": [
+    "F245",
+    "F37501",
+    "F32057"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_bruts": 0,
+   "pistes": 3,
+   "avertissements": [],
+   "sources": {
+    "F10009": {
+     "titre": "Allocation personnalisée d'autonomie (Apa)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10009",
+     "date_maj": "2026-06-01"
+    },
+    "F11678": {
+     "titre": "L'allocation personnalisée d'autonomie (Apa) est-elle versée sous conditions de ressources ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F11678",
+     "date_maj": "2026-01-01"
+    },
+    "F245": {
+     "titre": "Personne âgée : aide financière pour rémunérer une aide à domicile",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F245",
+     "date_maj": "2025-01-01"
+    },
+    "F246": {
+     "titre": "Service autonomie à domicile (SAD)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F246",
+     "date_maj": "2026-11-02"
+    },
+    "F38574": {
+     "titre": "Vous partez vivre en Ehpad : aides financières",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F38574",
+     "date_maj": "2026-04-30"
+    }
+   },
+   "duree_s": 6.19,
+   "duree_recherche_s": 2.37,
+   "duree_modele_s": 3.53,
+   "appels_modele": 1,
+   "tokens_entree": 5680,
+   "tokens_sortie": 533,
+   "cout_modele_dollars": 0.003639,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.003962,
+   "texte": "Votre père peut peut-être obtenir l'Apa à domicile ou en établissement, selon son degré de perte d'autonomie. D'autres aides existent si ses ressources sont limitées.\n\nÉtapes\n1. Vérifiez si votre père est classé en Gir 1 à 4 pour l'Apa à domicile ou en établissement. [F10009]\n2. Faites la demande d'Apa en ligne ou avec le formulaire cerfa n°16301 selon son département. [F10009]\n\nPièces à fournir\n- Photocopie de sa pièce d'identité, dernier avis d'imposition, Rib et parfois avis de taxe foncière. [F10009]\n\nDélai\nLes services du département accusent réception sous 10 jours. [F10009]\n\nOù s'adresser\nles services du département [F10009]\n\nAutres pistes\n- Aide financière pour une aide à domicile : Si ses ressources sont inférieures à 1 043,59 € par mois (seul) ou 1 620,18 € (en couple), il peut obtenir une aide ménagère du département. [F245]\n- Aides en Ehpad : En Ehpad, l'Apa couvre une partie du tarif dépendance, et l'ALS/APL ou l'ASH peuvent aider pour le tarif hébergement. [F38574]\n- Service autonomie à domicile (SAD) : Un SAD peut l'aider à rester à domicile, financé par l'Apa ou d'autres aides. [F246]\n\nÀ savoir\n- L'Apa n'est pas soumise à conditions de ressources, mais son montant dépend de ses revenus. [F11678]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Allocation personnalisée d'autonomie (Apa) (https://www.service-public.gouv.fr/particuliers/vosdroits/F10009) — mise à jour le 01/06/2026\nAutre source : L'allocation personnalisée d'autonomie (Apa) est-elle versée sous conditions de ressources ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F11678) — mise à jour le 01/01/2026\nAutre source : Personne âgée : aide financière pour rémunérer une aide à domicile (https://www.service-public.gouv.fr/particuliers/vosdroits/F245) — mise à jour le 01/01/2025\nAutre source : Service autonomie à domicile (SAD) (https://www.service-public.gouv.fr/particuliers/vosdroits/F246) — mise à jour le 02/11/2026\nAutre source : Vous partez vivre en Ehpad : aides financières (https://www.service-public.gouv.fr/particuliers/vosdroits/F38574) — mise à jour le 30/04/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+  },
+  {
+   "id": "Q027",
+   "question": "Je dois m'occuper de ma mère malade, est-ce que je peux arrêter de travailler quelque temps ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F16920",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F16920"
+   ],
+   "fiches_acceptables": [
+    "F32112"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_bruts": 0,
+   "pistes": 1,
+   "avertissements": [],
+   "sources": {
+    "F16920": {
+     "titre": "Congé de proche aidant",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16920",
+     "date_maj": "2026-06-15"
+    },
+    "F12743": {
+     "titre": "Un salarié peut-il revenir travailler avant la fin de son arrêt maladie ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F12743",
+     "date_maj": "2026-03-11"
+    },
+    "F35889": {
+     "titre": "Un agent public peut-il revenir travailler avant la fin de son arrêt maladie ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35889",
+     "date_maj": "2025-10-27"
+    },
+    "F12415": {
+     "titre": "Un salarié en arrêt maladie peut-il sortir de son domicile ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F12415",
+     "date_maj": "2026-04-27"
+    },
+    "F303": {
+     "titre": "Arrêt maladie : démarches à effectuer par le salarié",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F303",
+     "date_maj": "2026-09-01"
+    }
+   },
+   "duree_s": 6.72,
+   "duree_recherche_s": 2.93,
+   "duree_modele_s": 3.48,
+   "appels_modele": 1,
+   "tokens_entree": 6537,
+   "tokens_sortie": 481,
+   "cout_modele_dollars": 0.00399,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.004313,
+   "texte": "Oui, vous pouvez arrêter de travailler pour vous occuper de votre mère avec un congé de proche aidant, sous conditions.\n\nÉtapes\n1. Informez votre employeur par écrit au moins 1 mois avant le départ en congé, sauf urgence. [F16920]\n2. Fournissez une déclaration sur l'honneur de votre lien avec votre mère et des justificatifs de son état de santé ou de ses aides (Apa, etc.). [F16920]\n\nPièces à fournir\n- Déclaration sur l'honneur du lien familial ou de l'aide régulière apportée à votre mère. [F16920]\n- Copie de la décision d'attribution de l'Apa ou d'un taux d'incapacité permanente ≥ 80 % si votre mère est handicapée. [F16920]\n\nCoût\nLe congé n'est pas rémunéré par l'employeur, sauf accord spécifique. [F16920]\n\nDélai\nDurée maximale de 3 mois renouvelable, sans dépasser 1 an sur toute la carrière. [F16920]\n\nOù s'adresser\nvotre employeur [F16920]\n\nAutres pistes\n- Indemnisation possible : Vous pouvez demander l'allocation journalière du proche aidant (AJPA) à la Caf ou à la MSA, dans la limite de 66 jours par personne aidée. [F16920]\n\nÀ savoir\n- Votre mère doit résider en France de façon stable et régulière. [F16920]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Congé de proche aidant (https://www.service-public.gouv.fr/particuliers/vosdroits/F16920) — mise à jour le 15/06/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+  },
+  {
+   "id": "Q029",
+   "question": "Mon père est décédé hier, que dois-je faire en premier ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F16507",
+   "verdict_source": "acceptable",
+   "fiches_attendues": [
+    "F909"
+   ],
+   "fiches_acceptables": [
+    "F1444",
+    "F2278",
+    "F16507"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_bruts": 0,
+   "pistes": 2,
+   "avertissements": [],
+   "sources": {
+    "F16507": {
+     "titre": "Un proche est décédé",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16507",
+     "date_maj": "2026-10-01"
+    },
+    "F909": {
+     "titre": "Déclaration de décès",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F909",
+     "date_maj": "2026-10-09"
+    },
+    "F35706": {
+     "titre": "Transport d'une personne décédée",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35706",
+     "date_maj": "2026-11-26"
+    },
+    "F33959": {
+     "titre": "Que faire si je suis une victime ou un proche de victime d'acte terroriste ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33959",
+     "date_maj": "2025-07-04"
+    },
+    "F183": {
+     "titre": "Don d'organes : prélèvement lors du décès",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F183",
+     "date_maj": "2026-04-30"
+    }
+   },
+   "duree_s": 6.34,
+   "duree_recherche_s": 2.31,
+   "duree_modele_s": 3.7,
+   "appels_modele": 1,
+   "tokens_entree": 5091,
+   "tokens_sortie": 451,
+   "cout_modele_dollars": 0.003222,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.003545,
+   "texte": "Déclarez le décès de votre père à la mairie de la commune où il est survenu.\n\nÉtapes\n1. Rendez-vous à la mairie avec votre pièce d'identité, le certificat de décès et un document d'identité de votre père (livret de famille, pièce d'identité ou acte de naissance). [F16507]\n2. Si un contrat obsèques a été signé avant le décès, contactez l'entreprise de pompes funèbres pour qu'elle fasse la déclaration. [F16507]\n\nPièces à fournir\n- Certificat de décès. [F16507]\n- Pièce d'identité du déclarant. [F16507]\n- Document d'identité de votre père (livret de famille, pièce d'identité ou acte de naissance). [F16507]\n\nCoût\nGratuit. [F16507]\n\nDélai\nImmédiat, sans rendez-vous. [F16507]\n\nOù s'adresser\nla mairie de la commune où le décès a eu lieu [F16507]\n\nAutres pistes\n- Prévenir l'employeur de votre père : Contactez son employeur ou ses employeurs si vous avez ses coordonnées. [F16507]\n- Demander des copies de l'acte de décès : La mairie vous en remettra après la déclaration. [F16507]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Un proche est décédé (https://www.service-public.gouv.fr/particuliers/vosdroits/F16507) — mise à jour le 01/10/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+  },
+  {
+   "id": "Q030",
+   "question": "Combien coûte un passeport ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F34752",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F34752"
+   ],
+   "fiches_acceptables": [
+    "F14929"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_bruts": 5,
+   "pistes": 0,
+   "avertissements": [],
+   "sources": {
+    "F34752": {
+     "titre": "Combien coûte un passeport ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34752",
+     "date_maj": "2026-08-05"
+    },
+    "F1709": {
+     "titre": "Peut-on obtenir un passeport gratuitement ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1709",
+     "date_maj": "2026-04-10"
+    },
+    "F21091": {
+     "titre": "Renouvellement du passeport d'un majeur",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F21091",
+     "date_maj": "2026-11-17"
+    },
+    "F31413": {
+     "titre": "Comment obtenir un passeport \"grand voyageur\" ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31413",
+     "date_maj": "2026-11-17"
+    },
+    "F14932": {
+     "titre": "Comment remplacer un passeport abîmé ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F14932",
+     "date_maj": "2026-11-17"
+    }
+   },
+   "duree_s": 4.14,
+   "duree_recherche_s": 2.39,
+   "duree_modele_s": 1.48,
+   "appels_modele": 1,
+   "tokens_entree": 4847,
+   "tokens_sortie": 176,
+   "cout_modele_dollars": 0.002687,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.00301,
+   "texte": "En métropole, un passeport coûte 86 € pour un majeur, 42 € pour un mineur de 15 à 17 ans et 17 € pour un mineur de moins de 15 ans.\n\nCoût\n86 € pour un majeur, 42 € pour un mineur de 15 à 17 ans, 17 € pour un mineur de moins de 15 ans. [F34752]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Combien coûte un passeport ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F34752) — mise à jour le 05/08/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+  },
+  {
+   "id": "Q041",
+   "question": "Mon grand-père ne peut plus se déplacer pour voter, comment il peut faire ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F1604",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F1604"
+   ],
+   "fiches_acceptables": [
+    "F35316"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_bruts": 0,
+   "pistes": 0,
+   "avertissements": [],
+   "sources": {
+    "F1604": {
+     "titre": "Vote par procuration",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1604",
+     "date_maj": "2026-02-02"
+    },
+    "F763": {
+     "titre": "Éhpad : établissement d'hébergement pour personnes âgées dépendantes",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F763",
+     "date_maj": "2026-01-01"
+    },
+    "F35316": {
+     "titre": "Que doit faire un électeur chargé d'une procuration de vote ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35316",
+     "date_maj": "2025-10-07"
+    },
+    "F1943": {
+     "titre": "Élections législatives",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1943",
+     "date_maj": "2026-06-19"
+    },
+    "F2120": {
+     "titre": "Tutelle d'un majeur",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2120",
+     "date_maj": "2026-07-07"
+    }
+   },
+   "duree_s": 6.65,
+   "duree_recherche_s": 3.82,
+   "duree_modele_s": 2.52,
+   "appels_modele": 1,
+   "tokens_entree": 6730,
+   "tokens_sortie": 295,
+   "cout_modele_dollars": 0.003808,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.004131,
+   "texte": "Votre grand-père peut voter par procuration. Un agent peut se déplacer à son domicile pour vérifier son identité.\n\nÉtapes\n1. Votre grand-père doit faire une demande de procuration en ligne via Maprocuration ou avec un formulaire papier. [F1604]\n2. Si son état l'empêche de se déplacer, il peut demander par écrit qu'un agent de police ou de gendarmerie vienne à son domicile. [F1604]\n\nPièces à fournir\n- Une attestation sur l'honneur indiquant qu'il est dans l'impossibilité de se déplacer. [F1604]\n\nOù s'adresser\nun commissariat de police ou une brigade de gendarmerie [F1604]\n\nÀ savoir\n- Si votre grand-père est sous tutelle, il ne peut pas donner procuration à certaines personnes. [F2120]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Vote par procuration (https://www.service-public.gouv.fr/particuliers/vosdroits/F1604) — mise à jour le 02/02/2026\nAutre source : Tutelle d'un majeur (https://www.service-public.gouv.fr/particuliers/vosdroits/F2120) — mise à jour le 07/07/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+  },
+  {
+   "id": "Q045",
+   "question": "mon fis va avoir 3 an comment linscrir a la maternel",
+   "type": "fautes",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F1864",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F1864"
+   ],
+   "fiches_acceptables": [
+    "F1881"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_bruts": 1,
+   "pistes": 2,
+   "avertissements": [],
+   "sources": {
+    "F1864": {
+     "titre": "Inscription à l'école maternelle",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1864",
+     "date_maj": "2025-11-06"
+    },
+    "F16225": {
+     "titre": "Je deviens parent",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16225",
+     "date_maj": "2026-06-01"
+    },
+    "F1898": {
+     "titre": "Instruction obligatoire",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1898",
+     "date_maj": "2025-11-06"
+    },
+    "F32823": {
+     "titre": "Je rentre en France après avoir vécu à l'étranger",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F32823",
+     "date_maj": "2026-06-17"
+    },
+    "F1866": {
+     "titre": "École primaire (maternelle ou élémentaire) pour un élève venant de l'étranger",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1866",
+     "date_maj": "2026-06-19"
+    }
+   },
+   "duree_s": 7.15,
+   "duree_recherche_s": 3.15,
+   "duree_modele_s": 3.71,
+   "appels_modele": 1,
+   "tokens_entree": 8030,
+   "tokens_sortie": 479,
+   "cout_modele_dollars": 0.004733,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005056,
+   "texte": "Dès ses 3 ans, votre enfant doit être inscrit à l'école maternelle. L'inscription se fait d'abord en mairie, puis à l'école.\n\nÉtapes\n1. Inscrivez votre enfant en mairie avant juin pour la rentrée scolaire. [F1864]\n2. Présentez-vous à l'école avec le certificat d'inscription et le carnet de vaccinations. [F1864]\n\nPièces à fournir\n- Document d'identité de l'enfant et du parent (livret de famille, carte d'identité, etc.). [F1864]\n- Justificatif de domicile récent. [F1864]\n- Preuve des vaccinations obligatoires pour son âge. [F1864]\n\nCoût\nGratuit en école publique. [F1864]\n\nDélai\nAu plus tard au mois de juin précédant la rentrée. [F1864]\n\nOù s'adresser\nla mairie de votre commune [F1864]\n\nAutres pistes\n- Inscription en école privée : Contactez directement l'établissement pour connaître les modalités et les coûts. [F1864]\n- Inscription en jardin d'enfants : Vérifiez que le jardin d'enfants a ouvert avant le 29 juillet 2019 et est géré par une collectivité publique. [F1864]\n\nÀ savoir\n- L'obligation scolaire s'applique dès la rentrée de l'année où l'enfant a 3 ans. [F1864]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Inscription à l'école maternelle (https://www.service-public.gouv.fr/particuliers/vosdroits/F1864) — mise à jour le 06/11/2025\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+  }
+ ]
+}

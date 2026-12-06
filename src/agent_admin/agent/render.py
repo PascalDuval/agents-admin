@@ -81,7 +81,8 @@ def render_debug(answer: Answer) -> str:
                  f"{debug.get('duree_modele_s', 0)} s · appels : {debug.get('appels_modele', 0)}")
     lines.append(f"Tokens : {debug.get('tokens_entree', 0)} en entrée, {debug.get('tokens_sortie', 0)} en sortie")
     lines.append(f"Coût du modèle de réponse : {debug.get('cout_modele_dollars', 0):.6f} $")
-    lines.append(f"Essais JSON : {answer.json_attempts} · éléments retirés : {answer.removed_count}")
+    lines.append(f"Essais JSON : {answer.json_attempts} · éléments retirés : {answer.removed_count} · "
+                 f"non vérifiés : {answer.unverified_count}")
     lines += [f"Avertissement : {w}" for w in answer.warnings]
     if answer.main_source_replaced:
         lines.append("Source principale remplacée par la fiche n° 1.")

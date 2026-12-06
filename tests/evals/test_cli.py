@@ -66,7 +66,7 @@ def test_retrieval_limit(tmp_path, monkeypatch):
 def test_unknown_option_is_refused(tmp_path, capsys):
     questions, fiches = _setup(tmp_path)
     code = cli.main(["retrieval", "--questions", str(questions), "--fiches", str(fiches),
-                     "--out", str(tmp_path / "r"), "--options", "titre_ideal"])
+                     "--out", str(tmp_path / "r"), "--options", "poids_titre"])
     assert code == 1
     assert "option inconnue" in capsys.readouterr().err
 
@@ -93,5 +93,5 @@ def test_cache_reformulation_is_reused_on_second_run(tmp_path, monkeypatch):
     assert calls == ["a", "b"]
     run = json.loads(next((tmp_path / "r").glob("*.json")).read_text(encoding="utf-8"))
     assert run["meta"]["cache_reformulation"] == {"hits": 2, "misses": 0}
-    assert run["meta"]["options"] == {"rerank": False}
+    assert run["meta"]["options"] == {"rerank": False, "titre_ideal": False}
     assert run["meta"]["appels"]["mistral_small"] == 0

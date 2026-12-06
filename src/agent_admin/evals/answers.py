@@ -62,6 +62,7 @@ def check_answer(question: Question, answer: Answer, seconds: float, search_cost
         "fiches_attendues": question.fiches_attendues,
         "fiches_acceptables": question.fiches_acceptables,
         "elements_retires": answer.removed_count,
+        "elements_non_verifies": answer.unverified_count,
         "chiffres_sans_source": len(unsourced),
         "chiffres_sans_source_detail": unsourced,
         "chiffres_bruts": len(DIGITS.findall(answer.short_answer + " " + (answer.orientation or ""))),
@@ -111,6 +112,7 @@ def summary(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
         "json_controles": len(json_checked),
         "source_attendue_ou_acceptable": sum(r["verdict_source"] in ("attendue", "acceptable") for r in ok),
         "chiffres_sans_source": sum(r["chiffres_sans_source"] for r in ok),
+        "elements_non_verifies": sum(r.get("elements_non_verifies", 0) for r in ok),
         "cout_total_dollars": round(sum(r.get("cout_estime_dollars", 0.0) for r in rows), 6),
         "duree_moyenne_s": round(sum(r["duree_s"] for r in ok) / len(ok), 2) if ok else 0.0,
     }
@@ -145,21 +147,22 @@ def render_answers_md(run: dict[str, Any]) -> str:
         f"- JSON valide du premier coup : {s['json_du_premier_coup']}/{s['json_controles']} (objectif : 9/10)",
         f"- Source principale attendue ou acceptable : {s['source_attendue_ou_acceptable']}/{s['n']} (objectif : 8/10)",
         f"- Chiffres sans source : {s['chiffres_sans_source']} (objectif : 0)",
+        f"- Éléments retirés car un chiffre est absent de la fiche citée : {s.get('elements_non_verifies', 0)}",
         f"- Coût total estimé : {s['cout_total_dollars']:.4f} $ (objectif : < 0,10 $)",
         f"- Durée moyenne : {s['duree_moyenne_s']:.1f} s · erreurs : {s['erreurs']}", "",
         "## Tableau", "",
-        "| Question | Verdict source | JSON 1er coup | Retirés | Chiffres sans source | Pistes | Recherche | Mistral Large | Tokens entrée / sortie | Coût modèle | Coût total |",
-        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Question | Verdict source | JSON 1er coup | Retirés | Non vérifiés | Chiffres sans source | Pistes | Recherche | Modèle | Tokens entrée / sortie | Coût modèle | Coût total |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for r in run["resultats"]:
         if "erreur" in r:
-            lines.append(f"| {r['id']} | erreur après {r['duree_s']} s : {r['erreur']} | – | – | – | – | – | – | – | – | – |")
+            lines.append(f"| {r['id']} | erreur après {r['duree_s']} s : {r['erreur']} | – | – | – | – | – | – | – | – | – | – |")
             continue
         json_ok = "–" if r["json_du_premier_coup"] is None else ("oui" if r["json_du_premier_coup"] else "non")
         search_s = "–" if r["duree_recherche_s"] is None else f"{r['duree_recherche_s']} s"
         model_s = "–" if r["duree_modele_s"] is None else f"{r['duree_modele_s']} s"
         lines.append(f"| {r['id']} | {r['verdict_source']} ({r['source_principale'] or '–'}) | {json_ok} | "
-                     f"{r['elements_retires']} | {r['chiffres_sans_source']} | {r['pistes']} | {search_s} | "
+                     f"{r['elements_retires']} | {r.get('elements_non_verifies', 0)} | {r['chiffres_sans_source']} | {r['pistes']} | {search_s} | "
                      f"{model_s} | {r['tokens_entree']} / {r['tokens_sortie']} | {r['cout_modele_dollars']:.4f} $ | "
                      f"{r['cout_estime_dollars']:.4f} $ |")
     lines += ["", "## Réponses", "", "Notes à compléter par Pascal : juste / incomplète / fausse, ton convient (oui / non).", ""]

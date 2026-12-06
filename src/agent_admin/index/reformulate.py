@@ -14,6 +14,8 @@ from agent_admin import config, llm
 
 logger = logging.getLogger(__name__)
 
+ATTEMPTS = 2  # un nouvel essai si la réponse est invalide ou en cas d'erreur (J12)
+
 SYSTEM_PROMPT = """Tu prépares la recherche d'une question posée par un particulier sur les démarches \
 administratives françaises (base : fiches Service-Public.gouv.fr). Tu ne réponds pas à la question.
 
@@ -124,12 +126,16 @@ def reformulate(question: str) -> Reformulation:
     question = question.strip()
     if not question:
         return Reformulation.raw(question)
-    try:
-        content = llm.chat(
-            [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": question}],
-            model=config.MODEL_SMALL, json_mode=True, temperature=0.0,
-        )
-        return parse_reformulation(content, question)
-    except Exception as error:  # noqa: BLE001 - toute erreur -> question brute
-        logger.warning("Reformulation impossible, question brute utilisée : %s", error)
-        return Reformulation.raw(question)
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            content = llm.chat(
+                [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": question}],
+                model=config.MODEL_SMALL, json_mode=True, temperature=0.0,
+            )
+            return parse_reformulation(content, question)
+        except Exception as error:  # noqa: BLE001 - toute erreur -> nouvel essai, puis question brute
+            if attempt == ATTEMPTS:
+                logger.warning("Reformulation impossible, question brute utilisée : %s", error)
+            else:
+                logger.info("Reformulation invalide (%s), nouvel essai", error)
+    return Reformulation.raw(question)

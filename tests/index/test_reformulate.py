@@ -101,3 +101,24 @@ def test_new_optional_fields_invalid_default_to_empty(monkeypatch):
     assert result.titre_ideal == ""
     assert result.situation_personne == ""
     assert result.besoin_aidant == ""
+
+
+def test_invalid_reply_is_retried_once(monkeypatch):
+    replies = [json.dumps({"question_corrigee": "Q ?"}),
+               json.dumps({"question_corrigee": "Q ?", "requete_recherche": "mots", "pour_un_proche": False})]
+    calls = []
+
+    def fake(messages, model=None, json_mode=False, temperature=None):
+        calls.append(1)
+        return replies.pop(0)
+
+    monkeypatch.setattr(llm, "chat", fake)
+    result = reformulate("q")
+    assert result.brute is False and result.requete_recherche == "mots"
+    assert len(calls) == 2
+
+
+def test_two_failures_fall_back_after_exactly_two_calls(monkeypatch):
+    calls = fake_chat(monkeypatch, error=ConnectionError("coupure"))
+    assert reformulate("bruit la nuit").brute is True
+    assert len(calls) == 2

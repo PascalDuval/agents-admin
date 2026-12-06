@@ -19,7 +19,7 @@ Agent conversationnel qui répond aux questions des particuliers sur les démarc
   - Schéma : `src/agent_admin/index/schema.sql`
   - Taille actuelle : 429 Mo après le build complet (J5), pour une limite de 1 Go (offre gratuite) ; passage éventuel à `halfvec` à décider à J21
 - IA : API Mistral via le SDK Python officiel `mistralai`
-  - Génération des réponses : modèle Mistral Large (alias `mistral-large-latest`)
+  - Génération des réponses : Mistral Medium (alias `mistral-medium-latest`, sans réflexion ; décision J11, `config.MODEL_ANSWER`) ; Mistral Large en réserve
   - Tâches simples (reformulation, classement hors périmètre) : Mistral Small (alias `mistral-small-latest`)
   - Embeddings : `mistral-embed` (vecteurs de 1024 dimensions, 8 000 tokens max en entrée)
   - Appels d'outils : function calling de l'API Mistral (chat completions)
@@ -88,11 +88,18 @@ uv run python -m agent_admin.evals report <fichier.json>  # régénérer un rapp
 uv run python -m agent_admin.evals answers --ids Q001,Q026 --label "…"  # réponses de l'agent (payant) -> evals/rapports/
 uv run python -m agent_admin.agent "question"           # répondre à une question (réponse lisible, sources)
 uv run python -m agent_admin.agent "question" --json    # objet complet ; --debug : fiches, contexte, coût ; --aidant
+uv run python -m agent_admin.evals retrieval --options rerank,titre_ideal  # option titre_ideal (désactivée par défaut, J12)
 ```
 
 `build` sans `--dry-run` appelle l'API Mistral (payant) : faire d'abord `--dry-run` pour voir le coût. Les tests ne vectorisent jamais pour de vrai (`llm.embed` simulé) ; le test d'intégration de `tests/evals/` appelle l'API et ne tourne qu'avec `-m integration` ; le test d'intégration n'utilise que des fiches `ZTEST*`, supprimées à la fin.
 
 Accents dans le terminal : chaque ligne de commande appelle `console.use_utf8_output()` au démarrage (sortie en UTF-8, même dans le terminal Windows).
+
+## Agent (module C) : règles en place
+
+- Prompt versionné dans `agent/prompts.py` (`PROMPT_VERSION`, C4 au J12) ; toute modification du prompt change la version et se mesure avec `evals answers` sur les 10 questions du J11.
+- Les chiffres (montants, %, durées) de chaque élément sont vérifiés contre la fiche citée (`agent/verify.py`) ; les titres, URL et dates des sources viennent de la base, jamais du modèle.
+- Mode aidant : la désignation de la personne aidée vient de la question (`agent/aidant.py`), pas du modèle.
 
 ## Méthode de travail
 

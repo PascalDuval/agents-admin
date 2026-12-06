@@ -228,3 +228,100 @@ def test_empty_reply_is_not_echoed_back_as_assistant_message():
     answer = ask(chat)
     assert answer.kind == "reponse" and answer.json_attempts == 2
     assert all(m["role"] != "assistant" for m in chat.calls[1]["messages"])
+
+
+# --- J12 : citations vérifiées, personne aidée, prompt C3 -------------------------------
+
+FICHE_TEXT = "Démarche : déposer le dossier en mairie. Le passeport coûte 86 €. Réponse sous 10 jours."
+
+
+@pytest.fixture
+def fiche_chunks(monkeypatch):
+    """La fiche n° 1 développée contient FICHE_TEXT (comme load_fiche_chunks en base)."""
+    monkeypatch.setattr(answer_mod, "load_fiche_chunks", lambda conn, fid: [chunk(fid, FICHE_TEXT)])
+
+
+def results_with_text():
+    return [SearchResult(fiche_id=f, titre=f"Titre {f}", url=f"https://service-public/{f}", date_maj=date(2025, 3, 7),
+                         score=1.0, extraits=[chunk(f, FICHE_TEXT if f == "F1" else "Autre fiche sans chiffre.")])
+            for f in ("F1", "F2")]
+
+
+def test_element_with_figure_absent_from_cited_fiche_is_removed(fiche_chunks):
+    body = reply(cout={"texte": "Le passeport coûte 86 €.", "source": "F1"},
+                 delai={"texte": "Réponse sous 15 jours.", "source": "F1"},
+                 etapes=[{"texte": "Payez 86 € en ligne.", "source": "F2"},
+                         {"texte": "Déposez le dossier en mairie.", "source": "F1"}])
+    answer = ask(ScriptedChat(body), results=results_with_text())
+    assert answer.cost is not None and answer.delay is None
+    assert [s.text for s in answer.steps] == ["Déposez le dossier en mairie."]  # 86 € n'est pas dans F2
+    assert answer.unverified_count == 2
+    assert any("15 jours" in w for w in answer.warnings)
+
+
+def test_short_answer_sentence_with_unverified_figure_is_dropped(fiche_chunks):
+    body = reply(reponse_courte="Vous pouvez le faire en mairie. Cela coûte 99 €.")
+    answer = ask(ScriptedChat(body), results=results_with_text())
+    assert answer.kind == "reponse" and answer.short_answer == "Vous pouvez le faire en mairie."
+    assert any("reponse_courte" in w for w in answer.warnings)
+
+
+def test_short_answer_fully_unverified_becomes_orientation(fiche_chunks):
+    answer = ask(ScriptedChat(reply(reponse_courte="Cela coûte 99 €.")), results=results_with_text())
+    assert answer.kind == "orientation" and answer.orientation
+    assert answer.debug.get("appels_modele") == 1
+
+
+def test_question_figures_are_accepted_in_answer(fiche_chunks):
+    chat = ScriptedChat(reply(reponse_courte="Votre père de 85 ans peut faire la démarche en mairie."))
+    answer = answer_question("Mon père a 85 ans, que faire ?", search_fn=search_returning(results_with_text()),
+                             chat_fn=chat, connect=FakeConn)
+    assert answer.short_answer.startswith("Votre père de 85 ans")
+
+
+def test_aided_person_and_original_question_reach_the_model():
+    chat = ScriptedChat(reply())
+    answer_question("Mon pere a 85 ans, quelles aides ?", aidant=True, search_fn=search_returning(RESULTS),
+                    chat_fn=chat, connect=FakeConn)
+    content = chat.calls[0]["messages"][1]["content"]
+    assert content.startswith("Question : Mon pere a 85 ans, quelles aides ?")
+    assert "« votre père » (masculin)" in content
+
+
+def test_corrected_question_shown_only_when_different():
+    def fake(question, k=5, connect=None, **kwargs):
+        return Reformulation(question_corrigee="Ma mère, retraitée, peut-elle ?", requete_recherche="m",
+                             pour_un_proche=True), list(RESULTS)
+    chat = ScriptedChat(reply())
+    answer_question("ma mere retraite peut elle ?", search_fn=fake, chat_fn=chat, connect=FakeConn)
+    content = chat.calls[0]["messages"][1]["content"]
+    assert "Question corrigée (orthographe) : Ma mère, retraitée, peut-elle ?" in content
+    assert "« votre mère » (féminin)" in content
+    chat2 = ScriptedChat(reply())
+    ask(chat2)
+    assert "Question corrigée" not in chat2.calls[0]["messages"][1]["content"]
+
+
+def test_no_aided_person_line_outside_aidant_mode():
+    chat = ScriptedChat(reply())
+    answer_question("Mon fils veut un passeport", search_fn=search_returning(RESULTS), chat_fn=chat,
+                    connect=FakeConn)
+    assert "Personne aidée" not in chat.calls[0]["messages"][1]["content"]
+
+
+def test_too_many_to_know_is_capped_and_long_short_answer_warned():
+    body = reply(a_savoir=[{"texte": "Info A.", "source": "F1"}, {"texte": "Info B.", "source": "F1"}],
+                 reponse_courte="Une. Deux. Trois.")
+    answer = ask(ScriptedChat(body))
+    assert len(answer.to_know) == answer_mod.MAX_TO_KNOW == 1
+    assert any("a_savoir" in w for w in answer.warnings) and any("phrases" in w for w in answer.warnings)
+
+
+def test_prompt_c4_contains_new_rules():
+    from agent_admin.agent.prompts import PROMPT_VERSION, SYSTEM_PROMPT
+    assert PROMPT_VERSION == "C4"
+    for rule in ("garde ses conditions", "N'affirme jamais qu'une personne a droit", "« C2S », pas « CSS »",
+                 "2 à 4 étapes", "1 point « à savoir » au plus", "commence par « Si… »",
+                 "n'écris jamais « votre proche »", "commence par un verbe", "seulement le cas général",
+                 "Faites la demande d'enregistrement"):
+        assert rule in SYSTEM_PROMPT, rule

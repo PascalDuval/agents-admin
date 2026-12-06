@@ -47,15 +47,16 @@ def test_group_fiche_score_is_best_chunk_score():
 
 
 def test_search_options_from_names():
-    assert SearchOptions.from_names("rerank") == SearchOptions(rerank=True)
-    assert SearchOptions.from_names("aucune") == SearchOptions(rerank=False)
-    assert SearchOptions.from_names("") == SearchOptions(rerank=False)
-    assert SearchOptions() == SearchOptions(rerank=True)
+    assert SearchOptions.from_names("rerank") == SearchOptions(rerank=True, titre_ideal=False)
+    assert SearchOptions.from_names("rerank,titre_ideal") == SearchOptions(rerank=True, titre_ideal=True)
+    assert SearchOptions.from_names("aucune") == SearchOptions(rerank=False, titre_ideal=False)
+    assert SearchOptions.from_names("") == SearchOptions(rerank=False, titre_ideal=False)
+    assert SearchOptions() == SearchOptions(rerank=True, titre_ideal=False)
 
 
 def test_search_options_unknown_name_is_an_error():
-    with pytest.raises(ValueError, match="option inconnue : titre_ideal"):
-        SearchOptions.from_names("rerank,titre_ideal")
+    with pytest.raises(ValueError, match="option inconnue : poids_titre"):
+        SearchOptions.from_names("rerank,poids_titre")
     assert or_query("troubles voisinage tapage nocturne") == "troubles or voisinage or tapage or nocturne"
     assert or_query('  "APL"  or - ') == "APL"
     assert or_query("") == ""
@@ -122,3 +123,50 @@ def test_search_rerank_reorders_top_k_from_pool_of_twenty(monkeypatch):
     assert pool_sizes == [7]
     assert [r.fiche_id for r in results] == ["F7", "F6", "F5", "F4", "F3"]
     assert result_reformulation.aucune_pertinente is True
+
+
+def test_titre_ideal_option_adds_a_second_vector_search_in_one_embedding_call(monkeypatch):
+    reformulation = Reformulation("Ma mère peut-elle avoir une mutuelle gratuite ?", "mutuelle gratuite", True,
+                                  titre_ideal="Complémentaire santé solidaire")
+    embed_calls, vector_calls = [], []
+
+    def fake_embed(texts):
+        embed_calls.append(list(texts))
+        return [[float(i)] * 1024 for i, _ in enumerate(texts)]
+
+    def fake_vector(conn, emb, limit=30):
+        vector_calls.append(emb[0])
+        return ["F20314#1"] if emb[0] == 0.0 else ["F10027#1"]
+
+    monkeypatch.setattr(search_mod, "fulltext_search", lambda conn, kw, limit=30: ["F20314#1"])
+    monkeypatch.setattr(search_mod, "vector_search", fake_vector)
+    monkeypatch.setattr(search_mod, "load_chunks", lambda conn, ids: {
+        cid: Chunk(cid, cid.split("#")[0], 1, "chapitre", "T", "texte", 1, "h") for cid in ids})
+    monkeypatch.setattr(search_mod, "load_fiches", lambda conn, ids: {
+        fid: (f"Titre {fid}", f"https://x/{fid}", date(2026, 1, 1)) for fid in ids})
+
+    _, results = search_mod.search("q", connect=FakeConn, reformulate_fn=lambda q: reformulation,
+                                   embed_fn=fake_embed, options=SearchOptions(rerank=False, titre_ideal=True))
+    assert embed_calls == [["Ma mère peut-elle avoir une mutuelle gratuite ?", "Complémentaire santé solidaire"]]
+    assert vector_calls == [0.0, 1.0]
+    assert [r.fiche_id for r in results] == ["F20314", "F10027"]
+
+    embed_calls.clear()
+    search_mod.search("q", connect=FakeConn, reformulate_fn=lambda q: reformulation, embed_fn=fake_embed,
+                      options=SearchOptions(rerank=False, titre_ideal=False))
+    assert embed_calls == [["Ma mère peut-elle avoir une mutuelle gratuite ?"]]
+
+
+def test_titre_ideal_option_without_title_keeps_one_vector_search(monkeypatch):
+    reformulation = Reformulation("Question ?", "mots", False, titre_ideal="")
+    embed_calls = []
+    monkeypatch.setattr(search_mod, "fulltext_search", lambda conn, kw, limit=30: ["F1#1"])
+    monkeypatch.setattr(search_mod, "vector_search", lambda conn, emb, limit=30: [])
+    monkeypatch.setattr(search_mod, "load_chunks", lambda conn, ids: {
+        cid: Chunk(cid, cid.split("#")[0], 1, "chapitre", "T", "texte", 1, "h") for cid in ids})
+    monkeypatch.setattr(search_mod, "load_fiches", lambda conn, ids: {
+        fid: (f"Titre {fid}", f"https://x/{fid}", date(2026, 1, 1)) for fid in ids})
+    search_mod.search("q", connect=FakeConn, reformulate_fn=lambda q: reformulation,
+                      embed_fn=lambda texts: embed_calls.append(list(texts)) or [[0.1] * 1024],
+                      options=SearchOptions(rerank=False, titre_ideal=True))
+    assert embed_calls == [["Question ?"]]

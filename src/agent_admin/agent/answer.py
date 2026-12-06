@@ -11,9 +11,11 @@ from typing import Any
 
 from agent_admin import config, db, llm
 from agent_admin.llm import ChatResult
+from agent_admin.agent.aidant import find_aided_person
 from agent_admin.agent.context import BUDGET_WORDS, Context, FicheMaterial, build_context, words
 from agent_admin.agent.models import ANSWER_TYPES, Answer, Lead, Sourced, SourceInfo
 from agent_admin.agent.prompts import SYSTEM_PROMPT, user_message
+from agent_admin.agent.verify import split_sentences, unverified_figures
 from agent_admin.index.models import SearchResult
 from agent_admin.index.reformulate import Reformulation
 from agent_admin.index.search import load_descriptions, load_fiche_chunks, search
@@ -21,10 +23,11 @@ from agent_admin.index.search import load_descriptions, load_fiche_chunks, searc
 TEMPERATURE = 0.2
 TIMEOUT_SECONDS = 45.0
 MAX_TOKENS = 1200
-MAX_STEPS = 6
+MAX_STEPS = 4
 MAX_LEADS = 3
-MAX_TO_KNOW = 2
+MAX_TO_KNOW = 1
 MAX_DOCUMENTS = 10
+MAX_SHORT_SENTENCES = 2
 
 URGENCE_TEXTE = (
     "En cas d'urgence : 17 (police), 112 (urgences européennes), SMS au 114 (personnes sourdes ou malentendantes), "
@@ -150,7 +153,47 @@ def parse_answer(content: str, allowed: Sequence[str], fallback_source: str) -> 
         to_know=checker.sourced_list(data.get("a_savoir"), "a_savoir", MAX_TO_KNOW, warnings),
     )
     answer.removed_count = checker.removed
+    if len(split_sentences(answer.short_answer)) > MAX_SHORT_SENTENCES:
+        warnings.append(f"reponse_courte : plus de {MAX_SHORT_SENTENCES} phrases")
     answer.warnings = warnings
+    return answer
+
+
+def check_citations(answer: Answer, blocks: dict[str, str], question_texts: Sequence[str]) -> Answer:
+    """Retire les éléments dont un chiffre est absent de la fiche citée ; nettoie la réponse courte.
+
+    Si la réponse courte n'a plus aucune phrase vérifiée, la réponse devient une orientation générique.
+    """
+    if answer.kind != "reponse":
+        return answer
+    removed: list[str] = []
+
+    def bad(text: str, source: str, label: str) -> bool:
+        missing = unverified_figures(text, [blocks.get(source, ""), *question_texts])
+        if missing:
+            removed.append(f"{label} : {', '.join(missing)} absent de {source}, élément retiré")
+        return bool(missing)
+
+    answer.steps = [s for s in answer.steps if not bad(s.text, s.source, "etapes")]
+    answer.documents = [s for s in answer.documents if not bad(s.text, s.source, "pieces")]
+    answer.to_know = [s for s in answer.to_know if not bad(s.text, s.source, "a_savoir")]
+    answer.leads = [lead for lead in answer.leads if not bad(f"{lead.title} {lead.text}", lead.source, "pistes")]
+    for name, label in (("cost", "cout"), ("delay", "delai"), ("where", "ou_sadresser")):
+        item: Sourced | None = getattr(answer, name)
+        if item is not None and bad(item.text, item.source, label):
+            setattr(answer, name, None)
+    answer.unverified_count = len(removed)
+
+    # Réponse courte : vérifiée contre la source principale et les fiches citées par les éléments restants.
+    references = [blocks.get(fid, "") for fid in answer.cited_ids()] + list(question_texts)
+    kept = [s for s in split_sentences(answer.short_answer) if not unverified_figures(s, references)]
+    if len(kept) < len(split_sentences(answer.short_answer)):
+        removed.append("reponse_courte : phrase avec un chiffre non vérifié retirée")
+    answer.warnings += removed
+    if not kept:
+        return _orientation(answer.urgence, warnings=[*answer.warnings,
+                                                       "réponse courte entièrement non vérifiée : orientation"])
+    answer.short_answer = " ".join(kept)
     return answer
 
 
@@ -196,8 +239,10 @@ def answer_question(question: str, *, aidant: bool = False, model: str = config.
     main_id = results[0].fiche_id
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": user_message(reformulation.question_corrigee, context.text,
-                                                  reformulation.pour_un_proche, reformulation.besoin_aidant)},
+        {"role": "user", "content": user_message(question, context.text, reformulation.pour_un_proche,
+                                                  reformulation.besoin_aidant,
+                                                  corrected=reformulation.question_corrigee,
+                                                  aided=find_aided_person(question))},
     ]
     model_start = time.perf_counter()
     answer: Answer | None = None
@@ -238,6 +283,12 @@ def answer_question(question: str, *, aidant: bool = False, model: str = config.
         answer = _orientation(urgence, warnings=["réponse du modèle invalide après 2 essais"])
         answer.debug = debug
         return answer
+
+    answer.urgence = urgence
+    checked = check_citations(answer, context.blocks, [question, reformulation.question_corrigee])
+    if checked is not answer:  # plus rien de vérifié : orientation générique
+        checked.debug = debug
+        return checked
 
     infos = {m.result.fiche_id: SourceInfo(fiche_id=m.result.fiche_id, title=m.result.titre,
                                            url=m.result.url, date_maj=m.result.date_maj)

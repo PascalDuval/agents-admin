@@ -56,3 +56,46 @@ Constats sur les réponses Medium, à ajouter au J12 :
 | Q010 | « Oui, vous pouvez peut-être » : maladroit ; plus aucune étape « faire la demande » (réponse incomplète). | haute |
 | Q029 | « La déclaration doit être faite sans délai » : acceptable, mais manque « l'hôpital ou l'Ehpad déclare sous 24 h ». | basse |
 | Toutes | Longueur nettement meilleure qu'avec C1. | – |
+
+## Résultats du J12 (06/12/2026)
+
+Changements : prompt C3 puis C4, citations vérifiées (`agent/verify.py`), personne aidée repérée dans la question (`agent/aidant.py`), question d'origine transmise au modèle, plafonds du code (4 étapes, 3 pistes, 1 « à savoir »), nouvel essai de la reformulation en cas d'échec.
+
+Rapports : C3 `2026-12-06_2056_answers.md`, C4 `2026-12-06_2104_answers.md`, recherche avec `titre_ideal` `2026-12-06_2101_retrieval.md`.
+
+| | J11 Medium C2 (13 h 56) | J12 C3 | J12 C4 |
+|---|---|---|---|
+| JSON du 1er coup | 10/10 | 10/10 | 10/10 |
+| Source attendue ou acceptable | 9/10 | 9/10 | **10/10** |
+| Chiffres sans source | 1 (Q026) | 0 | 0 |
+| Éléments retirés (chiffre absent de la fiche) | – | 0 | 0 |
+| Coût 10 questions | 0,039 $ | 0,039 $ | 0,040 $ |
+| Durée moyenne (dont modèle) | – (≈ 4,5 s) | 6,0 s (≈ 3 s) | 6,0 s (≈ 3 s) |
+
+| Point | Priorité | Résultat J12 (C4) |
+|---|---|---|
+| Q026 « votre proche », genre | haute | ✅ « Votre père… il » ; l'âge cité vient de la question et n'est plus compté comme chiffre sans source |
+| Q017 source et résumé imprécis | haute | ✅ en C4 : F10027 en source principale, « C2S payante à condition de ne pas avoir travaillé les 3 mois précédents ». ⚠️ Mais la recherche reste instable sur cette question (voir ci-dessous) ; en C3, F10027 était absente du contexte |
+| Q017 sigle « CSS » | haute | Pas une erreur du modèle : F20314 écrit « CSS ». Consigne ajoutée : sigles comme dans la fiche |
+| Q010 droit affirmé | haute | ✅ « Vous y avez peut-être droit, selon vos ressources » + simulateur. ⚠️ Toujours pas d'étape « faire la demande » (F2882 : téléservice de la Caf), malgré la consigne et l'exemple C4 |
+| Longueur | haute | ✅ 1 à 3 étapes, réponse courte de 2 phrases. ⚠️ Q001 : 3 pistes pour une question qui n'est pas large |
+| Q030 coût (Guyane listée en C3) | – | ✅ C4 : cas général seulement |
+| Q026 rubriques | basse | ✅ plus de délai ni de montant dans les étapes |
+| Q001 étape conditionnelle | basse | ✅ « Si vous êtes locataire… » ; plus d'étape aide au logement sans condition |
+| Q029 délai | basse | ❌ C4 : « Délai : immédiat, sans rendez-vous » (même défaut qu'au J11) ; « hôpital : sous 24 h » est dans F909, absente du contexte |
+
+### Diagnostic de Q017 (recherche)
+
+- Index sain : avec la reformulation en cache du J10, F10027 sort 1re ; le plein texte la classe 7e.
+- Cause : la reformulation varie d'un appel à l'autre. Sur 3 essais sans cache : 1 échec de la reformulation (question brute), 1 requête avec « complémentaire santé solidaire » (F10027 1re), 1 requête sans « solidaire » (F10027 absente du lot de 20).
+- Corrigé : nouvel essai de la reformulation en cas d'échec.
+- Essayé et non retenu : 2e recherche vectorielle sur `titre_ideal` (`--options rerank,titre_ideal`), mesurée avec le même cache que le J10 : 93,3 % en top 5 contre 95,6 % (Q004 perdue au profit d'une fiche acceptable ; Q013 et Q038 du rang 1 au rang 2). Le cache masque la variabilité, la mesure ne peut donc pas montrer de gain sur Q017.
+- Reste à faire (J15) : mesurer la variabilité sans cache (plusieurs passages, ≈ 0,016 $ chacun).
+
+### Reste ouvert
+
+1. Q010 : étape « faire la demande » absente.
+2. Q001 : 3 pistes pour une question simple (le code ne sait pas reconnaître une question large).
+3. Q029 : rubrique « Délai » ; F909 hors contexte.
+4. Stabilité de la recherche sans cache (Q017).
+5. Coût affiché calculé avec les tarifs de Large au lieu de Medium (tarifs Medium à vérifier sur mistral.ai/pricing).

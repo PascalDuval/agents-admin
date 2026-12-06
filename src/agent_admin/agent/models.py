@@ -55,6 +55,7 @@ class Answer:
     orientation: str | None = None
     sources: dict[str, SourceInfo] = field(default_factory=dict)
     removed_count: int = 0
+    unverified_count: int = 0  # éléments retirés car un chiffre est absent de la fiche citée (J12)
     main_source_replaced: bool = False
     json_attempts: int = 1
     warnings: list[str] = field(default_factory=list)

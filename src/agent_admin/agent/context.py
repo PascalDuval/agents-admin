@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from agent_admin.index.models import Chunk, SearchResult
 
@@ -27,6 +27,7 @@ class Context:
 
     text: str
     fiche_ids: list[str]
+    blocks: dict[str, str] = field(default_factory=dict)  # texte de chaque fiche, pour vérifier les citations
 
 
 def header(result: SearchResult) -> str:
@@ -78,4 +79,5 @@ def build_context(materials: list[FicheMaterial], budget: int = BUDGET_WORDS) ->
     blocks += [(m.result.fiche_id, summary_block(m)) for m in materials[1:]]
     while len(blocks) > 1 and sum(words(text) for _, text in blocks) > budget:
         blocks.pop()
-    return Context(text="\n\n---\n\n".join(text for _, text in blocks), fiche_ids=[fid for fid, _ in blocks])
+    return Context(text="\n\n---\n\n".join(text for _, text in blocks), fiche_ids=[fid for fid, _ in blocks],
+                   blocks=dict(blocks))

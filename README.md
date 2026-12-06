@@ -12,7 +12,7 @@ Voir [AGENTS.md](AGENTS.md) pour les règles, la stack, la structure et les conv
 |---|---|---|
 | A – `ingestion/` | Flux XML DILA → `fiches.jsonl` normalisé | ✅ fait (J3) |
 | B – `index/` | Découpage, embeddings `mistral-embed`, recherche hybride | ✅ base Neon (J4), découpage + embeddings (J5), recherche hybride (J6) |
-| C – `agent/` | Orchestration Mistral, format de réponse, citations | à faire |
+| C – `agent/` | Orchestration Mistral, format de réponse, citations | 🟡 première réponse sourcée (J11), citations vérifiées et mode aidant (J12) ; clarification : J13 |
 | D – `tools/` | Outil Annuaire de l'administration | à faire |
 | E – `web/` | API FastAPI + PWA | à faire |
 | F – `evals/` | Jeu de questions et évaluation | 50 questions (J8), évaluation de la recherche : 84,4 % en top 5 (J9), 94,4 % en moyenne avec reclassement (J10) |
@@ -139,13 +139,14 @@ J10 (recherche améliorée, reformulation v2 + reclassement) : **93 à 96 %** en
 aidant 83,3 %, normal 100 %, fautes 86 à 100 %, top 1 88,9 %. Sans reclassement : 82,2 %. Latence 2,3 à 3,7 s, objectif 3 s non atteint.
 Détail et questions gagnées / perdues : [docs/reprise/journal_sessions.md](docs/reprise/journal_sessions.md).
 
-Options d'évaluation : `--options aucune` (sans reclassement), `--cache-reformulation data/cache/reformulations.json`
+Options d'évaluation : `--options aucune` (sans reclassement), `--options rerank,titre_ideal` (2e recherche
+vectorielle sur le titre idéal ; mesurée au J12 : 93,3 % contre 95,6 %, donc désactivée par défaut), `--cache-reformulation data/cache/reformulations.json`
 (mêmes reformulations d'une mesure à l'autre), `--reference <rapport.json>` (comparaison à une référence).
 
 Le test d'intégration `tests/evals/test_retrieval_integration.py` appelle l'API (payant) :
 il ne tourne qu'avec `uv run pytest -m integration`.
 
-## Agent (module C, J11)
+## Agent (module C, J11-J12)
 
 ```
 uv run python -m agent_admin.agent "Ma carte d'identité expire, comment la renouveler ?"
@@ -160,9 +161,22 @@ dans le contexte, réponse de Mistral Medium 3.5 sans réflexion, en JSON (temp�
 Chaque source est contrôlée contre les fiches envoyées ; titres, liens et dates viennent de la base. Les situations
 d'urgence (mots-clés) affichent d'abord les numéros d'urgence. Aucune question ni réponse n'est écrite sur disque.
 
+Depuis le J12 (prompt C4) :
+- **Citations vérifiées** (`agent/verify.py`) : tout montant, pourcentage ou durée d'un élément doit figurer dans la
+  fiche citée (telle qu'envoyée au modèle) ou dans la question ; sinon l'élément est retiré (`unverified_count`).
+  Une phrase non vérifiée de la réponse courte est retirée ; s'il n'en reste aucune, l'agent oriente.
+- **Mode aidant** (`agent/aidant.py`) : la personne aidée est repérée dans la question (« mon père » → « votre père »,
+  masculin) et transmise au modèle ; le modèle reçoit la question d'origine (et la version corrigée si elle diffère).
+- **Format court** : réponse courte de 2 phrases au plus, 4 étapes, 3 pistes, 1 « à savoir » (plafonds du code).
+- La reformulation est réessayée une fois si sa réponse est invalide.
+
 Mesure J11 (10 questions, [rapport](evals/rapports/2026-12-05_1241_answers.md)) : JSON valide 8/8 réponses (deux délais
 dépassés), source attendue ou acceptable 7/10, chiffre sans source 1, coût 0,035 $, durée moyenne 44 s.
 Critères du § 12 de la spec non atteints ; détail dans [docs/reprise/journal_sessions.md](docs/reprise/journal_sessions.md).
+
+Mesure J12 (mêmes 10 questions, Medium, prompt C4, [rapport](evals/rapports/2026-12-06_2104_answers.md)) : JSON valide
+10/10, source attendue ou acceptable 10/10, 0 chiffre sans source, 0 élément retiré, coût 0,040 $, durée moyenne 6,0 s
+(modèle ≈ 3 s). Relecture et suites : [evals/relecture_J11.md](evals/relecture_J11.md).
 
 ## Documentation
 

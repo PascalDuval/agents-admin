@@ -28,6 +28,7 @@ class SearchOptions:
     """Options de recherche activables ; les valeurs par défaut sont celles du déploiement."""
 
     rerank: bool = True
+    titre_ideal: bool = False  # 2e recherche vectorielle sur le titre idéal (J12)
 
     @classmethod
     def from_names(cls, names: str) -> SearchOptions:
@@ -162,8 +163,9 @@ def search(question: str, k: int = DEFAULT_K,
            ) -> tuple[Reformulation, list[SearchResult]]:
     """Recherche les fiches les plus pertinentes pour une question.
 
-    1. reformulation (Mistral Small) ; 2. embedding de la question corrigée en parallèle
-    de la recherche plein texte, puis recherche vectorielle ; 3. fusion RRF ;
+    1. reformulation (Mistral Small) ; 2. embedding de la question corrigée (et du titre idéal si
+    l'option ``titre_ideal`` est active) en parallèle de la recherche plein texte, puis une recherche
+    vectorielle par texte ; 3. fusion RRF ;
     4. regroupement par fiche (``k`` fiches, 3 extraits au plus).
     """
     global last_timings
@@ -173,17 +175,20 @@ def search(question: str, k: int = DEFAULT_K,
     after_reformulation = time.perf_counter()
 
     with connect() as conn, ThreadPoolExecutor(max_workers=1) as pool:
-        embedding_future = pool.submit(lambda: embed([reformulation.question_corrigee])[0])
+        texts = [reformulation.question_corrigee]
+        if options.titre_ideal and reformulation.titre_ideal:
+            texts.append(reformulation.titre_ideal)
+        embedding_future = pool.submit(lambda: embed(texts))  # un seul appel pour tous les textes
         t0 = time.perf_counter()
         text_ids = fulltext_search(conn, reformulation.requete_recherche)
         t_fulltext = time.perf_counter() - t0
-        embedding = embedding_future.result()
+        embeddings = embedding_future.result()
         t_embed_wait = time.perf_counter() - t0
         t1 = time.perf_counter()
-        vector_ids = vector_search(conn, embedding)
+        vector_rankings = [vector_search(conn, embedding) for embedding in embeddings]
         t_vector = time.perf_counter() - t1
 
-        ranked = rrf([vector_ids, text_ids])
+        ranked = rrf([*vector_rankings, text_ids])
         chunks = load_chunks(conn, [cid for cid, _ in ranked])
         groups = group_by_fiche([(c, s) for c, s in ranked if c in chunks],
                                 {cid: ch.fiche_id for cid, ch in chunks.items()},
