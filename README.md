@@ -364,6 +364,15 @@ Le micro et la lecture exigent un contexte sécurisé : `localhost` ou HTTPS.
 2. **Sans câble** : tunnel HTTPS gratuit temporaire, `cloudflared tunnel --url http://localhost:8000`, puis
    ouvrir l'adresse `https://….trycloudflare.com` affichée. **L'API est publique tant que le tunnel tourne** :
    le fermer (Ctrl+C) juste après l'essai (limite de débit et garde-fou budget toujours actifs).
+3. **Par le Wi-Fi de la maison** (méthode retenue au J17 : le Honor 200 n'affiche pas la demande d'autorisation
+   du débogage USB) : PC et téléphone sur le même Wi-Fi, réseau réglé en « Privé » sous Windows.
+   - serveur : `uv run uvicorn agent_admin.web.app:app --host 0.0.0.0 --port 8000` ;
+   - pare-feu (PowerShell administrateur), visible du seul réseau local :
+     `New-NetFirewallRule -DisplayName "Mes demarches - essai J17 (port 8000)" -Direction Inbound -Protocol TCP -LocalPort 8000 -Profile Private -RemoteAddress LocalSubnet -Action Allow` ;
+   - téléphone, Chrome : `chrome://flags` → « Insecure origins treated as secure » → `http://<IP du PC>:8000`
+     → Enabled → Relaunch (sinon le micro et la lecture sont refusés hors HTTPS) ; puis `http://<IP du PC>:8000` ;
+   - après l'essai : Ctrl+C, `Remove-NetFirewallRule -DisplayName "Mes demarches - essai J17 (port 8000)"`,
+     et l'option de `chrome://flags` remise sur Disabled.
 
 ## Documentation
 
