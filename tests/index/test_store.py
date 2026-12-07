@@ -29,6 +29,7 @@ def test_fiche_row_maps_all_columns():
         "date_maj": "2026-04-15", "description": "Desc",
         "theme": {"id": "N1", "titre": "Argent"},
         "source": {"fichier": "F1.xml", "archive": "a.zip", "date_archive": "2026-11-30"},
+        "pivots_locaux": ["caf", "msa"], "pivots_aide": ["france_services"],
     }
     row = fiche_row(data)
     assert len(row) == len(FICHE_COLUMNS)
@@ -36,13 +37,14 @@ def test_fiche_row_maps_all_columns():
         "id": "F1", "titre": "Titre", "type": "Fiche d'information", "url": "https://x/F1",
         "date_maj": "2026-04-15", "theme": "Argent", "description": "Desc",
         "source_archive": "a.zip", "date_archive": "2026-11-30",
+        "pivots_locaux": ["caf", "msa"], "pivots_aide": ["france_services"],
     }
 
 
 def test_fiche_row_optional_fields_become_null():
     data = {"id": "F2", "type": "t", "titre": "T", "url": "u", "date_maj": "2026-01-01",
             "description": "", "theme": None, "source": {"fichier": "F2.xml"}}
-    assert fiche_row(data)[5:] == (None, None, None, None)
+    assert fiche_row(data)[5:] == (None, None, None, None, [], [])
 
 
 def test_batched():

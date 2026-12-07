@@ -6,6 +6,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import date
 from typing import Any
 
+from agent_admin.agent.ou_aller import OuAller
+
 ANSWER_TYPES: frozenset[str] = frozenset({"reponse", "orientation", "clarification"})
 UNKNOWN_CHOICE = "Je ne sais pas"
 
@@ -34,6 +36,8 @@ class ClarifyQuestion:
 
     text: str
     choices: list[str]
+    kind: str = "choix"  # « choix » (modèle), « commune » (saisie libre) ou « commune_choix » (J14)
+    values: list[str] = field(default_factory=list)  # codes INSEE des choix pour « commune_choix »
 
 
 @dataclass(frozen=True)
@@ -63,6 +67,7 @@ class Answer:
     to_know: list[Sourced] = field(default_factory=list)
     orientation: str | None = None
     questions: list[ClarifyQuestion] = field(default_factory=list)  # type « clarification » (J13)
+    ou_aller: OuAller | None = None  # bloc « Où aller » construit par le code avec l'Annuaire (J14)
     sources: dict[str, SourceInfo] = field(default_factory=dict)
     removed_count: int = 0
     unverified_count: int = 0  # éléments retirés car un chiffre est absent de la fiche citée (J12)

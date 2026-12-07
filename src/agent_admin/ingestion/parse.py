@@ -182,6 +182,18 @@ def _theme(root: ET.Element) -> Theme | None:
 # --- Points d'entrée ------------------------------------------------------
 
 
+def pivots(root: ET.Element, *tags: str) -> list[str]:
+    """Codes pivot (``PivotLocal``) placés sous les éléments ``tags``, sans doublon, dans l'ordre de la fiche."""
+    codes: list[str] = []
+    for tag in tags:
+        for element in root.iter(tag):
+            for pivot in element.iter("PivotLocal"):
+                code = normalize(pivot.text)
+                if code and code not in codes:
+                    codes.append(code)
+    return codes
+
+
 def parse_fiche(xml_bytes: bytes, nom_fichier: str) -> Fiche | None:
     """Analyse une fiche F. Renvoie None si son type est exclu.
 
@@ -224,6 +236,8 @@ def parse_fiche(xml_bytes: bytes, nom_fichier: str) -> Fiche | None:
         ),
         corps=parse_body(root, labels),
         source=Source(fichier=nom_fichier),
+        pivots_locaux=pivots(root, "OuSAdresser", "OuSAdresserSupport"),
+        pivots_aide=pivots(root, "QuiPeutMAider"),
     )
 
 

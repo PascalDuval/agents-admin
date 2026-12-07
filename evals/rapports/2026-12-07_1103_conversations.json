@@ -1,0 +1,154 @@
+{
+ "meta": {
+  "date": "2026-12-07T11:03:02",
+  "label": "J14 annuaire (final)",
+  "commit": "8480cbd",
+  "prompt_version": "C5"
+ },
+ "resume": {
+  "n": 6,
+  "erreurs": 0,
+  "clarifications": 1,
+  "plus_de_2_questions": 0,
+  "cout_total_dollars": 0.023313
+ },
+ "resultats": [
+  {
+   "id": "A1",
+   "question": "Où refaire ma carte d'identité ? J'habite à Nantua.",
+   "attendu": "Mairie de Nantua (adresse, téléphone, horaires) + phrase « vérifiez qu'elle délivre les cartes d'identité » et lien ANTS",
+   "questions_posees": 0,
+   "questions": [],
+   "type_final": "reponse",
+   "source_principale": "F21089",
+   "pistes": [],
+   "avertissements": [
+    "delai sans durée ni échéance (« plusieurs semaines, variable selon la période ») : rubrique retirée"
+   ],
+   "tours": [
+    {
+     "role": "agent",
+     "kind": "reponse",
+     "texte": "Vous pouvez refaire votre carte d'identité dans n'importe quelle mairie équipée, même hors de Nantua.\n\nÉtapes\n1. Choisissez une mairie équipée d'une station d'enregistrement. [F21089]\n2. Prenez rendez-vous en ligne via le moteur de recherche de l'ANTS. [F21089]\n\nCoût\nGratuit si vous présentez votre ancienne carte. [F21089]\n\nOù s'adresser\nune mairie équipée [F21089]\n\nOù aller (Nantua (01))\nMairie - Nantua\n  17 rue de l'Hôtel-de-Ville\n  01130 Nantua\n  Téléphone : 04 74 75 20 55\n  Horaires :\n    Du lundi au mercredi : 8 h 30 – 12 h, 13 h 30 – 17 h\n    Jeudi : 8 h 30 – 12 h\n    Vendredi : 8 h 30 – 12 h, 13 h 30 – 17 h\n  Site : https://www.nantua.fr/\n  Fiche de l'annuaire : https://lannuaire.service-public.gouv.fr/auvergne-rhone-alpes/ain/7c7f6ca1-3bad-4a18-bc08-fda6cb2fa08d\n  (mise à jour le 06/03/2025)\n\nToutes les mairies ne délivrent pas les cartes d'identité et les passeports : vérifiez que celle-ci le fait, ou trouvez une mairie habilitée : https://passeport.ants.gouv.fr/services/geolocaliser-une-mairie-habilitee\nAnnuaire : Service-Public.gouv.fr / DILA\n\nSource : Service-Public.gouv.fr / DILA\nSource : Renouvellement de la carte d'identité d'un majeur (https://www.service-public.gouv.fr/particuliers/vosdroits/F21089) — mise à jour le 13/11/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    }
+   ],
+   "duree_s": 4.48,
+   "cout_estime_dollars": 0.003682
+  },
+  {
+   "id": "A2",
+   "question": "J'habite Lyon 69003, où faire ma demande d'aide au logement ?",
+   "attendu": "Caf du Rhône compétente pour Lyon 3e",
+   "questions_posees": 0,
+   "questions": [],
+   "type_final": "reponse",
+   "source_principale": "F12006",
+   "pistes": [],
+   "avertissements": [],
+   "tours": [
+    {
+     "role": "agent",
+     "kind": "reponse",
+     "texte": "Faites votre demande d'aide au logement en ligne sur le site de la Caf.\n\nÉtapes\n1. Faites la demande en ligne sur le téléservice de la Caf. [F12006]\n2. Si vous n'êtes pas encore allocataire, créez d'abord un compte Caf. [F12006]\n\nDélai\nDélai moyen de traitement : environ 1,2 mois si dossier complet. [F12006]\n\nOù s'adresser\nla Caf (caisse d'allocations familiales) [F12006]\n\nOù aller (Lyon 3e Arrondissement (69))\nCaisse d'allocations familiales (Caf) du Rhône - siège de Lyon\n  67 boulevard Vivier-Merle\n  69409 Lyon Cedex 3\n  Téléphone : 32 30 (Accueil téléphonique du lundi au vendredi de 9h à 16h30)\n  Téléphone : 0 969 32 52 52 (Pour les étudiants)\n  Horaires :\n    Du lundi au mercredi : 8 h – 16 h\n    Jeudi : 8 h – 13 h\n    Vendredi : 8 h – 16 h\n  Site : https://www.caf.fr\n  Fiche de l'annuaire : https://lannuaire.service-public.gouv.fr/auvergne-rhone-alpes/rhone/c3ae7e56-65d4-4a31-b053-cb1192f534c2\n  (mise à jour le 23/10/2026)\n\nAnnuaire : Service-Public.gouv.fr / DILA\n\nSource : Service-Public.gouv.fr / DILA\nSource : Aide personnalisée au logement (APL) (https://www.service-public.gouv.fr/particuliers/vosdroits/F12006) — mise à jour le 01/07/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    }
+   ],
+   "duree_s": 5.05,
+   "cout_estime_dollars": 0.004918
+  },
+  {
+   "id": "A3",
+   "question": "Où envoyer mes feuilles de soins ? J'habite à Brest.",
+   "attendu": "CPAM du Finistère, accueil de Brest",
+   "questions_posees": 0,
+   "questions": [],
+   "type_final": "reponse",
+   "source_principale": "F11616",
+   "pistes": [
+    "Si la feuille de soins est électronique [F11616]"
+   ],
+   "avertissements": [],
+   "tours": [
+    {
+     "role": "agent",
+     "kind": "reponse",
+     "texte": "Envoyez votre feuille de soins papier à votre CPAM par courrier ou déposez-la dans un point d'accueil de votre département.\n\nÉtapes\n1. Envoyez la feuille de soins par courrier postal affranchi à votre CPAM. [F11616]\n2. Ou déposez-la directement dans un point d'accueil de votre département. [F11616]\n\nPièces à fournir\n- Joignez l'ordonnance si les soins nécessitent une prescription médicale. [F11616]\n\nDélai\n2 ans maximum à partir de la date du soin. [F11616]\n\nOù s'adresser\nvotre CPAM (caisse primaire d'assurance maladie) [F11616]\n\nOù aller (Brest (29))\nCaisse primaire d'assurance maladie (CPAM) du Finistère - siège de Brest - Bellevue\n  1 rue de Savoie\n  29282 Brest\n  Téléphone : 36 46 (Accueil téléphonique du lundi au vendredi de 8h30 à 17h)\n  Téléphone : +33 184 90 36 46 (Depuis l’étranger)\n  Horaires :\n    Du lundi au vendredi : 8 h 30 – 12 h 30, 13 h 30 – 17 h\n  Uniquement sur rendez-vous en accueil ou téléphonique.\n  Site : https://www.ameli.fr\n  Fiche de l'annuaire : https://lannuaire.service-public.gouv.fr/bretagne/finistere/d084cd42-3bb0-4c48-a4c3-6f25c0f20e16\n  (mise à jour le 08/10/2025)\n\nCaisse primaire d'assurance maladie (CPAM) du Finistère - accueil de Brest - Square Marc-Sangnier\n  8 square Marc-Sangnier\n  29200 Brest\n  Téléphone : 36 46 (Accueil téléphonique du lundi au vendredi de 8h30 à 17h30)\n  Téléphone : +33 184 90 36 46 (Depuis l’étranger)\n  Horaires :\n    Du lundi au vendredi : 8 h 30 – 12 h 30, 13 h 30 – 17 h\n  Uniquement sur rendez-vous en accueil ou téléphonique.\n  Site : https://www.ameli.fr\n  Fiche de l'annuaire : https://lannuaire.service-public.gouv.fr/bretagne/finistere/d59c7343-bc7b-4ea1-8896-9a8f7715f2de\n  (mise à jour le 07/10/2025)\n\nAnnuaire : Service-Public.gouv.fr / DILA\n\nAutres pistes\n- Si la feuille de soins est électronique : Aucune démarche n'est nécessaire : le professionnel de santé transmet directement la feuille de soins électronique à votre CPAM. [F11616]\n\nÀ savoir\n- Si le montant est inférieur à 100 €, vous pouvez l'envoyer via l'application Compte ameli sur smartphone. [F11616]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Feuille de soins (https://www.service-public.gouv.fr/particuliers/vosdroits/F11616) — mise à jour le 01/10/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    }
+   ],
+   "duree_s": 4.67,
+   "cout_estime_dollars": 0.003525
+  },
+  {
+   "id": "A4",
+   "question": "Je ne sais pas faire en ligne, où demander la prime d'activité ? J'habite à Brénod.",
+   "attendu": "France Services compétente pour Brénod (01)",
+   "questions_posees": 0,
+   "questions": [],
+   "type_final": "reponse",
+   "source_principale": "F34701",
+   "pistes": [],
+   "avertissements": [],
+   "tours": [
+    {
+     "role": "agent",
+     "kind": "reponse",
+     "texte": "Vous pouvez demander la prime d'activité au guichet de la Caf (caisse d'allocations familiales) ou de la MSA si vous dépendez du régime agricole.\n\nÉtapes\n1. Rendez-vous au guichet de la Caf ou de la MSA pour faire la demande. [F34701]\n\nOù s'adresser\nla Caf ou la MSA [F34701]\n\nOù aller (Brénod (01))\nFrance services - Nantua\n  33 rue de l'Hôtel-de-Ville\n  01100 Nantua\n  Téléphone : 09 62 66 27 35\n  Horaires :\n    Lundi et mardi : 9 h – 12 h 30, 13 h 30 – 16 h 30\n    Mercredi : 9 h – 13 h\n    Jeudi et vendredi : 9 h – 12 h 30, 13 h 30 – 16 h 30\n  Site : https://www.france-services.gouv.fr\n  Fiche de l'annuaire : https://lannuaire.service-public.gouv.fr/auvergne-rhone-alpes/ain/7d1879cd-a1aa-417c-9ca4-ed51b7b64e7b\n  (mise à jour le 24/04/2026)\n\nFrance services - Izernore\n  Bureau de poste\n  551 Grande-Rue\n  01580 Izernore\n  Téléphone : 04 74 49 13 14\n  Horaires :\n    Du mardi au vendredi : 9 h – 12 h, 14 h – 16 h 30\n    Samedi : 9 h – 12 h\n  Site : https://www.france-services.gouv.fr\n  Fiche de l'annuaire : https://lannuaire.service-public.gouv.fr/auvergne-rhone-alpes/ain/71009558-6191-488e-ab63-d80ae879febe\n  (mise à jour le 05/05/2026)\n\nAnnuaire : Service-Public.gouv.fr / DILA\n\nSource : Service-Public.gouv.fr / DILA\nSource : Prime d'activité : travailleur indépendant (https://www.service-public.gouv.fr/particuliers/vosdroits/F34701) — mise à jour le 01/04/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    }
+   ],
+   "duree_s": 3.61,
+   "cout_estime_dollars": 0.004072
+  },
+  {
+   "id": "A5",
+   "question": "Où refaire ma carte d'identité ? Mon code postal est 01130.",
+   "attendu": "Question « Quelle est votre commune ? » avec les communes du 01130, puis mairie de la commune choisie",
+   "questions_posees": 1,
+   "questions": [
+    "Quelle est votre commune ?"
+   ],
+   "type_final": "reponse",
+   "source_principale": "F21089",
+   "pistes": [],
+   "avertissements": [],
+   "tours": [
+    {
+     "role": "agent",
+     "kind": "clarification",
+     "texte": "Pour bien vous répondre, j'ai besoin d'une précision :\n\nQuelle est votre commune ?\n  1. Belleydoux (01)\n  2. Charix (01)\n  3. Échallon (01)\n  4. Giron (01)\n  5. Le Poizat-Lalleyriat (01)\n  6. Nantua (01)\n  7. Les Neyrolles (01)\n  8. Plagne (01)\n  9. Saint-Germain-de-Joux (01)\n  10. Je ne sais pas\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    },
+    {
+     "role": "usager",
+     "choix": [
+      "Nantua (01)"
+     ]
+    },
+    {
+     "role": "agent",
+     "kind": "reponse",
+     "texte": "Vous pouvez refaire votre carte d'identité dans n'importe quelle mairie équipée, même hors de Nantua.\n\nÉtapes\n1. Trouvez une mairie équipée avec le moteur de recherche de l'ANTS. [F21089]\n2. Prenez rendez-vous si la mairie l'exige. [F21089]\n\nCoût\nGratuit si vous présentez votre ancienne carte. [F21089]\n\nOù s'adresser\nune mairie équipée d'une station d'enregistrement [F21089]\n\nOù aller (Nantua (01))\nMairie - Nantua\n  17 rue de l'Hôtel-de-Ville\n  01130 Nantua\n  Téléphone : 04 74 75 20 55\n  Horaires :\n    Du lundi au mercredi : 8 h 30 – 12 h, 13 h 30 – 17 h\n    Jeudi : 8 h 30 – 12 h\n    Vendredi : 8 h 30 – 12 h, 13 h 30 – 17 h\n  Site : https://www.nantua.fr/\n  Fiche de l'annuaire : https://lannuaire.service-public.gouv.fr/auvergne-rhone-alpes/ain/7c7f6ca1-3bad-4a18-bc08-fda6cb2fa08d\n  (mise à jour le 06/03/2025)\n\nToutes les mairies ne délivrent pas les cartes d'identité et les passeports : vérifiez que celle-ci le fait, ou trouvez une mairie habilitée : https://passeport.ants.gouv.fr/services/geolocaliser-une-mairie-habilitee\nAnnuaire : Service-Public.gouv.fr / DILA\n\nSource : Service-Public.gouv.fr / DILA\nSource : Renouvellement de la carte d'identité d'un majeur (https://www.service-public.gouv.fr/particuliers/vosdroits/F21089) — mise à jour le 13/11/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    }
+   ],
+   "duree_s": 4.39,
+   "cout_estime_dollars": 0.003892
+  },
+  {
+   "id": "A6",
+   "question": "Où refaire ma carte d'identité ? J'habite à Zorglubville.",
+   "attendu": "Message clair (commune introuvable), aucune adresse inventée",
+   "questions_posees": 0,
+   "questions": [],
+   "type_final": "reponse",
+   "source_principale": "F21089",
+   "pistes": [],
+   "avertissements": [],
+   "tours": [
+    {
+     "role": "agent",
+     "kind": "reponse",
+     "texte": "Vous pouvez refaire votre carte d'identité dans n'importe quelle mairie équipée, même hors de Zorglubville.\n\nÉtapes\n1. Trouvez une mairie équipée avec le moteur de recherche de l'ANTS. [F21089]\n2. Prenez rendez-vous si la mairie l'exige. [F21089]\n\nOù s'adresser\nune mairie équipée d'une station d'enregistrement [F21089]\n\nOù aller\nJe ne trouve pas de commune « Zorglubville ». Vérifiez l'orthographe ou indiquez votre code postal.\n\nSource : Service-Public.gouv.fr / DILA\nSource : Renouvellement de la carte d'identité d'un majeur (https://www.service-public.gouv.fr/particuliers/vosdroits/F21089) — mise à jour le 13/11/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    }
+   ],
+   "duree_s": 3.7,
+   "cout_estime_dollars": 0.003224
+  }
+ ]
+}

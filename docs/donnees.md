@@ -79,3 +79,64 @@ Contrôle manuel du 02/12/2026 : **F1341, F12006, F265 conformes au site** (titr
 - **F1341** (`date_maj` 2026-04-08) : situations France / étranger, 5 chapitres chacune, cas passeport sur 2 niveaux. La coquille « Date d’expration » (branche France) vient du flux DILA, pas de l'ingestion.
 - **F12006** (`date_maj` 2026-07-01) : situations Caf / MSA presque identiques (seul « Comment demander l'APL ? » diffère côté MSA, avec un niveau de cas en plus). Pour la recherche, les morceaux ne seront distingués que par l'en-tête de chemin.
 - **F265** (`date_maj` 2026-08-29) : pas de situation, chapitres directement à la racine, deux `SousChapitre` (appels et courriels frauduleux).
+
+## API Annuaire (module D, relevé le 07/12/2026)
+
+Trois API ouvertes, gratuites, sans clé. Réponses brutes enregistrées dans `tests/fixtures/annuaire/`.
+
+### 1. API Découpage administratif (`https://geo.api.gouv.fr`)
+
+- `GET /communes?codePostal=01130&fields=nom,code,codesPostaux,codeDepartement` → liste JSON d'objets :
+  `nom`, `code` (code INSEE), `codesPostaux` (liste), `codeDepartement`. Le code postal 01130 couvre 9 communes (`geo_cp_01130.json`).
+- `GET /communes?nom=Nantua&fields=…,departement&boost=population&limit=5` → recherche **approchée** : chaque objet a un
+  `_score` ; « Saint-Martin » renvoie aussi « Saint-Martinien » (`geo_nom_ambigu.json`). `departement` = `{code, nom}`.
+- Commune inexistante → liste vide `[]` (`geo_nom_inexistant.json`), code HTTP 200.
+- `GET /communes/01269?fields=nom,code,centre` → `centre` = point GeoJSON `{"type": "Point", "coordinates": [lon, lat]}`.
+- **Villes à arrondissements** : `codePostal=69003` renvoie seulement la commune `Lyon` (`69123`) ; avec
+  `type=arrondissement-municipal`, on obtient `Lyon 3e Arrondissement` (`69383`, `geo_cp_69003_arrondissement.json`).
+  Le champ `type` vaut `commune-actuelle` ou `arrondissement-municipal`.
+
+### 2. Compétence géographique (`api-lannuaire-administration-locale-competence-geographique`)
+
+`GET https://api-lannuaire.service-public.gouv.fr/api/explore/v2.1/catalog/datasets/api-lannuaire-administration-locale-competence-geographique/records?where=code_insee_commune="01269" and code_type_service_local="mairie"`
+
+Réponse : `{"total_count": n, "results": [...]}`. Champs de chaque résultat :
+
+| Champ | Contenu |
+|---|---|
+| `code_insee_commune` | code INSEE (commune **ou arrondissement**) |
+| `nom_commune` | ex. « Lyon 3e Arrondissement » |
+| `code_type_service_local` | code pivot (`mairie`, `caf`, `cpam`, `france_services`, `france_travail`, `msa`, `prefecture`, `sous_pref`…) |
+| `id_service_local` | **liste encodée en texte JSON** : `"[\"7c7f6ca1-…\"]"` (à décoder avec `json.loads`) |
+
+Constats :
+- 169 types de service pour Nantua ; `limit` vaut 10 par défaut (100 au plus) : **toujours filtrer sur le code pivot**.
+- Plusieurs identifiants par type : 2 Caf et 5 France Services pour Nantua, 3 accueils CPAM pour Brest (dont Landerneau), 9 CPAM pour Lyon.
+- Arrondissements : `69383` donne la mairie du 3e arrondissement ; `69123` donne la mairie centrale de Lyon. Caf et CPAM identiques pour les deux codes. Même chose pour Paris (`75056` / `75103`) et Marseille (`13055`).
+- Le code pivot de France Travail est `france_travail` (pas `pole_emploi`).
+
+### 3. Annuaire de l'administration (`api-lannuaire-administration`)
+
+`GET …/datasets/api-lannuaire-administration/records?where=id in ("…","…")&select=…`. Champs utiles (relevés dans les métadonnées du jeu et dans `service_*.json`) :
+
+| Champ | Type réel | Exemple (mairie de Nantua) |
+|---|---|---|
+| `id` | texte | `7c7f6ca1-3bad-4a18-bc08-fda6cb2fa08d` |
+| `nom` | texte | `Mairie - Nantua` |
+| `pivot` | texte JSON : liste de `{type_service_local, code_insee_commune: [...]}` | `[{"type_service_local": "mairie", "code_insee_commune": ["01269"]}]` |
+| `adresse` | texte JSON : liste de `{type_adresse, complement1, complement2, numero_voie, service_distribution, code_postal, nom_commune, pays, continent, longitude, latitude}` | `type_adresse` = `Adresse` (lieu d'accueil) ou `Adresse postale` |
+| `telephone` | texte JSON : liste de `{valeur, description}` | `04 74 75 20 55` |
+| `plage_ouverture` | texte JSON : liste de `{nom_jour_debut, nom_jour_fin, valeur_heure_debut_1, valeur_heure_fin_1, valeur_heure_debut_2, valeur_heure_fin_2, commentaire}` | Lundi–Mercredi 08:30:00–12:00:00 et 13:30:00–17:00:00 |
+| `commentaire_plage_ouverture` | texte ou null | CPAM de Brest : « Uniquement sur rendez-vous en accueil ou téléphonique. » |
+| `site_internet` | texte JSON : liste de `{libelle, valeur}` | `https://www.nantua.fr/` |
+| `url_service_public` | texte | `https://lannuaire.service-public.gouv.fr/auvergne-rhone-alpes/ain/7c7f6ca1-…` |
+| `date_modification` | texte `JJ/MM/AAAA HH:MM:SS` | `06/03/2025 10:11:54` |
+
+Les heures sont au format `HH:MM:SS` ; un créneau vide vaut `""`. Une plage couvre un intervalle de jours (`Lundi` à `Mercredi`).
+
+### Codes pivot dans les fiches DILA
+
+- `PivotLocal` apparaît sous `OuSAdresser` (4 338 fois), `QuiPeutMAider` (1 262) et `OuSAdresserSupport` (14). 1 783 fiches sur 5 555 en ont au moins un.
+  Les plus fréquents : `mairie` (323 fiches), `msa`, `prefecture`, `adil`, `cpam`, `caf`, `commissariat_police`, `gendarmerie`, `france_services` (86)…
+- Sous `OuSAdresser`, c'est le guichet de la démarche (F12006 : `caf`, `msa`). Sous `QuiPeutMAider`, c'est une aide pour faire la démarche (F1341 : `france_services`).
+- **Carte d'identité et passeport** (F1341, F21089, F14929) : l'`OuSAdresser` local est « Mairie délivrant des cartes d'identité », **sans `PivotLocal`**, avec un lien ANTS vers les mairies habilitées. Les seuls pivots de ces fiches sont `france_services` et `point_accueil_numerique` (aide). La mairie de la commune n'est pas forcément habilitée : l'annuaire ne dit pas lesquelles le sont.

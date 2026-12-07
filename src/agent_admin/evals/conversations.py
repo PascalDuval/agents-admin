@@ -61,6 +61,8 @@ def match_choice(question: ClarifyQuestion, scripted: str) -> str:
 
     Le choix scripté peut donner des variantes séparées par « / » (« Voiture / Occasion »), essayées dans l'ordre.
     """
+    if not question.choices:  # saisie libre (commune, J14) : l'usager écrit le texte scripté
+        return scripted.strip() or UNKNOWN_CHOICE
     for wanted in (_plain(w) for w in scripted.split(" / ")):
         for choice in question.choices:
             if wanted and (wanted in _plain(choice) or _plain(choice) in wanted):

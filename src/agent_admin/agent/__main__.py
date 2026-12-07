@@ -6,6 +6,7 @@ Usage :
     uv run python -m agent_admin.agent "question" --debug    # + fiches, contexte, durées, coût estimé
     uv run python -m agent_admin.agent --aidant "question"   # force le mode aidant
     uv run python -m agent_admin.agent --conversation        # conversation sur plusieurs tours (q pour quitter)
+    uv run python -m agent_admin.agent --commune "Nantua" "Où refaire ma carte d'identité ?"  # guichets (J14)
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--json", action="store_true", help="afficher l'objet JSON complet")
     parser.add_argument("--debug", action="store_true", help="ajouter fiches, contexte, durées et coût")
     parser.add_argument("--aidant", action="store_true", help="forcer le mode aidant")
+    parser.add_argument("--commune", help="commune ou code postal de l'usager (bloc « Où aller »)")
     parser.add_argument("--conversation", action="store_true",
                         help="conversation sur plusieurs tours (historique en mémoire seulement)")
     return parser
@@ -92,7 +94,10 @@ def main(argv: list[str] | None = None) -> int:
         if not question:
             print("Erreur : la question est vide.", file=sys.stderr)
             return 1
-        answer = answer_question(question, aidant=args.aidant)
+        if args.commune:
+            answer = answer_question(question, aidant=args.aidant, commune=args.commune)
+        else:
+            answer = answer_question(question, aidant=args.aidant)
     except ConfigError as error:
         print(f"Erreur : {error}", file=sys.stderr)
         return 1

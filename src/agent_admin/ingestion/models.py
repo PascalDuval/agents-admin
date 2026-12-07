@@ -86,6 +86,8 @@ class Fiche:
     references: list[Lien] = field(default_factory=list)
     liens_internes: list[str] = field(default_factory=list)
     corps: list[Noeud] = field(default_factory=list)
+    pivots_locaux: list[str] = field(default_factory=list)  # codes pivot de « Où s'adresser » (guichet, J14)
+    pivots_aide: list[str] = field(default_factory=list)  # codes pivot de « Qui peut m'aider » (aide, J14)
 
     def to_dict(self) -> dict[str, Any]:
         """Renvoie la fiche sous forme de dictionnaire sérialisable en JSON."""
@@ -111,4 +113,6 @@ class Fiche:
             references=[Lien(**r) for r in data.get("references", [])],
             liens_internes=list(data.get("liens_internes", [])),
             corps=[Noeud.from_dict(n) for n in data.get("corps", [])],
+            pivots_locaux=list(data.get("pivots_locaux", [])),
+            pivots_aide=list(data.get("pivots_aide", [])),
         )

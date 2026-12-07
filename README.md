@@ -13,7 +13,7 @@ Voir [AGENTS.md](AGENTS.md) pour les règles, la stack, la structure et les conv
 | A – `ingestion/` | Flux XML DILA → `fiches.jsonl` normalisé | ✅ fait (J3) |
 | B – `index/` | Découpage, embeddings `mistral-embed`, recherche hybride | ✅ base Neon (J4), découpage + embeddings (J5), recherche hybride (J6) |
 | C – `agent/` | Orchestration Mistral, format de réponse, citations | 🟡 première réponse sourcée (J11), citations vérifiées et mode aidant (J12), clarification et conversation (J13) |
-| D – `tools/` | Outil Annuaire de l'administration | à faire |
+| D – `tools/` | Outil Annuaire de l'administration | 🟡 guichet compétent par commune, bloc « Où aller » de l'agent (J14) ; orientation automatique : J15 |
 | E – `web/` | API FastAPI + PWA | à faire |
 | F – `evals/` | Jeu de questions et évaluation | 50 questions (J8), évaluation de la recherche : 84,4 % en top 5 (J9), 94,4 % en moyenne avec reclassement (J10) |
 
@@ -200,11 +200,38 @@ Mesure J13 (prompt C5, [10 questions](evals/rapports/2026-12-07_1022_answers.md)
 9/10 (Q017 : instabilité de la reformulation, module B), 0 chiffre sans source, coût 0,045 $, durée moyenne 5,7 s ;
 Q010, Q001 et Q029 corrigés ; conversations conformes 4/5 (C5 carte grise : pas de fiche « voiture » trouvée).
 
+## Outil Annuaire (module D, J14)
+
+```
+uv run python -m agent_admin.tools.annuaire "69003" mairie        # test manuel de l'outil (API gratuites)
+uv run python -m agent_admin.tools.annuaire "Brest" "la sécu"     # demande libre -> code pivot (cpam)
+uv run python -m agent_admin.agent --commune "Nantua" "Où refaire ma carte d'identité ?"
+uv run python -m agent_admin.evals conversations --file evals/questions_J14_annuaire.md --label "…"
+```
+
+- `trouver_communes(saisie)` : nom ou code postal -> communes (API Découpage administratif) ; un code postal de
+  Paris, Lyon ou Marseille donne l'arrondissement.
+- `guichets_competents(code_insee, pivot)` : guichets compétents pour la commune (API de compétence géographique,
+  puis Annuaire de l'administration), triés : dans la commune d'abord, puis par distance.
+- Champs réels des API : [docs/donnees.md](docs/donnees.md), section « API Annuaire » ; réponses brutes dans `tests/fixtures/annuaire/`.
+- Cache JSON de 7 jours dans `data/cache/annuaire/` ; délai de 5 s, 2 nouveaux essais ; certificats du système (`truststore`).
+- Seule la commune est envoyée aux API. Mention « Annuaire : Service-Public.gouv.fr / DILA ».
+- Agent : si l'usager demande où aller (ou donne `--commune`), le code ajoute le bloc « Où aller » (2 guichets au plus).
+  Le code pivot vient de la fiche principale (`pivots_locaux`, puis `pivots_aide` hors aides génériques), d'une demande
+  explicite (« la Caf ») ou de France Services si l'usager ne sait pas faire en ligne. Carte d'identité : mairie de la
+  commune + lien ANTS des mairies habilitées. Sans commune, l'agent la demande (une question, comptée dans la limite de 2).
+- Ingestion : `pivots_locaux` (« Où s'adresser ») et `pivots_aide` (« Qui peut m'aider ») ajoutés à `fiches.jsonl`
+  et à la table `fiches` (885 et 965 fiches), sans refaire les embeddings.
+
+Mesure J14 ([rapport](evals/rapports/2026-12-07_1103_conversations.md)) : 6/6 cas conformes, adresses et horaires
+identiques aux pages de lannuaire.service-public.gouv.fr (4 guichets vérifiés), aucune adresse inventée, coût 0,023 $.
+
 ## Documentation
 
 - [docs/donnees.md](docs/donnees.md) : format du flux DILA, champs utiles, pièges, découpage recommandé, contrôle manuel
 - [docs/spec-module-A.md](docs/spec-module-A.md) : spécification du module d'ingestion
 - [docs/spec-module-B.md](docs/spec-module-B.md) : spécification du module B (base, découpage, embeddings, recherche)
+- [docs/spec-module-D.md](docs/spec-module-D.md) : spécification du module D (outil Annuaire)
 - [docs/spec-module-F.md](docs/spec-module-F.md) : spécification du module F (évaluation de la recherche)
 - `docs/Spécifications – Agent administratif français` (.docx / .pdf) : spécifications générales
 - `docs/Documentation-technique-API-Annuaire-de-l-administration.pdf` : API utilisée par le module D

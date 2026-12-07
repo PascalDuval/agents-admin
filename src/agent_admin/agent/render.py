@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 
 from agent_admin.agent.models import Answer, Lead, Sourced, SourceInfo
+from agent_admin.agent.ou_aller import OuAller
+from agent_admin.tools.annuaire import LICENCE_ANNUAIRE, render_guichet
 
 LICENCE = "Source : Service-Public.gouv.fr / DILA"
 MENTION_IA = "Réponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche."
@@ -36,6 +38,7 @@ def render_text(answer: Answer) -> str:
         lines += [answer.urgence, ""]
     if answer.kind == "orientation":
         lines.append(answer.orientation or "")
+        lines += render_ou_aller(answer.ou_aller)
     elif answer.kind == "clarification":
         lines += render_questions(answer)
     else:
@@ -49,6 +52,7 @@ def render_text(answer: Answer) -> str:
             lines += _section("Délai", [_sourced(answer.delay)])
         if answer.where:
             lines += _section("Où s'adresser", [_sourced(answer.where)])
+        lines += render_ou_aller(answer.ou_aller)
         lines += _section("Autres pistes", _leads(answer.leads))
         lines += _section("À savoir", [f"- {_sourced(s)}" for s in answer.to_know])
     lines += _sources(answer)
@@ -62,6 +66,25 @@ def render_questions(answer: Answer) -> list[str]:
     for question in answer.questions:
         lines += ["", question.text]
         lines += [f"  {i}. {choice}" for i, choice in enumerate(question.choices, start=1)]
+        if not question.choices:
+            lines.append("  (Écrivez le nom de votre commune ou votre code postal.)")
+    return lines
+
+
+def render_ou_aller(ou_aller: OuAller | None) -> list[str]:
+    """Bloc « Où aller » : guichets de l'Annuaire (2 au plus), précision, message, mention de licence."""
+    if ou_aller is None:
+        return []
+    title = f"Où aller ({ou_aller.commune.libelle})" if ou_aller.commune else "Où aller"
+    lines = ["", title]
+    if ou_aller.message:
+        lines.append(ou_aller.message)
+    for guichet in ou_aller.guichets:
+        lines += render_guichet(guichet) + [""]
+    if ou_aller.note:
+        lines.append(ou_aller.note)
+    if ou_aller.guichets:
+        lines.append(LICENCE_ANNUAIRE)
     return lines
 
 

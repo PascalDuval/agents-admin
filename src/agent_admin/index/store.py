@@ -17,6 +17,7 @@ BATCH_SIZE = 500
 
 FICHE_COLUMNS: tuple[str, ...] = (
     "id", "titre", "type", "url", "date_maj", "theme", "description", "source_archive", "date_archive",
+    "pivots_locaux", "pivots_aide",
 )
 
 UPSERT_FICHE_SQL: str = (
@@ -48,6 +49,8 @@ def fiche_row(data: dict[str, Any]) -> tuple[Any, ...]:
         data.get("description") or None,
         source.get("archive"),
         source.get("date_archive"),
+        list(data.get("pivots_locaux") or []),
+        list(data.get("pivots_aide") or []),
     )
 
 

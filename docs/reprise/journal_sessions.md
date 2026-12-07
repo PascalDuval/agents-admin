@@ -205,3 +205,27 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
 - Mesures : 2 passages sur les 10 questions et les conversations, plus C5 rejouée. Coût total de la séance ≈ 0,16 $ (dont 0,004 $ de recherches de diagnostic).
 - Retenu (2e passage) : JSON 10/10, source 9/10 (Q017, module B), 0 chiffre sans source, conversations conformes 4/5. Détail et points ouverts : `evals/relecture_J11.md`, section « Résultats du J13 ».
 - Le compteur « chiffres sans source » de `evals answers` compte désormais un chiffre comme sourcé s'il est dans un élément ou dans les fiches envoyées ; l'ancien compteur est conservé (`chiffres_hors_elements`).
+
+## J14 – 07/12 – Module D : outil Annuaire (guichet compétent)
+
+- Spec `docs/spec-module-D.md` commitée en premier. API interrogées avant de coder ; champs réels et constats notés dans `docs/donnees.md` (section « API Annuaire »), 14 réponses brutes dans `tests/fixtures/annuaire/`.
+- Constats :
+  - les champs `id_service_local`, `adresse`, `telephone` et `plage_ouverture` sont du JSON encodé en texte ;
+  - un code postal de Lyon ne donne l'arrondissement qu'avec `type=arrondissement-municipal` ;
+  - plusieurs guichets compétents par commune ;
+  - les fiches carte d'identité n'ont pas de pivot dans « Où s'adresser » ;
+  - le code de France Travail est `france_travail`.
+- Choix validés : mairie + lien ANTS pour la carte d'identité ; deux listes `pivots_locaux` / `pivots_aide` ; tri des guichets (commune d'abord, puis distance), 2 au plus ; arrondissement si code postal.
+- Code :
+  - ingestion (`pivots_locaux`, `pivots_aide`, nouvelles colonnes, table rechargée sans embeddings) ;
+  - `tools/annuaire.py` (communes, guichets, cache 7 j, horaires lisibles, demandes libres -> pivot, CLI) ;
+  - `agent/ou_aller.py` (repérage de « où aller » et de la commune, choix du pivot, bloc construit par le code) ;
+  - question de commune (texte libre, ou liste si plusieurs communes) ; option `--commune`.
+- Certificats : Python refusait le TLS de ce poste (« UnknownIssuer ») ; l'outil utilise `truststore` (magasin Windows).
+- Corrections faites pendant la mesure :
+  - code postal suivi d'une virgule ou d'un point non repéré ;
+  - F11616 (feuille de soins) n'a que le pivot `msa` : quand une fiche ne donne que le régime agricole, le guichet du régime général cité dans « Où s'adresser » est utilisé ;
+  - description des téléphones gardée (« 0 969 32 52 52 : pour les étudiants »).
+- Tests : 349 verts.
+- Mesure : 6/6 cas conformes (`evals/rapports/2026-12-07_1103_conversations.md`) ; 4 guichets comparés aux pages de l'annuaire : adresses et horaires identiques. Coût de la séance ≈ 0,06 $ (Mistral ; API Annuaire gratuites).
+- Point ouvert : la mairie de la commune n'est pas forcément habilitée pour les cartes d'identité (l'annuaire ne le dit pas) ; le lien ANTS est affiché.

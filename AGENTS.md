@@ -26,6 +26,7 @@ Agent conversationnel qui répond aux questions des particuliers sur les démarc
   - Vérifier les identifiants exacts des modèles sur docs.mistral.ai avant de les figer dans `config.py`
 - Clé API dans `.env`, variable `MISTRAL_API_KEY`, jamais commitée
 - Aucun autre fournisseur d'IA (ni OpenAI, ni Anthropic, ni modèle d'embedding tiers)
+- Outil Annuaire (module D) : `httpx` + `truststore` (certificats du système), API ouvertes geo.api.gouv.fr et api-lannuaire.service-public.gouv.fr, cache de 7 jours dans `data/cache/annuaire/`
 - API web : FastAPI (à partir de la semaine 4), qui sert aussi l'interface
 - Interface : PWA mobile d'abord (cible : téléphones Android avec Chrome), en HTML, CSS et JavaScript légers, sans framework lourd ; manifeste web + service worker pour l'installation et le hors-ligne
 - Tests : pytest
@@ -90,6 +91,8 @@ uv run python -m agent_admin.agent "question"           # répondre à une quest
 uv run python -m agent_admin.agent "question" --json    # objet complet ; --debug : fiches, contexte, coût ; --aidant
 uv run python -m agent_admin.agent --conversation      # conversation sur plusieurs tours (historique en mémoire)
 uv run python -m agent_admin.evals conversations --label "…"  # conversations scriptées (payant) -> evals/rapports/
+uv run python -m agent_admin.tools.annuaire "69003" mairie    # guichets compétents pour une commune (API gratuites)
+uv run python -m agent_admin.agent --commune "Nantua" "Où refaire ma carte d'identité ?"  # bloc « Où aller »
 uv run python -m agent_admin.evals retrieval --options rerank,titre_ideal  # option titre_ideal (désactivée par défaut, J12)
 ```
 
@@ -104,6 +107,13 @@ Accents dans le terminal : chaque ligne de commande appelle `console.use_utf8_ou
 - Mode aidant : la désignation de la personne aidée vient de la question (`agent/aidant.py`), pas du modèle.
 - Clarification (J13) : au plus 2 questions dans toute la conversation, une seule fois ; choix courts + « Je ne sais pas » (ajouté par le code). Questions ambiguës de test dans `evals/questions_J13_clarification.md`, jamais dans `questions.jsonl`.
 - L'historique de conversation (`Tour`) reste en mémoire ; rien n'est écrit sur disque.
+
+## Outil Annuaire (module D) : règles en place
+
+- Champs exacts des API dans `docs/donnees.md` (section « API Annuaire ») : ne pas les deviner ; fixtures dans `tests/fixtures/annuaire/`.
+- Seule la commune est envoyée aux API ; la question n'est ni transmise ni journalisée. Les tests n'appellent jamais les API (fausses API sur les fixtures) ; le test réel est marqué `integration`.
+- Le bloc « Où aller » (adresses, horaires) est construit par le code depuis l'Annuaire, jamais par le modèle ; le code pivot vient des données de la fiche (`pivots_locaux`, `pivots_aide`) ou d'une règle du code.
+- Codes pivot réels : `france_travail` (pas `pole_emploi`), `sip`, `maison_handicapees`… (liste dans l'API de compétence).
 
 ## Méthode de travail
 

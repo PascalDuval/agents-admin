@@ -12,6 +12,10 @@ CREATE TABLE IF NOT EXISTS fiches (
   date_archive  date
 );
 
+-- J14 : codes pivot de l'Annuaire (« Où s'adresser » et « Qui peut m'aider »)
+ALTER TABLE fiches ADD COLUMN IF NOT EXISTS pivots_locaux text[] NOT NULL DEFAULT '{}';
+ALTER TABLE fiches ADD COLUMN IF NOT EXISTS pivots_aide   text[] NOT NULL DEFAULT '{}';
+
 CREATE TABLE IF NOT EXISTS chunks (
   id         text PRIMARY KEY,          -- F1341#0007
   fiche_id   text NOT NULL REFERENCES fiches(id) ON DELETE CASCADE,

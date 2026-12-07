@@ -23,7 +23,7 @@ def test_serialized_keys_follow_the_spec(xml_bytes) -> None:
     assert set(data) == {
         "id", "type", "titre", "url", "date_maj", "date_modif_importante", "description",
         "theme", "fil_ariane", "avertissements", "services_en_ligne", "references",
-        "liens_internes", "corps", "source",
+        "liens_internes", "corps", "source", "pivots_locaux", "pivots_aide",
     }
     assert set(data["corps"][0]) == {"type", "titre", "texte", "condition", "enfants"}
     assert set(data["source"]) == {"fichier", "archive", "date_archive"}

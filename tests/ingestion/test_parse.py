@@ -199,3 +199,22 @@ def test_complement_and_fragment_keep_case_titles() -> None:
     assert (complement.type, complement.titre) == ("encadre", "En savoir plus si vous percevez le RSA")
     assert [(n.type, n.titre, n.texte) for n in complement.enfants] == [("cas", "Vous vivez seul", "100 €")]
     assert (cas_fragment.type, cas_fragment.titre, cas_fragment.texte) == ("cas", "Vous êtes en couple", "150 €")
+
+
+# --- Codes pivot (J14) ------------------------------------------------------------
+
+def test_f1341_pivot_is_help_only(xml_bytes) -> None:
+    fiche = parse_fiche(xml_bytes("F1341.xml"), "F1341.xml")
+    assert fiche.pivots_locaux == [] and fiche.pivots_aide == ["france_services"]
+
+
+def test_pivots_from_where_to_go_are_deduplicated_in_order() -> None:
+    xml = """<Publication ID="F9" type="Fiche Question-réponse conditionnée" xmlns:dc="http://purl.org/dc/elements/1.1/">
+      <dc:title>Aide</dc:title><dc:date>modified 2026-01-02</dc:date>
+      <OuSAdresser type="Local personnalisé sur SP"><Titre>Caf</Titre><PivotLocal>caf</PivotLocal></OuSAdresser>
+      <OuSAdresser type="Local personnalisé sur SP"><Titre>MSA</Titre><PivotLocal>msa</PivotLocal></OuSAdresser>
+      <OuSAdresser type="Local personnalisé sur SP"><Titre>Caf</Titre><PivotLocal>caf</PivotLocal></OuSAdresser>
+      <QuiPeutMAider><Titre>France Services</Titre><PivotLocal>france_services</PivotLocal></QuiPeutMAider>
+    </Publication>""".encode()
+    fiche = parse_fiche(xml, "F9.xml")
+    assert fiche.pivots_locaux == ["caf", "msa"] and fiche.pivots_aide == ["france_services"]

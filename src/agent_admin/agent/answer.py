@@ -15,7 +15,10 @@ from agent_admin.agent.aidant import find_aided_person
 from agent_admin.agent.context import BUDGET_WORDS, Context, FicheMaterial, build_context, words
 from agent_admin.agent.models import (ANSWER_TYPES, UNKNOWN_CHOICE, Answer, ClarifyQuestion, Lead, Sourced,
                                       SourceInfo, Tour)
+from agent_admin.agent.ou_aller import (COMMUNE_QUESTION, WHICH_COMMUNE_QUESTION, OuAller, asks_where,
+                                       choose_pivot, commune_in_question, find_guichets, resolve_commune)
 from agent_admin.agent.prompts import SYSTEM_PROMPT, user_message
+from agent_admin.tools.annuaire import Commune, Guichet, guichets_competents, trouver_communes
 from agent_admin.agent.verify import is_deadline, split_sentences, unverified_figures
 from agent_admin.index.models import Chunk, SearchResult
 from agent_admin.index.reformulate import Reformulation
@@ -278,7 +281,9 @@ def search_question(question: str, historique: Sequence[Tour]) -> str | None:
     pending = historique[-1] if historique and historique[-1].kind == "clarification" else None
     if pending is None:
         return question
-    informative = [c for c in pending.choices if not is_unknown(c)]
+    kinds = [q.kind for q in pending.answer.questions]
+    informative = [c for i, c in enumerate(pending.choices)
+                   if not is_unknown(c) and (kinds[i] if i < len(kinds) else "choix") == "choix"]
     if not informative and pending.search is not None:
         return None
     return f"{pending.question} – {', '.join(informative)}" if informative else pending.question
@@ -293,6 +298,33 @@ def _previous_exchanges(historique: Sequence[Tour]) -> list[tuple[str, str]]:
     """Questions et réponses courtes des tours terminés (les 2 derniers), pour la suite de la conversation."""
     done = [t for t in historique if t.kind != "clarification"]
     return [(t.question, t.answer.short_answer or t.answer.orientation or "") for t in done[-2:]]
+
+
+def load_pivots(fiche_id: str, connect: Callable[[], Any]) -> tuple[list[str], list[str]]:
+    """Codes pivot de la fiche (« Où s'adresser », puis « Qui peut m'aider »), lus en base."""
+    with connect() as conn:
+        row = conn.execute("SELECT pivots_locaux, pivots_aide FROM fiches WHERE id = %s", (fiche_id,)).fetchone()
+    return (list(row[0] or []), list(row[1] or [])) if row else ([], [])
+
+
+def _commune_clarification(question: ClarifyQuestion, debug: dict[str, Any], urgence: str | None) -> Answer:
+    return Answer(kind="clarification", short_answer="", main_source="", urgence=urgence, questions=[question],
+                  debug=debug)
+
+
+def _commune_from_choice(tour: Tour) -> tuple[Commune | None, str]:
+    """Commune choisie après une clarification de commune : (commune choisie dans la liste, saisie libre)."""
+    question = tour.answer.questions[0] if tour.answer.questions else None
+    reply = tour.choices[0].strip() if tour.choices else ""
+    if question is None or question.kind not in ("commune", "commune_choix") or is_unknown(reply):
+        return None, ""
+    if question.kind == "commune_choix":
+        if reply in question.choices and question.choices.index(reply) < len(question.values):
+            index = question.choices.index(reply)
+            name, _, dept = reply.rpartition(" (")
+            return Commune(code=question.values[index], nom=name, departement=dept.rstrip(")")), ""
+        return None, reply  # réponse libre à la place d'un choix
+    return None, reply
 
 
 def _materials(results: Sequence[SearchResult], connect: Callable[[], Any]) -> list[FicheMaterial]:
@@ -317,16 +349,41 @@ def _call_model(messages: list[dict[str, str]], chat_fn: Callable[..., ChatResul
     raise AssertionError("inatteignable")
 
 
+def _ou_aller(question: str, answer: Answer, communes: Sequence[Commune], message: str, wanted: bool,
+              main_id: str, main_title: str, connect: Callable[[], Any],
+              guichets_fn: Callable[..., list[Guichet]],
+              pivots_fn: Callable[[str, Callable[[], Any]], tuple[list[str], list[str]]]) -> OuAller | None:
+    """Bloc « Où aller » : seulement si une commune est connue et que l'usager demande où aller (ou que la
+    réponse a un « Où s'adresser ») ; un message clair si la commune est introuvable."""
+    if message and not communes:
+        return OuAller(message=message)
+    if len(communes) != 1 or not (wanted or answer.where is not None):
+        return None
+    locaux, aide = pivots_fn(main_id, connect)
+    pivot, note = choose_pivot(question, locaux, aide, answer.where.text if answer.where else "", main_title)
+    result = find_guichets(communes[0], pivot, guichets_fn)
+    result.note = note if result.pivot == pivot else ""
+    return result
+
+
 def answer_question(question: str, *, historique: Sequence[Tour] = (), aidant: bool = False,
                     model: str = config.MODEL_ANSWER,
                     reasoning_effort: str | None = config.ANSWER_REASONING_EFFORT,
                     search_fn: Callable[..., tuple[Reformulation, list[SearchResult]]] = search,
                     chat_fn: Callable[..., ChatResult] = llm.chat_result,
-                    connect: Callable[[], Any] = db.connect) -> Answer:
+                    connect: Callable[[], Any] = db.connect,
+                    commune: str | None = None,
+                    communes_fn: Callable[[str], list[Commune]] = trouver_communes,
+                    guichets_fn: Callable[..., list[Guichet]] = guichets_competents,
+                    pivots_fn: Callable[[str, Callable[[], Any]], tuple[list[str], list[str]]] = load_pivots,
+                    ) -> Answer:
     """Répond à une question à partir des fiches : urgence d'abord, puis recherche et modèle.
 
     ``historique`` : tours précédents, en mémoire seulement. Au tour qui suit une clarification, ``question``
     est la question d'origine et le dernier tour porte les choix de l'usager ; le modèle doit alors répondre.
+
+    ``commune`` (ou une commune écrite dans la question) : le code ajoute le bloc « Où aller » avec les guichets
+    compétents de l'Annuaire. Si l'usager demande où aller sans commune, le code la lui demande (J14).
     """
     pending = historique[-1] if historique and historique[-1].kind == "clarification" else None
     asked = sum(len(t.answer.questions) for t in historique if t.kind == "clarification")
@@ -343,6 +400,30 @@ def answer_question(question: str, *, historique: Sequence[Tour] = (), aidant: b
         reformulation = replace(reformulation, pour_un_proche=True)
     if not results or reformulation.aucune_pertinente is True:
         return _orientation(urgence)
+
+    # --- Commune de l'usager (J14) : jamais envoyée au modèle, seulement aux API de l'Annuaire.
+    where_asked = asks_where(question)
+    chosen, commune_text = (_commune_from_choice(pending) if pending else (None, ""))
+    declined = bool(pending and pending.answer.questions and pending.answer.questions[0].kind
+                    in ("commune", "commune_choix") and not chosen and not commune_text)
+    if not declined:
+        commune_text = commune_text or (commune or "").strip() or (commune_in_question(question) or "")
+    communes: list[Commune] = [chosen] if chosen else []
+    commune_message = ("Sans votre commune, je ne peux pas trouver le guichet. Vous pouvez le chercher sur "
+                       "https://lannuaire.service-public.gouv.fr/") if declined else ""
+    early_debug = {"recherche": (reformulation, list(results))}
+    if not chosen and commune_text:
+        communes, commune_message = resolve_commune(commune_text, communes_fn)
+        if len(communes) > 1:
+            if asked < MAX_QUESTIONS:
+                return _commune_clarification(ClarifyQuestion(
+                    text=WHICH_COMMUNE_QUESTION, choices=[c.libelle for c in communes] + [UNKNOWN_CHOICE],
+                    kind="commune_choix", values=[c.code for c in communes]), early_debug, urgence)
+            commune_message = f"Plusieurs communes correspondent à « {commune_text} » : précisez le code postal."
+            communes = []
+    elif not chosen and not declined and where_asked and asked < MAX_QUESTIONS:
+        return _commune_clarification(ClarifyQuestion(text=COMMUNE_QUESTION, choices=[], kind="commune"),
+                                      early_debug, urgence)
 
     materials = _materials(results, connect)
     context: Context = build_context(materials, budget=BUDGET_WORDS)
@@ -404,9 +485,13 @@ def answer_question(question: str, *, historique: Sequence[Tour] = (), aidant: b
         return answer
     add_request_step(answer, main_id, materials[0].chunks)
     checked = check_citations(answer, context.blocks, [question, reformulation.question_corrigee])
+    ou_aller = _ou_aller(question, answer, communes, commune_message, where_asked or bool(commune),
+                         main_id, results[0].titre, connect, guichets_fn, pivots_fn)
     if checked is not answer:  # plus rien de vérifié : orientation générique
         checked.debug = debug
+        checked.ou_aller = ou_aller
         return checked
+    answer.ou_aller = ou_aller
 
     infos = {m.result.fiche_id: SourceInfo(fiche_id=m.result.fiche_id, title=m.result.titre,
                                            url=m.result.url, date_maj=m.result.date_maj)
