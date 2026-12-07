@@ -258,4 +258,19 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
 - Voix : pas d'envoi automatique après la dictée (l'usager vérifie, puis « Envoyer ») ; lecture débit 0,9.
 - Tests : pytest vert (`tests/web/test_pwa.py`) ; 54 tests JavaScript OK (`tests/web/test_app.html`, lancés dans
   Chrome sans interface) ; Node absent du poste, non imposé.
-- Reste à faire : les 8 essais du § 9 sur le téléphone de Pascal, captures dans `docs/captures/J17/`.
+- Essai sur Android (Honor 200) : le câble USB échoue (le téléphone n'affiche jamais la demande d'autorisation du
+  débogage) ; méthode retenue : Wi-Fi local (serveur `--host 0.0.0.0`, règle de pare-feu limitée au réseau privé,
+  option Chrome « Insecure origins treated as secure ») ; documentée dans le README.
+- Mesure (§ 9, téléphone de Pascal) : 8/8 conformes, captures dans `docs/captures/J17/` :
+  1. voix : dictée exacte, réponse F21089 en 8,6 s, lecture en voix française ;
+  2. aidant (Q026) : « Votre père peut demander l'Apa… », F10009 ;
+  3. tuile « Mes papiers » → « J'ai perdu mon passeport » → F21246 ;
+  4. carte grise → clarification en boutons → « Voiture » → F1050 ;
+  5. Nantua → bloc « Où aller », téléphone cliquable (composeur ouvert) ;
+  6. Q047 → bandeau d'urgence en tête, 17 ouvre le composeur, 114 ouvre les SMS ;
+  7. 4G lente (Chrome PC) : Load 2,16 s (< 3 s) ; la page pèse 39 Ko, les 939 Ko affichés venaient des extensions ;
+  8. Lighthouse Accessibilité 100/100 ; TalkBack lit la réponse dans l'ordre.
+- Réponses en 5,2 à 8,6 s ; journal du serveur sans question ni IP. Coût de la séance ≈ 0,04 $ (9 requêtes).
+- Points ouverts (texte de l'agent, pas l'interface) : en mode aidant, « selon votre département » au lieu de
+  « son département » ; passeport perdu : la réponse courte dit « en mairie ou en commissariat », l'étape 1
+  « en même temps que votre demande » (à vérifier sur F21246) ; pas de favicon (404, icônes prévues au J19).

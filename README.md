@@ -374,6 +374,10 @@ Le micro et la lecture exigent un contexte sécurisé : `localhost` ou HTTPS.
    - après l'essai : Ctrl+C, `Remove-NetFirewallRule -DisplayName "Mes demarches - essai J17 (port 8000)"`,
      et l'option de `chrome://flags` remise sur Disabled.
 
+Mesure J17 (Honor 200, Wi-Fi local) : 8/8 essais du § 9 conformes (voix, aidant, tuile, clarification, Où aller,
+urgence, 4G lente : 2,16 s, Lighthouse Accessibilité 100, TalkBack dans l'ordre) ; captures dans
+[docs/captures/J17/](docs/captures/J17/) ; coût ≈ 0,04 $.
+
 ## Documentation
 
 - [docs/donnees.md](docs/donnees.md) : format du flux DILA, champs utiles, pièges, découpage recommandé, contrôle manuel
