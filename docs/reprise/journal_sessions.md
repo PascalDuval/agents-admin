@@ -238,5 +238,5 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
 - Orientation : `agent/orientation.py` (liste fixe d'interlocuteurs, message « aucune fiche », France Services par l'Annuaire, avertissements fixes) ; bandeau d'urgence par cas ; « 24h/24 » n'est pas un délai.
 - Reliquats : Q007 corrigée ; contexte à 2 fiches développées et fiche « Comment faire si » lue dans l'ordre (Q029) ; requête de clarification en phrase naturelle (C5 corrigée) ; prompt C6 puis C7 (titres candidats retirés : 7 clarifications).
 - Tests : 378 verts.
-- Mesure finale : 94 % de bout en bout (référence 90 %), hors périmètre 5/5 aux contrôles automatiques, 0 chiffre sans source ; stabilité non atteinte (2 instables, top 5 94,8 %). Bilan et points ouverts : `evals/relecture_J11.md`, « Bilan du J15 ».
+- Mesure finale : 94 % de bout en bout (référence 90 %), hors périmètre 5/5 (contrôles automatiques et verdicts de Pascal), 0 chiffre sans source ; stabilité non atteinte (2 instables, top 5 94,8 %). Bilan et points ouverts : `evals/relecture_J11.md`, « Bilan du J15 ».
 - Coût de la séance ≈ 1,2 $ (dont ≈ 0,75 $ pour les trois passages e2e complets).

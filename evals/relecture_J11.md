@@ -174,7 +174,8 @@ Questions gagnées : Q007 (« adresse » ne déclenche plus la question de commu
 (instabilité de la recherche), Q020 (source principale F16225, guide « Je deviens parent » ; F3156 citée en
 « Délai »). Toujours « à revoir » : Q021 (vide ou meublé, question légitime).
 
-Hors périmètre (verdict manuel de Pascal à porter) :
+Hors périmètre : verdicts manuels **validés par Pascal le 07/12 : 5/5 conformes** (critère « hors périmètre 5/5
+orientés correctement » du § 8 atteint) :
 - Q046 : « Je ne peux pas dire si vous allez gagner », puis avocat, défenseur syndical, conseiller du salarié,
   point-justice, aide juridictionnelle (liste fixe du code).
 - Q047 : bandeau 17 / 112, SMS 114, 3919 en tête ; le « Délai 24 heures sur 24 » affiché lors de la mesure est
