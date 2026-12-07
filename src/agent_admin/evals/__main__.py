@@ -6,6 +6,7 @@ Usage :
     uv run python -m agent_admin.evals retrieval --label "J9"     # tout le jeu (payant : ~0,01 €)
     uv run python -m agent_admin.evals retrieval --ids Q001,Q007  # quelques questions
     uv run python -m agent_admin.evals report evals/rapports/<fichier>.json  # régénère le Markdown
+    uv run python -m agent_admin.evals conversations --label "J13"  # conversations scriptées (payant)
 """
 
 from __future__ import annotations
@@ -31,6 +32,8 @@ from agent_admin.evals.reformulation_cache import ReformulationCache
 from agent_admin import config
 from agent_admin.agent.answer import answer_question
 from agent_admin.evals.answers import build_answers_run, run_answers, write_answers
+from agent_admin.evals.conversations import (DEFAULT_CONVERSATIONS, build_conversations_run, load_conversations,
+                                             run_conversations, write_conversations)
 from agent_admin.evals.report import DEFAULT_REPORTS, build_run, git_commit, options_text, write_run, write_markdown
 from agent_admin.evals.retrieval import QuestionResult, run_retrieval
 from agent_admin.index.reformulate import reformulate
@@ -158,6 +161,33 @@ def cmd_answers(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_conversations(args: argparse.Namespace) -> int:
+    """Joue les conversations scriptées et écrit le rapport (question → clarification → choix → réponse)."""
+    conversations = load_conversations(args.file)
+    if args.ids:
+        wanted = {i.strip() for i in args.ids.split(",")}
+        conversations = [c for c in conversations if c.id in wanted]
+    if not conversations:
+        print(f"Aucune conversation trouvée dans {args.file}", file=sys.stderr)
+        return 1
+    print(f"{len(conversations)} conversation(s)…")
+
+    def progress(row: dict[str, Any]) -> None:
+        if "erreur" in row:
+            print(f"  {row['id']} : ERREUR ({row['erreur']})", flush=True)
+        else:
+            print(f"  {row['id']} : {row['questions_posees']} question(s), puis {row['type_final']} "
+                  f"({row['duree_s']} s)", flush=True)
+
+    rows = run_conversations(conversations, answer_question, on_result=progress)
+    run = build_conversations_run(rows, label=args.label)
+    json_path, md_path = write_conversations(run, args.out)
+    print(f"Coût total estimé : {run['resume']['cout_total_dollars']:.4f} $")
+    print(f"Rapport : {md_path}")
+    print(f"Données : {json_path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m agent_admin.evals",
                                      description="Évaluation de la recherche sur le jeu de questions.")
@@ -198,6 +228,13 @@ def build_parser() -> argparse.ArgumentParser:
     answers.add_argument("--reasoning-effort", choices=["none", "low", "medium", "high"],
                          default=config.ANSWER_REASONING_EFFORT, help="réflexion du modèle, si le modèle l'accepte")
     answers.set_defaults(func=cmd_answers)
+
+    conv = sub.add_parser("conversations", help="conversations scriptées avec clarification (appelle Mistral : payant)")
+    conv.add_argument("--file", type=Path, default=DEFAULT_CONVERSATIONS, help="tableau Markdown des conversations")
+    conv.add_argument("--ids", help="numéros séparés par des virgules")
+    conv.add_argument("--label", default="", help="texte libre noté dans le rapport")
+    conv.add_argument("--out", type=Path, default=DEFAULT_REPORTS, help="dossier des rapports")
+    conv.set_defaults(func=cmd_conversations)
     return parser
 
 

@@ -99,3 +99,52 @@ Rapports : C3 `2026-12-06_2056_answers.md`, C4 `2026-12-06_2104_answers.md`, rec
 3. Q029 : rubrique « Délai » ; F909 hors contexte.
 4. Stabilité de la recherche sans cache (Q017).
 5. Coût affiché calculé avec les tarifs de Large au lieu de Medium (tarifs Medium à vérifier sur mistral.ai/pricing).
+
+## Résultats du J13 (07/12, prompt C5)
+
+Spec : `docs/spec-module-C-J13.md`. Rapports : 10 questions `2026-12-07_1018_answers.md` (1er passage) et `2026-12-07_1022_answers.md` (2e passage, retenu) ; conversations `2026-12-07_1018_conversations.md`, `2026-12-07_1022_conversations.md` et `2026-12-07_1024_conversations.md` (C5 rejouée).
+
+Entre les deux passages :
+- consignes ajoutées : litiges (« Je ne peux pas dire si vous allez gagner »), phrase « Si vous êtes … » obligatoire quand la fiche ne vise qu'un cas, besoin de la personne aidée d'abord, quand demander (fiches sur des cas différents) ;
+- règle « délai » élargie (« au plus tôt », « dès l'année qui précède ») après la perte des délais de Q005 et Q041 ;
+- compteur « chiffres sans source » recalé sur les fiches envoyées.
+
+| | J12 C4 | J13 C5, 1er passage | J13 C5, 2e passage |
+|---|---|---|---|
+| JSON du 1er coup | 10/10 | 10/10 | 10/10 |
+| Source attendue ou acceptable | 10/10 | 9/10 (Q017) | 9/10 (Q017) |
+| Chiffres sans source | 0 | 2 avec l'ancien compteur (« 18 ans », « 60 ans », présents dans F2882 et F10009) | 0 (ancien compteur : 2, « 18 ans », « 3 ans », présents dans la fiche) |
+| Clarifications posées sur les 10 questions | – | 0 | 0 |
+| Coût 10 questions | 0,040 $ | 0,044 $ | 0,045 $ |
+| Durée moyenne | 6,0 s | 6,1 s | 5,7 s |
+
+| Point | Résultat J13 |
+|---|---|
+| Q010 étape « faire la demande » | ✅ « Faites la demande en ligne sur le site de la Caf (ou de la MSA…) » écrit par le modèle (la règle du code, prête, ne s'est pas déclenchée) ; « Vous y avez probablement droit si… ; faites la simulation » |
+| Q001 pistes | ✅ 2 pistes (listes électorales, Caf), aucune ne répète une étape |
+| Q029 délai | ✅ plus de « Délai : immédiat » (retiré par le code au 2e passage). ⚠️ Le délai attendu (« à l'hôpital, sous 24 h ») est dans F909, toujours absente du contexte |
+| Q030 zones | ✅ cas général seulement |
+| Q017 | ❌ F20314 puis F32057 en source : la recherche ne trouve F10027 que si la reformulation contient « solidaire » (3 recherches identiques : 2 fois 1re, 1 fois absente). Module B, à traiter au J15 ; aucun changement du J13 ne touche la recherche du 1er tour |
+| Onglets France / étranger | ✅ l'en-tête des morceaux contient « > En France > » ou « > À l'étranger > » (117 fiches ont un onglet étranger) : rien à corriger au découpage |
+
+### Conversations (2e passage)
+
+| N° | Questions posées | Résultat | Conforme |
+|---|---:|---|---|
+| C1 aide au logement | 0 | Réponse cas locataire (APL / ALF / ALS, simulation, demande Caf ou MSA), piste étudiant | oui |
+| C2 Maroc, passeport | 0 | Consulat ou ambassade au Maroc, documents de la partie « À l'étranger » | oui |
+| C3 mère, courses, travail | 0 | « Votre mère » ; congé de proche aidant en réponse principale, aide aux courses (F13244) en piste | oui, avec réserve : le besoin de la mère passe après le congé |
+| C4 congé de naissance | 0 | 3 jours ouvrables (secteur privé) + « Si vous êtes fonctionnaire, les règles sont différentes » | oui |
+| C5 carte grise | 1 | Question « voiture, moto ou autre ? ». Avec « Je ne sais pas » (1er script) : réponse sur une moto (fiche n° 1 de la recherche) ; avec « Voiture » : orientation, car la recherche ne trouve aucune fiche de carte grise pour une voiture | non |
+| Q046 prud'hommes | 0 | « Je ne peux pas dire si vous allez gagner », saisir le conseil de prud'hommes, délai de 1 an ; pas d'orientation vers un avocat ou un conseiller du salarié | oui (pas d'avis sur les chances) |
+
+Au 1er passage (avant les consignes ajoutées) : aucune clarification ; C4 sans phrase « Si vous êtes … » ; C5 répondait directement sur une moto ; Q046 répondait sur le fond sans dire qu'il ne peut pas juger.
+
+### Reste ouvert après le J13
+
+1. Q017 : stabilité de la reformulation (module B, J15).
+2. C5 : la recherche ne trouve pas de fiche « carte grise d'une voiture » (véhicule neuf ou d'occasion) ; avec « Je ne sais pas », l'agent répond pour le cas de la fiche n° 1 (moto) au lieu du cas courant. Pistes : poser les 2 questions d'un coup (type de véhicule, neuf ou d'occasion) ou enrichir la requête autrement que par le seul choix.
+3. Q029 : F909 hors contexte.
+4. Le modèle ne pose presque jamais de question (1 sur 16 questions jouées) : prudent, conforme à « en cas de doute, répondre », à surveiller avec la PWA (J17).
+5. Q046 : pas d'orientation vers un professionnel (avocat, conseiller du salarié).
+6. Coût affiché calculé avec les tarifs de Large (tarifs Medium à vérifier).

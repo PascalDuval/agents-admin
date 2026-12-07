@@ -88,6 +88,8 @@ uv run python -m agent_admin.evals report <fichier.json>  # régénérer un rapp
 uv run python -m agent_admin.evals answers --ids Q001,Q026 --label "…"  # réponses de l'agent (payant) -> evals/rapports/
 uv run python -m agent_admin.agent "question"           # répondre à une question (réponse lisible, sources)
 uv run python -m agent_admin.agent "question" --json    # objet complet ; --debug : fiches, contexte, coût ; --aidant
+uv run python -m agent_admin.agent --conversation      # conversation sur plusieurs tours (historique en mémoire)
+uv run python -m agent_admin.evals conversations --label "…"  # conversations scriptées (payant) -> evals/rapports/
 uv run python -m agent_admin.evals retrieval --options rerank,titre_ideal  # option titre_ideal (désactivée par défaut, J12)
 ```
 
@@ -97,9 +99,11 @@ Accents dans le terminal : chaque ligne de commande appelle `console.use_utf8_ou
 
 ## Agent (module C) : règles en place
 
-- Prompt versionné dans `agent/prompts.py` (`PROMPT_VERSION`, C4 au J12) ; toute modification du prompt change la version et se mesure avec `evals answers` sur les 10 questions du J11.
+- Prompt versionné dans `agent/prompts.py` (`PROMPT_VERSION`, C5 au J13) ; toute modification du prompt change la version et se mesure avec `evals answers` sur les 10 questions du J11.
 - Les chiffres (montants, %, durées) de chaque élément sont vérifiés contre la fiche citée (`agent/verify.py`) ; les titres, URL et dates des sources viennent de la base, jamais du modèle.
 - Mode aidant : la désignation de la personne aidée vient de la question (`agent/aidant.py`), pas du modèle.
+- Clarification (J13) : au plus 2 questions dans toute la conversation, une seule fois ; choix courts + « Je ne sais pas » (ajouté par le code). Questions ambiguës de test dans `evals/questions_J13_clarification.md`, jamais dans `questions.jsonl`.
+- L'historique de conversation (`Tour`) reste en mémoire ; rien n'est écrit sur disque.
 
 ## Méthode de travail
 

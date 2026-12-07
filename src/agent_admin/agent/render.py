@@ -36,6 +36,8 @@ def render_text(answer: Answer) -> str:
         lines += [answer.urgence, ""]
     if answer.kind == "orientation":
         lines.append(answer.orientation or "")
+    elif answer.kind == "clarification":
+        lines += render_questions(answer)
     else:
         lines.append(answer.short_answer)
         numbered = [f"{i}. {_sourced(s)}" for i, s in enumerate(answer.steps, start=1)]
@@ -52,6 +54,15 @@ def render_text(answer: Answer) -> str:
     lines += _sources(answer)
     lines += ["", MENTION_IA]
     return "\n".join(lines) + "\n"
+
+
+def render_questions(answer: Answer) -> list[str]:
+    """Questions de clarification et leurs choix numérotés (« Je ne sais pas » en dernier)."""
+    lines = ["Pour bien vous répondre, j'ai besoin d'une précision :"]
+    for question in answer.questions:
+        lines += ["", question.text]
+        lines += [f"  {i}. {choice}" for i, choice in enumerate(question.choices, start=1)]
+    return lines
 
 
 def _sources(answer: Answer) -> list[str]:
@@ -77,7 +88,7 @@ def render_debug(answer: Answer) -> str:
     lines = ["--- débogage ---"]
     lines += [f"Fiche {f['id']} : {f['titre']}" for f in debug.get("fiches", [])]
     lines.append(f"Mots de contexte : {debug.get('mots_contexte', 0)}")
-    lines.append(f"Durée recherche : {debug.get('duree_recherche_s', 0)} s · Mistral Large : "
+    lines.append(f"Durée recherche : {debug.get('duree_recherche_s', 0)} s · modèle : "
                  f"{debug.get('duree_modele_s', 0)} s · appels : {debug.get('appels_modele', 0)}")
     lines.append(f"Tokens : {debug.get('tokens_entree', 0)} en entrée, {debug.get('tokens_sortie', 0)} en sortie")
     lines.append(f"Coût du modèle de réponse : {debug.get('cout_modele_dollars', 0):.6f} $")

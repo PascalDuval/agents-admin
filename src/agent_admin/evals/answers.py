@@ -11,11 +11,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from agent_admin.agent.models import Answer
+from agent_admin.agent.models import UNKNOWN_CHOICE, Answer, Tour
 from agent_admin import config
 from agent_admin.agent.answer import MAX_TOKENS, TIMEOUT_SECONDS
 from agent_admin.agent.prompts import PROMPT_VERSION
 from agent_admin.agent.render import render_text
+from agent_admin.agent.verify import unverified_figures
 from agent_admin.evals.dataset import Question
 from agent_admin.evals.report import EMBED_COST, RERANK_COST, REFORMULATION_COST, git_commit
 
@@ -50,7 +51,10 @@ def check_answer(question: Question, answer: Answer, seconds: float, search_cost
     model_called = answer.kind != "orientation" or bool(answer.warnings)
     sourced_texts = [item.text for item in answer.steps + answer.documents + answer.to_know + answer.leads]
     sourced_texts += [x.text for x in (answer.cost, answer.delay, answer.where) if x is not None]
-    unsourced = unsourced_figures(answer.short_answer, sourced_texts)
+    outside_elements = unsourced_figures(answer.short_answer, sourced_texts)
+    # J13 : un chiffre de la réponse courte est sourcé s'il figure dans un élément ou dans les fiches envoyées
+    # au modèle (le contrôle des citations du J12 l'a déjà vérifié contre les fiches citées).
+    unsourced = unverified_figures(answer.short_answer, [*sourced_texts, answer.debug.get("contexte", "")])
     return {
         "id": question.id,
         "question": question.question,
@@ -65,6 +69,7 @@ def check_answer(question: Question, answer: Answer, seconds: float, search_cost
         "elements_non_verifies": answer.unverified_count,
         "chiffres_sans_source": len(unsourced),
         "chiffres_sans_source_detail": unsourced,
+        "chiffres_hors_elements": outside_elements,  # ancien contrôle (J11) : texte des éléments seulement
         "chiffres_bruts": len(DIGITS.findall(answer.short_answer + " " + (answer.orientation or ""))),
         "pistes": len(answer.leads),
         "avertissements": answer.warnings,
@@ -91,7 +96,18 @@ def run_answers(questions: Sequence[Question], answer_fn: Callable[[str], Answer
         start = time.perf_counter()
         try:
             answer = answer_fn(question.question)
+            clarification: Answer | None = None
+            if answer.kind == "clarification":  # J13 : l'éval répond « Je ne sais pas » pour obtenir la réponse
+                clarification = answer
+                tour = Tour(question=question.question, answer=answer,
+                            choices=[UNKNOWN_CHOICE] * len(answer.questions), search=answer.debug.get("recherche"))
+                answer = answer_fn(question.question, historique=[tour])
             row = check_answer(question, answer, time.perf_counter() - start)
+            row["clarification"] = [q.text for q in clarification.questions] if clarification else []
+            if clarification:
+                extra = clarification.debug.get("cout_modele_dollars", 0.0)
+                row["cout_modele_dollars"] = round(row["cout_modele_dollars"] + extra, 6)
+                row["cout_estime_dollars"] = round(row["cout_estime_dollars"] + extra, 6)
         except Exception as error:  # noqa: BLE001 - on note l'erreur et on continue
             row = {"id": question.id, "question": question.question, "type": question.type,
                    "erreur": f"{type(error).__name__}: {error}",
@@ -113,6 +129,7 @@ def summary(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
         "source_attendue_ou_acceptable": sum(r["verdict_source"] in ("attendue", "acceptable") for r in ok),
         "chiffres_sans_source": sum(r["chiffres_sans_source"] for r in ok),
         "elements_non_verifies": sum(r.get("elements_non_verifies", 0) for r in ok),
+        "clarifications": sum(bool(r.get("clarification")) for r in ok),
         "cout_total_dollars": round(sum(r.get("cout_estime_dollars", 0.0) for r in rows), 6),
         "duree_moyenne_s": round(sum(r["duree_s"] for r in ok) / len(ok), 2) if ok else 0.0,
     }
@@ -148,6 +165,7 @@ def render_answers_md(run: dict[str, Any]) -> str:
         f"- Source principale attendue ou acceptable : {s['source_attendue_ou_acceptable']}/{s['n']} (objectif : 8/10)",
         f"- Chiffres sans source : {s['chiffres_sans_source']} (objectif : 0)",
         f"- Éléments retirés car un chiffre est absent de la fiche citée : {s.get('elements_non_verifies', 0)}",
+        f"- Questions de clarification posées (l'évaluation répond « Je ne sais pas ») : {s.get('clarifications', 0)}",
         f"- Coût total estimé : {s['cout_total_dollars']:.4f} $ (objectif : < 0,10 $)",
         f"- Durée moyenne : {s['duree_moyenne_s']:.1f} s · erreurs : {s['erreurs']}", "",
         "## Tableau", "",
@@ -171,6 +189,8 @@ def render_answers_md(run: dict[str, Any]) -> str:
         if "erreur" in r:
             lines += [f"Erreur : {r['erreur']}", ""]
             continue
+        if r.get("clarification"):
+            lines += ["Clarification demandée : " + " / ".join(r["clarification"]) + " → « Je ne sais pas »", ""]
         lines += [r["texte"], f"Fiches attendues : {', '.join(r['fiches_attendues']) or '–'} · "
                               f"acceptables : {', '.join(r['fiches_acceptables']) or '–'}",
                   "Notes : ______", ""]

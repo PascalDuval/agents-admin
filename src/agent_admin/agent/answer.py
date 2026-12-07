@@ -13,10 +13,11 @@ from agent_admin import config, db, llm
 from agent_admin.llm import ChatResult
 from agent_admin.agent.aidant import find_aided_person
 from agent_admin.agent.context import BUDGET_WORDS, Context, FicheMaterial, build_context, words
-from agent_admin.agent.models import ANSWER_TYPES, Answer, Lead, Sourced, SourceInfo
+from agent_admin.agent.models import (ANSWER_TYPES, UNKNOWN_CHOICE, Answer, ClarifyQuestion, Lead, Sourced,
+                                      SourceInfo, Tour)
 from agent_admin.agent.prompts import SYSTEM_PROMPT, user_message
-from agent_admin.agent.verify import split_sentences, unverified_figures
-from agent_admin.index.models import SearchResult
+from agent_admin.agent.verify import is_deadline, split_sentences, unverified_figures
+from agent_admin.index.models import Chunk, SearchResult
 from agent_admin.index.reformulate import Reformulation
 from agent_admin.index.search import load_descriptions, load_fiche_chunks, search
 
@@ -28,6 +29,10 @@ MAX_LEADS = 3
 MAX_TO_KNOW = 1
 MAX_DOCUMENTS = 10
 MAX_SHORT_SENTENCES = 2
+MAX_QUESTIONS = 2  # questions de clarification, sur toute la conversation
+MIN_CHOICES, MAX_CHOICES = 2, 4  # choix proposés, sans compter « Je ne sais pas »
+MAX_QUESTION_WORDS = 15
+REQUEST_ROOTS = ("demand", "depos", "dossier", "formulaire")  # une étape qui dit comment faire la demande
 
 URGENCE_TEXTE = (
     "En cas d'urgence : 17 (police), 112 (urgences européennes), SMS au 114 (personnes sourdes ou malentendantes), "
@@ -109,15 +114,53 @@ class _Checker:
         return kept[:MAX_LEADS]
 
 
-def parse_answer(content: str, allowed: Sequence[str], fallback_source: str) -> Answer:
-    """Lit et contrôle la réponse du modèle ; lève ValueError si elle n'a pas la bonne forme."""
+def is_unknown(choice: str) -> bool:
+    """Vrai pour « Je ne sais pas » et ses variantes : la réponse n'apporte rien à la recherche."""
+    plain = _normalize(choice).strip(" .!?")
+    return plain in {"je ne sais pas", "je sais pas", "ne sais pas", "sais pas", "aucune idee", "?", ""}
+
+
+def parse_questions(items: Any, warnings: list[str]) -> list[ClarifyQuestion]:
+    """1 ou 2 questions, chacune avec 2 à 4 choix ; « Je ne sais pas » est ajouté par le code."""
+    if not isinstance(items, list) or not items:
+        raise ValueError("type « clarification » sans questions")
+    if len(items) > MAX_QUESTIONS:
+        raise ValueError(f"{len(items)} questions : {MAX_QUESTIONS} au plus")
+    questions: list[ClarifyQuestion] = []
+    for item in items:
+        text = item.get("question") if isinstance(item, dict) else None
+        choices = item.get("choix") if isinstance(item, dict) else None
+        if not isinstance(text, str) or not text.strip() or not isinstance(choices, list):
+            raise ValueError("question de clarification : « question » et « choix » sont obligatoires")
+        kept = [c.strip() for c in choices if isinstance(c, str) and c.strip() and not is_unknown(c)]
+        if not MIN_CHOICES <= len(kept) <= MAX_CHOICES:
+            raise ValueError(f"question de clarification : {MIN_CHOICES} à {MAX_CHOICES} choix attendus")
+        if len(text.split()) >= MAX_QUESTION_WORDS:
+            warnings.append(f"question de clarification de {len(text.split())} mots")
+        questions.append(ClarifyQuestion(text=text.strip(), choices=[*kept, UNKNOWN_CHOICE]))
+    return questions
+
+
+def parse_answer(content: str, allowed: Sequence[str], fallback_source: str,
+                 allow_clarification: bool = True) -> Answer:
+    """Lit et contrôle la réponse du modèle ; lève ValueError si elle n'a pas la bonne forme.
+
+    Une clarification n'est acceptée que si ``allow_clarification`` est vrai (une seule par conversation).
+    """
     data = json.loads(content)
     if not isinstance(data, dict):
         raise ValueError("la réponse n'est pas un objet JSON")
     kind = data.get("type")
     if kind not in ANSWER_TYPES:
-        raise ValueError("type doit valoir « reponse » ou « orientation »")
+        raise ValueError("type doit valoir « reponse », « orientation » ou « clarification »")
     warnings: list[str] = []
+    if kind == "clarification":
+        if not allow_clarification:
+            raise ValueError("tu as déjà posé tes questions : ne pose plus de question, réponds maintenant "
+                             "(type « reponse »), pour le cas le plus courant si l'usager ne sait pas")
+        questions = parse_questions(data.get("questions"), warnings)
+        return Answer(kind=kind, short_answer="", main_source=fallback_source, questions=questions,
+                      warnings=warnings)
     if kind == "orientation":
         text = data.get("orientation")
         if not isinstance(text, str) or not text.strip():
@@ -153,6 +196,9 @@ def parse_answer(content: str, allowed: Sequence[str], fallback_source: str) -> 
         to_know=checker.sourced_list(data.get("a_savoir"), "a_savoir", MAX_TO_KNOW, warnings),
     )
     answer.removed_count = checker.removed
+    if answer.delay is not None and not is_deadline(answer.delay.text):
+        warnings.append(f"delai sans durée ni échéance (« {answer.delay.text} ») : rubrique retirée")
+        answer.delay = None
     if len(split_sentences(answer.short_answer)) > MAX_SHORT_SENTENCES:
         warnings.append(f"reponse_courte : plus de {MAX_SHORT_SENTENCES} phrases")
     answer.warnings = warnings
@@ -197,6 +243,58 @@ def check_citations(answer: Answer, blocks: dict[str, str], question_texts: Sequ
     return answer
 
 
+def request_service(chunks: Sequence[Chunk]) -> str | None:
+    """Titre du premier service en ligne de demande (téléservice « Demande… ») de la fiche, s'il existe."""
+    for chunk in chunks:
+        for service in chunk.services:
+            title = service.get("titre") if isinstance(service, dict) else None
+            if (isinstance(title, str) and service.get("type") == "Téléservice"
+                    and "demand" in _normalize(title)):
+                return title.strip()
+    return None
+
+
+def add_request_step(answer: Answer, main_id: str, chunks: Sequence[Chunk]) -> Answer:
+    """Règle du J13 : si la fiche principale a un service en ligne de demande et qu'aucune étape ne dit
+    comment faire la demande, ajoute l'étape « Faites la demande en ligne : … » avec sa source."""
+    if answer.kind != "reponse" or answer.main_source != main_id:
+        return answer
+    service = request_service(chunks)
+    if service is None:
+        return answer
+    if any(root in _normalize(step.text) for step in answer.steps for root in REQUEST_ROOTS):
+        return answer
+    step = Sourced(text=f"Faites la demande en ligne : « {service} ».", source=main_id)
+    answer.steps = [*answer.steps[:MAX_STEPS - 1], step]
+    answer.warnings.append("étape « faire la demande » ajoutée par le code (service en ligne de la fiche)")
+    return answer
+
+
+def search_question(question: str, historique: Sequence[Tour]) -> str | None:
+    """Question envoyée à la recherche : enrichie des choix de l'usager après une clarification.
+
+    Renvoie None quand la recherche du tour précédent peut être reprise telle quelle (l'usager ne sait pas).
+    """
+    pending = historique[-1] if historique and historique[-1].kind == "clarification" else None
+    if pending is None:
+        return question
+    informative = [c for c in pending.choices if not is_unknown(c)]
+    if not informative and pending.search is not None:
+        return None
+    return f"{pending.question} – {', '.join(informative)}" if informative else pending.question
+
+
+def _clarification_answers(tour: Tour) -> list[tuple[str, str]]:
+    return [(q.text, tour.choices[i] if i < len(tour.choices) else UNKNOWN_CHOICE)
+            for i, q in enumerate(tour.answer.questions)]
+
+
+def _previous_exchanges(historique: Sequence[Tour]) -> list[tuple[str, str]]:
+    """Questions et réponses courtes des tours terminés (les 2 derniers), pour la suite de la conversation."""
+    done = [t for t in historique if t.kind != "clarification"]
+    return [(t.question, t.answer.short_answer or t.answer.orientation or "") for t in done[-2:]]
+
+
 def _materials(results: Sequence[SearchResult], connect: Callable[[], Any]) -> list[FicheMaterial]:
     with connect() as conn:
         descriptions = load_descriptions(conn, [r.fiche_id for r in results])
@@ -219,15 +317,27 @@ def _call_model(messages: list[dict[str, str]], chat_fn: Callable[..., ChatResul
     raise AssertionError("inatteignable")
 
 
-def answer_question(question: str, *, aidant: bool = False, model: str = config.MODEL_ANSWER,
+def answer_question(question: str, *, historique: Sequence[Tour] = (), aidant: bool = False,
+                    model: str = config.MODEL_ANSWER,
                     reasoning_effort: str | None = config.ANSWER_REASONING_EFFORT,
                     search_fn: Callable[..., tuple[Reformulation, list[SearchResult]]] = search,
                     chat_fn: Callable[..., ChatResult] = llm.chat_result,
                     connect: Callable[[], Any] = db.connect) -> Answer:
-    """Répond à une question à partir des fiches : urgence d'abord, puis recherche et modèle."""
+    """Répond à une question à partir des fiches : urgence d'abord, puis recherche et modèle.
+
+    ``historique`` : tours précédents, en mémoire seulement. Au tour qui suit une clarification, ``question``
+    est la question d'origine et le dernier tour porte les choix de l'usager ; le modèle doit alors répondre.
+    """
+    pending = historique[-1] if historique and historique[-1].kind == "clarification" else None
+    asked = sum(len(t.answer.questions) for t in historique if t.kind == "clarification")
+    allow_clarification = asked == 0
     urgence = URGENCE_TEXTE if detect_urgence(question) else None
     start = time.perf_counter()
-    reformulation, results = search_fn(question, k=5, connect=connect)
+    query = search_question(question, historique)
+    if query is None and pending is not None and pending.search is not None:
+        reformulation, results = pending.search  # « je ne sais pas » : rien de nouveau, pas de recherche
+    else:
+        reformulation, results = search_fn(query or question, k=5, connect=connect)
     search_seconds = time.perf_counter() - start
     if aidant:
         reformulation = replace(reformulation, pour_un_proche=True)
@@ -242,7 +352,10 @@ def answer_question(question: str, *, aidant: bool = False, model: str = config.
         {"role": "user", "content": user_message(question, context.text, reformulation.pour_un_proche,
                                                   reformulation.besoin_aidant,
                                                   corrected=reformulation.question_corrigee,
-                                                  aided=find_aided_person(question))},
+                                                  aided=find_aided_person(question),
+                                                  answers=_clarification_answers(pending) if pending else [],
+                                                  allow_clarification=allow_clarification,
+                                                  previous=_previous_exchanges(historique))},
     ]
     model_start = time.perf_counter()
     answer: Answer | None = None
@@ -254,7 +367,7 @@ def answer_question(question: str, *, aidant: bool = False, model: str = config.
         completion_tokens += result.completion_tokens
         raw = result.text
         try:
-            answer = parse_answer(raw, context.fiche_ids, main_id)
+            answer = parse_answer(raw, context.fiche_ids, main_id, allow_clarification=allow_clarification)
             answer.json_attempts = attempt
             break
         except ValueError as error:
@@ -267,6 +380,7 @@ def answer_question(question: str, *, aidant: bool = False, model: str = config.
     model_seconds = time.perf_counter() - model_start
     cost = (prompt_tokens * config.PRICE_LARGE_IN + completion_tokens * config.PRICE_LARGE_OUT) / 1_000_000
     debug = {
+        "recherche": (reformulation, list(results)),  # pour Tour.search, jamais affiché ni écrit
         "fiches": [{"id": m.result.fiche_id, "titre": m.result.titre} for m in materials],
         "contexte": context.text,
         "mots_contexte": words(context.text),
@@ -285,6 +399,10 @@ def answer_question(question: str, *, aidant: bool = False, model: str = config.
         return answer
 
     answer.urgence = urgence
+    if answer.kind == "clarification":
+        answer.debug = debug
+        return answer
+    add_request_step(answer, main_id, materials[0].chunks)
     checked = check_citations(answer, context.blocks, [question, reformulation.question_corrigee])
     if checked is not answer:  # plus rien de vérifié : orientation générique
         checked.debug = debug

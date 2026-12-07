@@ -6,7 +6,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import date
 from typing import Any
 
-ANSWER_TYPES: frozenset[str] = frozenset({"reponse", "orientation"})
+ANSWER_TYPES: frozenset[str] = frozenset({"reponse", "orientation", "clarification"})
+UNKNOWN_CHOICE = "Je ne sais pas"
 
 
 @dataclass(frozen=True)
@@ -25,6 +26,14 @@ class Lead:
     title: str
     text: str
     source: str
+
+
+@dataclass(frozen=True)
+class ClarifyQuestion:
+    """Question de clarification : une phrase courte et ses choix (« Je ne sais pas » toujours en dernier)."""
+
+    text: str
+    choices: list[str]
 
 
 @dataclass(frozen=True)
@@ -53,6 +62,7 @@ class Answer:
     leads: list[Lead] = field(default_factory=list)
     to_know: list[Sourced] = field(default_factory=list)
     orientation: str | None = None
+    questions: list[ClarifyQuestion] = field(default_factory=list)  # type « clarification » (J13)
     sources: dict[str, SourceInfo] = field(default_factory=dict)
     removed_count: int = 0
     unverified_count: int = 0  # éléments retirés car un chiffre est absent de la fiche citée (J12)
@@ -74,3 +84,21 @@ class Answer:
         for info in data["sources"].values():
             info["date_maj"] = info["date_maj"].isoformat()
         return data
+
+
+@dataclass
+class Tour:
+    """Un tour de conversation, gardé en mémoire seulement (jamais écrit sur disque).
+
+    ``choices`` : réponses de l'usager aux questions de clarification, dans l'ordre des questions.
+    ``search`` : reformulation et fiches de ce tour, réutilisées si la réponse n'apporte rien de nouveau.
+    """
+
+    question: str
+    answer: Answer
+    choices: list[str] = field(default_factory=list)
+    search: tuple[Any, list[Any]] | None = None
+
+    @property
+    def kind(self) -> str:
+        return self.answer.kind

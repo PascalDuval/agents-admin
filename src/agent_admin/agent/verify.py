@@ -8,6 +8,7 @@ contexte) ; les chiffres de la question de l'usager (« mon père a 85 ans ») s
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Iterable
 
 _NUMBER = r"\d+(?:[   .]\d{3})*(?:,\d+)?"
@@ -60,3 +61,22 @@ def unverified_figures(text: str, references: Iterable[str]) -> list[str]:
 def split_sentences(text: str) -> list[str]:
     """Découpe simple en phrases (point, point d'exclamation ou d'interrogation suivi d'un espace)."""
     return [s.strip() for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s.strip()]
+
+
+MONTHS = ("janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre",
+          "novembre", "decembre")
+DEADLINE_WORDS = ("des que possible", "au plus tard", "au plus tot", "avant le ", "avant la ", "avant l'",
+                  "date limite", "pas de delai", "jusqu'au", "dans les meilleurs delais", "chaque annee",
+                  "tous les ans", "des l'annee", "a l'avance", "qui precede")
+DATE = re.compile(r"\b\d{1,2}(?:er)?\s+(?:" + "|".join(MONTHS) + r")\b|\b\d{1,2}/\d{1,2}\b")
+
+
+def _plain(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", text.lower().replace("’", "'"))
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def is_deadline(text: str) -> bool:
+    """Vrai si le texte contient une durée (« sous 10 jours ») ou une échéance (« au plus tard le… »)."""
+    plain = _plain(text)
+    return bool(figures(text)) or bool(DATE.search(plain)) or any(word in plain for word in DEADLINE_WORDS)

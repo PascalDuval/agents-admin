@@ -12,7 +12,7 @@ Voir [AGENTS.md](AGENTS.md) pour les règles, la stack, la structure et les conv
 |---|---|---|
 | A – `ingestion/` | Flux XML DILA → `fiches.jsonl` normalisé | ✅ fait (J3) |
 | B – `index/` | Découpage, embeddings `mistral-embed`, recherche hybride | ✅ base Neon (J4), découpage + embeddings (J5), recherche hybride (J6) |
-| C – `agent/` | Orchestration Mistral, format de réponse, citations | 🟡 première réponse sourcée (J11), citations vérifiées et mode aidant (J12) ; clarification : J13 |
+| C – `agent/` | Orchestration Mistral, format de réponse, citations | 🟡 première réponse sourcée (J11), citations vérifiées et mode aidant (J12), clarification et conversation (J13) |
 | D – `tools/` | Outil Annuaire de l'administration | à faire |
 | E – `web/` | API FastAPI + PWA | à faire |
 | F – `evals/` | Jeu de questions et évaluation | 50 questions (J8), évaluation de la recherche : 84,4 % en top 5 (J9), 94,4 % en moyenne avec reclassement (J10) |
@@ -146,14 +146,16 @@ vectorielle sur le titre idéal ; mesurée au J12 : 93,3 % contre 95,6 %, donc d
 Le test d'intégration `tests/evals/test_retrieval_integration.py` appelle l'API (payant) :
 il ne tourne qu'avec `uv run pytest -m integration`.
 
-## Agent (module C, J11-J12)
+## Agent (module C, J11-J13)
 
 ```
 uv run python -m agent_admin.agent "Ma carte d'identité expire, comment la renouveler ?"
 uv run python -m agent_admin.agent "question" --json      # objet complet
 uv run python -m agent_admin.agent "question" --debug     # fiches, contexte, durées, coût estimé
 uv run python -m agent_admin.agent --aidant "question"    # force le mode aidant
+uv run python -m agent_admin.agent --conversation         # conversation sur plusieurs tours (q pour quitter)
 uv run python -m agent_admin.evals answers --ids Q001,Q026 --label "…"  # rapport des réponses (payant)
+uv run python -m agent_admin.evals conversations --label "…"          # conversations scriptées du J13 (payant)
 ```
 
 Fonctionnement : recherche du module B (reformulation, reclassement), fiche n° 1 développée et fiches 2 à 5 résumées
@@ -170,6 +172,21 @@ Depuis le J12 (prompt C4) :
 - **Format court** : réponse courte de 2 phrases au plus, 4 étapes, 3 pistes, 1 « à savoir » (plafonds du code).
 - La reformulation est réessayée une fois si sa réponse est invalide.
 
+Depuis le J13 (prompt C5) :
+- **Clarification** : le modèle peut renvoyer `type: "clarification"` avec 1 ou 2 questions, chacune avec 2 à 4 choix
+  courts ; le code ajoute « Je ne sais pas ». Une seule clarification par conversation : au tour suivant, une
+  nouvelle question est refusée (nouvel essai, puis orientation).
+- **Conversation** : `answer_question(question, historique=[Tour, …])`, historique en mémoire seulement. Après une
+  clarification, la recherche part de la question enrichie des choix (« … – Locataire ») ; si l'usager ne sait pas,
+  la recherche du tour précédent est reprise sans nouvel appel.
+- **Règles de code** : étape « Faites la demande en ligne : … » ajoutée si la fiche principale a un téléservice de
+  demande et qu'aucune étape ne le dit ; rubrique « Délai » mise à null si elle ne contient ni durée ni échéance.
+- **Prompt** : France / étranger (l'en-tête des extraits indique l'onglet), zones, mode aidant (besoin de la
+  personne aidée d'abord, congé de proche aidant en piste), litiges (« Je ne peux pas dire si vous allez gagner »),
+  pas de piste qui répète une étape.
+- `evals answers` répond « Je ne sais pas » si l'agent pose une question ; un chiffre de la réponse courte est
+  compté comme sourcé s'il figure dans un élément ou dans les fiches envoyées au modèle.
+
 Mesure J11 (10 questions, [rapport](evals/rapports/2026-12-05_1241_answers.md)) : JSON valide 8/8 réponses (deux délais
 dépassés), source attendue ou acceptable 7/10, chiffre sans source 1, coût 0,035 $, durée moyenne 44 s.
 Critères du § 12 de la spec non atteints ; détail dans [docs/reprise/journal_sessions.md](docs/reprise/journal_sessions.md).
@@ -177,6 +194,11 @@ Critères du § 12 de la spec non atteints ; détail dans [docs/reprise/journal_
 Mesure J12 (mêmes 10 questions, Medium, prompt C4, [rapport](evals/rapports/2026-12-06_2104_answers.md)) : JSON valide
 10/10, source attendue ou acceptable 10/10, 0 chiffre sans source, 0 élément retiré, coût 0,040 $, durée moyenne 6,0 s
 (modèle ≈ 3 s). Relecture et suites : [evals/relecture_J11.md](evals/relecture_J11.md).
+
+Mesure J13 (prompt C5, [10 questions](evals/rapports/2026-12-07_1022_answers.md),
+[conversations](evals/rapports/2026-12-07_1022_conversations.md)) : JSON valide 10/10, source attendue ou acceptable
+9/10 (Q017 : instabilité de la reformulation, module B), 0 chiffre sans source, coût 0,045 $, durée moyenne 5,7 s ;
+Q010, Q001 et Q029 corrigés ; conversations conformes 4/5 (C5 carte grise : pas de fiche « voiture » trouvée).
 
 ## Documentation
 

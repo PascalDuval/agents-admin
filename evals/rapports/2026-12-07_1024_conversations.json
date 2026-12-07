@@ -1,0 +1,50 @@
+{
+ "meta": {
+  "date": "2026-12-07T10:24:11",
+  "label": "J13 C5 : C5 rejouée (choix Voiture / Occasion)",
+  "commit": "1b2cfda",
+  "prompt_version": "C5"
+ },
+ "resume": {
+  "n": 1,
+  "erreurs": 0,
+  "clarifications": 1,
+  "plus_de_2_questions": 0,
+  "cout_total_dollars": 0.003787
+ },
+ "resultats": [
+  {
+   "id": "C5",
+   "question": "Comment faire ma carte grise ?",
+   "attendu": "Clarifier (véhicule neuf / d'occasion / changement d'adresse), puis réponse sur le cas choisi",
+   "questions_posees": 1,
+   "questions": [
+    "Votre véhicule est-il une voiture, une moto ou un autre type ?"
+   ],
+   "type_final": "orientation",
+   "source_principale": "",
+   "pistes": [],
+   "avertissements": [],
+   "tours": [
+    {
+     "role": "agent",
+     "kind": "clarification",
+     "texte": "Pour bien vous répondre, j'ai besoin d'une précision :\n\nVotre véhicule est-il une voiture, une moto ou un autre type ?\n  1. Voiture\n  2. Moto ou 2/3 roues\n  3. Autre\n  4. Je ne sais pas\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    },
+    {
+     "role": "usager",
+     "choix": [
+      "Voiture"
+     ]
+    },
+    {
+     "role": "agent",
+     "kind": "orientation",
+     "texte": "Je n'ai pas trouvé de fiche qui réponde précisément à votre question. Vous pouvez vous adresser à un point France Services, qui vous accompagne gratuitement, ou au service qui gère votre démarche (mairie, Caf, Assurance retraite…).\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    }
+   ],
+   "duree_s": 5.85,
+   "cout_estime_dollars": 0.003787
+  }
+ ]
+}

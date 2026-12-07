@@ -317,9 +317,8 @@ def test_too_many_to_know_is_capped_and_long_short_answer_warned():
     assert any("a_savoir" in w for w in answer.warnings) and any("phrases" in w for w in answer.warnings)
 
 
-def test_prompt_c4_contains_new_rules():
-    from agent_admin.agent.prompts import PROMPT_VERSION, SYSTEM_PROMPT
-    assert PROMPT_VERSION == "C4"
+def test_prompt_keeps_c4_rules():
+    from agent_admin.agent.prompts import SYSTEM_PROMPT
     for rule in ("garde ses conditions", "N'affirme jamais qu'une personne a droit", "« C2S », pas « CSS »",
                  "2 à 4 étapes", "1 point « à savoir » au plus", "commence par « Si… »",
                  "n'écris jamais « votre proche »", "commence par un verbe", "seulement le cas général",

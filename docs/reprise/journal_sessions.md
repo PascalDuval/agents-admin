@@ -191,3 +191,17 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
 - Sur Q005, Large a facturé 4 783 tokens de sortie pour un JSON de 1 858 caractères : environ 4 000 tokens de réflexion cachée.
 - Choix retenu : **Medium 3.5 sans réflexion** comme modèle de réponse par défaut (`config.MODEL_ANSWER`, `config.ANSWER_REASONING_EFFORT = "none"`). Raisons : 10/10 JSON valides, meilleure source (9/10), moyenne de 4,6 s, aucune erreur de personne relevée à la lecture (Small 4 se trompe sur Q027, « votre père » au lieu de « votre mère »).
 - Points ouverts : objectif « moins de 10 s pour le modèle » atteint en moyenne, dépassé une fois (Q010, 11,7 s) ; « 85 ans » compté comme chiffre sans source dans les trois ; Q029 : délai de 24 h à vérifier sur F16507 (absent de la réponse de Medium).
+
+## J13 – 07/12 – Module C : clarification et conversation (prompt C5)
+
+- Spec `docs/spec-module-C-J13.md` commitée en premier.
+- Code :
+  - `type: "clarification"` (1-2 questions, 2-4 choix + « Je ne sais pas » ajouté par le code, une seule clarification par conversation) ;
+  - `Tour` et `answer_question(..., historique=...)`, historique en mémoire seulement ;
+  - recherche enrichie des choix, ou reprise sans appel si l'usager ne sait pas ;
+  - règle « faire la demande » (téléservice de la fiche principale) et règle « délai » (`verify.is_deadline`) ;
+  - CLI `--conversation`, commande `evals conversations`, réponse « Je ne sais pas » automatique dans `evals answers`.
+- Tests : 282 verts (`tests/agent/test_conversation.py`, `tests/evals/test_conversations.py`).
+- Mesures : 2 passages sur les 10 questions et les conversations, plus C5 rejouée. Coût total de la séance ≈ 0,16 $ (dont 0,004 $ de recherches de diagnostic).
+- Retenu (2e passage) : JSON 10/10, source 9/10 (Q017, module B), 0 chiffre sans source, conversations conformes 4/5. Détail et points ouverts : `evals/relecture_J11.md`, section « Résultats du J13 ».
+- Le compteur « chiffres sans source » de `evals answers` compte désormais un chiffre comme sourcé s'il est dans un élément ou dans les fiches envoyées ; l'ancien compteur est conservé (`chiffres_hors_elements`).

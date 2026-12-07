@@ -70,3 +70,10 @@ def test_markdown_has_table_notes_and_checks():
     assert "Notes : ______" in text
     assert "Chiffres sans source : 0" in text
     assert "Réponse sans chiffre." in text
+
+
+def test_short_answer_figure_found_in_context_is_sourced():
+    a = answer(short="Vous devez avoir au moins 18 ans.")
+    a.debug = {"contexte": "[F1] Titre\n\nVous avez au moins 18 ans et vos ressources sont modestes."}
+    row = check_answer(question(), a, 1.0)
+    assert row["chiffres_sans_source"] == 0 and row["chiffres_hors_elements"] == ["18 ans"]
