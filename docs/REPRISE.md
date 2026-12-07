@@ -1,87 +1,157 @@
 # REPRISE DU PROJET – à lire en premier
 
-Point d'entrée pour reprendre le projet « Agent administratif » (palier 1) dans une nouvelle conversation Claude, sous un autre compte Anthropic ou avec un autre assistant. État au **04/12/2026, fin de J9**.
+Point d'entrée pour reprendre le projet « Agent administratif » (palier 1) dans une nouvelle conversation Claude,
+sous un **nouveau compte Anthropic** ou avec un autre assistant. Ce fichier se suffit à lui-même : rien d'utile ne
+reste dans l'ancien compte. État au **07/12/2026, fin de J17**. Prochaine séance : **J18**.
 
 ## 1. Le projet en 5 lignes
 
-Agent conversationnel qui répond aux questions des particuliers sur les démarches administratives françaises en citant les fiches officielles Service-Public.gouv.fr (DILA). Public prioritaire : personnes peu à l'aise avec le numérique et leurs aidants. Palier 1 = MVP « l'agent qui répond » : PWA mobile Android, aucune donnée personnelle conservée, IA 100 % Mistral. Porteur : Pascal, solo, 3 h par jour, Windows, VS Code + Claude Code. Budget : aucune dépense hors ~10 € de crédits Mistral (plafond 11 €/mois).
+Agent conversationnel qui répond aux questions des particuliers sur les démarches administratives françaises en
+citant les fiches officielles Service-Public.gouv.fr (DILA). Public prioritaire : personnes peu à l'aise avec le
+numérique et leurs aidants. Palier 1 = MVP « l'agent qui répond » : PWA mobile Android, aucune donnée personnelle
+conservée, IA 100 % Mistral. Porteur : Pascal, solo, 3 h par jour, Windows, VS Code + Claude Code. Budget : aucune
+dépense hors crédits Mistral (pay-as-you-go, plafond 11 €/mois).
 
-## 2. Où est quoi
+## 2. Démarrer demain (J18) sans heurt
+
+### 2.1 Changement de compte Claude
+1. Dans VS Code, extension Claude Code : se déconnecter, puis se connecter avec le nouveau compte. Le code, `.env`,
+   `CLAUDE.md` → `AGENTS.md` ne dépendent pas du compte : rien d'autre à refaire.
+2. La mémoire locale de Claude Code (`C:\Users\karap\.claude\projects\…\memory\`) reste sur le PC, mais **elle n'est
+   pas indispensable** : son contenu est recopié au § 7 ci-dessous.
+3. Dans claude.ai (pilotage, rédaction des specs) : créer un projet, y déposer ce fichier, `docs/specifications.md`,
+   `docs/reprise/*.md`, `AGENTS.md` et les dernières specs (`docs/spec-J15.md` à `docs/spec-J17.md` comme modèles).
+   Reconnecter Google Agenda si l'on veut tenir le planning à jour.
+
+### 2.2 Vérifier que tout marche (2 minutes, gratuit)
+```
+git pull
+uv sync
+uv run pytest                                  # attendu : 427 réussis, 2 ignorés
+uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple, sans Mistral : http://127.0.0.1:8000
+```
+
+### 2.3 La spec J18 n'existe pas encore
+Les specs sont écrites par Claude (claude.ai) puis données à Claude Code. **J18 = PWA : checklist (écran 3),
+« Envoyer à quelqu'un » (Web Share API), PDF** – voir `docs/reprise/planning.md` et `docs/reprise/maquette_pwa.md`
+(écran 3 « Agir »). Les emplacements des boutons « Ma checklist » et « Envoyer à quelqu'un » sont déjà dans
+`web/static/index.html`, masqués et désactivés.
+
+### 2.4 Premier message conseillé
+- **À Claude (claude.ai)** :
+  > Je reprends un projet en cours. Lis docs/REPRISE.md, puis docs/reprise/planning.md et
+  > docs/reprise/journal_sessions.md. Tu me guides pas à pas (je travaille seul, 3 h par jour, sous Windows, avec
+  > Claude Code dans VS Code) et tu écris les specs de séance que je donne à Claude Code, sur le modèle de
+  > docs/spec-J17.md. Contraintes : IA uniquement Mistral, aucune dépense, jamais de secret dans les fichiers ou la
+  > conversation. On en est au J18 : écris docs/spec-J18.md.
+- **À Claude Code (VS Code)**, une fois la spec déposée :
+  > Lis AGENTS.md, docs/REPRISE.md et docs/spec-J18.md, puis fais le J18. Commite d'abord la spec.
+
+## 3. Où est quoi
 
 | Fichier | Contenu |
 |---|---|
-| `AGENTS.md` (racine) | Règles du projet, stack, structure, conventions, commandes. Lu par Claude Code via `CLAUDE.md`. |
-| `README.md` (racine) | Installation, commandes, tableau d'avancement des modules. |
-| `docs/specifications.md` | Specs complètes des 3 paliers (copie locale du Claude Doc d'origine). |
-| `docs/reprise/planning.md` | Les 30 séances J1-J30 : dates, contenu, livrables, statut, identifiants Google Agenda. |
-| `docs/reprise/journal_sessions.md` | Historique détaillé : décisions, erreurs et correctifs, résultats, séance par séance. |
-| `docs/reprise/conventions.md` | Règles d'annotation du jeu de test et comportements attendus de l'agent. |
-| `docs/reprise/maquette_pwa.md` | Description des 3 écrans de la PWA. |
-| `docs/donnees.md` | Analyse du flux XML DILA v3.5. |
-| `docs/spec-module-A.md` | Spec ingestion (fait). |
-| `docs/spec-module-B.md` | Spec découpage, embeddings, recherche (fait) + mesures réelles J5. |
-| `docs/spec-module-F.md` | Spec évaluation de la recherche (J9) : commandes `check` et `retrieval`, métriques top 5 / top 1 / MRR, rapports dans `evals/rapports/`. |
-| `docs/presentation_fiches_dila.pdf` | Documentation officielle du flux. |
-| `docs/Documentation-technique-API-Annuaire-de-l-administration.pdf` | Doc officielle de l'API Annuaire (module D, J14). |
-| `docs/mise-à-jour.md` | Commandes de mise à jour des fiches (`--download`, `--zip`) ; note locale non versionnée : la committer si on reprend depuis GitHub. |
-| `evals/questions.jsonl` | Jeu de test : 50 questions annotées (Q001-Q050), dont 5 hors périmètre (`orienter`). |
-| `evals/questions_brouillon.md`, `evals/questions_candidates_J7.md`, `evals/questions_candidates_J8.md` | Sources du jeu de test, résultats de la démo J6. |
+| `AGENTS.md` | Règles du projet, stack, structure, conventions, commandes (lu par Claude Code via `CLAUDE.md`). |
+| `README.md` | Installation, commandes de chaque module, mesures, essai sur Android. |
+| `docs/specifications.md` | Specs complètes des 3 paliers. |
+| `docs/reprise/planning.md` | Les 30 séances J1-J30 : statut, contenu, livrables, identifiants Google Agenda. |
+| `docs/reprise/journal_sessions.md` | Historique détaillé séance par séance : décisions, erreurs, mesures, coûts, points ouverts. |
+| `docs/reprise/conventions.md` | Annotation du jeu de test et comportements attendus de l'agent. |
+| `docs/reprise/maquette_pwa.md` | Les 3 écrans de la PWA. |
+| `docs/spec-*.md` | Specs des modules et des séances (J15, J16, J17 = format le plus récent). |
+| `docs/orientation.md` | Règles d'orientation (interlocuteurs humains, urgences). |
+| `docs/donnees.md` | Flux DILA v3.5 et champs des API Annuaire. |
+| `docs/captures/J17/` | Captures des 8 essais sur Android. |
+| `evals/questions.jsonl` | Jeu de référence : 50 questions (Q001-Q050). **Ne jamais le modifier sans demande explicite.** |
+| `evals/rapports/` | Rapports de mesure ; `evals/relecture_J11.md` : bilan et points ouverts de l'agent. |
+| `tests/fixtures/web/` | 7 vraies réponses JSON de l'API (pour la démo et les tests de l'interface). |
 
-## 3. Avancement
+## 4. Avancement (fin de J17)
 
 | Module | État |
 |---|---|
-| A – ingestion (`src/agent_admin/ingestion/`) | ✅ 2 910 fiches, 0 erreur |
-| B – index (`src/agent_admin/index/`) | ✅ Neon + pgvector, 25 406 morceaux embeddés, recherche hybride (RRF) avec reformulation Mistral Small. 3/4 questions démo réussies (échec : retraite, F17904) |
-| F – évaluation (`evals/`) | 🟡 50 questions annotées ; évaluation de la recherche faite (J9) : **84,4 %** en top 5 (normal 96 %, aidant 67 %, fautes 71 %). Évaluation des réponses : J15 |
-| C – agent | à faire (J11-J13) |
-| D – outil Annuaire | à faire (J14) |
-| E – API FastAPI + PWA | à faire (J16-J19) |
+| A – ingestion | ✅ 2 910 fiches, 0 erreur |
+| B – index | ✅ Neon + pgvector (429 Mo / 1 Go), 25 406 morceaux, recherche hybride + reformulation + reclassement Mistral Small : 95,6 % en top 5 |
+| C – agent | ✅ réponse sourcée (Mistral Medium), chiffres vérifiés contre la fiche, mode aidant, clarification, conversation, orientation, urgences ; prompt C7 |
+| D – Annuaire | ✅ guichet compétent (adresse, horaires, téléphone), cache 7 j |
+| F – évaluation | ✅ 94 % de bout en bout sur 50 questions, hors périmètre 5/5 |
+| E – API web | ✅ FastAPI : `/api/chat` (flux SSE), `/api/health`, `DELETE /api/session/{id}` ; sessions en mémoire ; 10/min, 100/jour ; budget du jour |
+| E – PWA | 🟡 J17 fait : écrans accueil et réponse, voix, aidant ; 8/8 essais sur Android, Lighthouse 100. **Reste : J18 checklist/partage/PDF, J19 manifeste/service worker/hors-ligne/historique local, J20 boutons de retour** |
 
-Prochaine séance : **J10**. Voir `docs/reprise/planning.md`.
+## 5. Commandes utiles
 
-## 4. Comptes et services (aucun secret ici)
+```
+uv run python -m agent_admin.web.demo                       # démo gratuite (exemples JSON)
+uv run uvicorn agent_admin.web.app:app                      # vraie appli (payant à chaque question)
+uv run python -m agent_admin.agent "question"               # agent en ligne de commande
+uv run python -m http.server 8001                           # puis http://localhost:8001/tests/web/test_app.html (tests JS)
+                                                            #      http://localhost:8001/tests/web/apercu.html (aperçu des réponses)
+uv run python -m agent_admin.evals e2e --no-cache --label "…"   # évaluation de référence (≈ 0,25 $)
+```
+Node n'est pas installé et n'est pas imposé : les tests JavaScript tournent dans le navigateur (OK/KO à l'écran).
+Claude Code peut aussi les lancer dans Chrome sans fenêtre (`chrome.exe --headless=new --virtual-time-budget=10000
+--dump-dom http://127.0.0.1:8001/tests/web/test_app.html`, puis chercher `Tous les tests sont OK`).
+
+### Essai sur le téléphone Android (Honor 200) – méthode qui marche
+Le câble USB **ne marche pas** avec ce Honor (la demande « Autoriser le débogage USB » n'apparaît jamais). On passe
+par le Wi-Fi de la maison (détails dans le README, « Essai sur un téléphone Android », méthode 3) :
+1. Wi-Fi du PC en profil « Privé » (fait) ; IP du PC au 07/12 : `192.168.0.41` (à revérifier, elle peut changer).
+2. Pare-feu, PowerShell **administrateur** :
+   `New-NetFirewallRule -DisplayName "Mes demarches - essai J17 (port 8000)" -Direction Inbound -Protocol TCP -LocalPort 8000 -Profile Private -RemoteAddress LocalSubnet -Action Allow`
+3. Serveur : `uv run uvicorn agent_admin.web.app:app --host 0.0.0.0 --port 8000`.
+4. Téléphone, Chrome : `chrome://flags` → « Insecure origins treated as secure » → `http://192.168.0.41:8000` →
+   Enabled → Relaunch (sinon micro et lecture refusés) ; puis ouvrir `http://192.168.0.41:8000`.
+5. Après l'essai : Ctrl+C, `Remove-NetFirewallRule -DisplayName "Mes demarches - essai J17 (port 8000)"`, option
+   Chrome remise sur Disabled.
+
+## 6. Comptes et services (aucun secret ici)
 
 | Service | Usage | Remarque |
 |---|---|---|
-| GitHub | Dépôt synchronisé avec `C:\Users\karap\OneDrive\Bureau\Projets\IA-admin\depot` | Compte de Pascal ; indépendant d'Anthropic |
-| Mistral (console.mistral.ai) | `MISTRAL_API_KEY` | Pay-as-you-go, plafond 11 €/mois, opt-out entraînement |
-| Neon (neon.tech) | `DATABASE_URL` (pooler, Francfort) | Gratuit, 1 Go ; base à 429 Mo. **Mot de passe à réinitialiser** (exposé dans une conversation) |
-| Google Agenda (lacsaplavud@gmail.com) | Planning des séances « [Agent admin] Jn » | Le nouveau Claude doit y être connecté (connecteur Google Calendar) pour le tenir à jour |
-| Anthropic / Claude | Pilotage (claude.ai) + Claude Code dans VS Code | Changer de compte : se reconnecter dans l'extension Claude Code ; rien d'autre ne dépend du compte |
+| GitHub | Dépôt synchronisé avec `C:\Users\karap\OneDrive\Bureau\Projets\IA-admin\depot` | Indépendant d'Anthropic |
+| Mistral | `MISTRAL_API_KEY` | Pay-as-you-go, plafond 11 €/mois, opt-out entraînement |
+| Neon | `DATABASE_URL` (pooler, Francfort) | Gratuit, 1 Go ; 429 Mo |
+| Google Agenda (lacsaplavud@gmail.com) | Événements « [Agent admin] Jn » | Identifiants en bas de `docs/reprise/planning.md` |
+| Anthropic / Claude | Pilotage (claude.ai) + Claude Code | Changement de compte : se reconnecter dans l'extension, rien d'autre |
 
-Les secrets sont uniquement dans `.env` à la racine (jamais commité ; modèle : `.env.example`). Environnement Python hors OneDrive : variable utilisateur Windows `UV_PROJECT_ENVIRONMENT=C:\Users\karap\.venvs\agent-admin`.
+Secrets uniquement dans `.env` (jamais commité ; modèle `.env.example` : `MISTRAL_API_KEY`, `DATABASE_URL`).
+Environnement Python hors OneDrive : variable utilisateur Windows `UV_PROJECT_ENVIRONMENT=C:\Users\karap\.venvs\agent-admin`.
 
-## 5. Choses en suspens
+## 7. Façon de travailler (à transmettre au nouveau Claude)
 
-- [ ] Réinitialiser le mot de passe Neon, mettre à jour `.env`.
-- [ ] Vérifier à la main 3 fiches contre le site (F1341, F12006, F265) – reliquat J4.
-- [ ] Q4 : confirmer « de moins de 6 mois » sur la fiche.
-- [ ] Q21 : vérifier la règle AAH taux 50-79 % sur le site.
-- [ ] Q23 : regarder le congé de solidarité familiale (fiche acceptable ?).
-- [ ] `docs/Spécifications – Agent administratif français.docx` et `.pdf` sont des exports anciens (déjà commités) : `docs/specifications.md` fait désormais référence ; les supprimer ou les laisser comme archive.
-- [ ] Contacter des testeurs (France Services, association, aidants) dès mi-décembre, à cause des fêtes.
-- [ ] J24 : demander à donnees-dila@dila.gouv.fr si l'usage commercial des fiches est possible.
+- **Séances numérotées Jn**, chacune avec sa spec `docs/spec-Jn.md`. Claude Code lit la spec en entier, commite
+  d'abord la spec, propose un plan court si on le lui demande, puis implémente étape par étape avec les tests.
+- **Dépenses** : tout appel payant à Mistral est annoncé avec son coût ; « fais le Jn » vaut feu vert pour les
+  mesures de la spec ; toujours donner le coût réel à la fin.
+- **Accents** : doivent s'afficher correctement partout (chaque CLI appelle `console.use_utf8_output()`).
+- **Secrets** : ne jamais afficher `DATABASE_URL` en entier (`db.masked_url()`).
+- **Fin de séance** : `uv run pytest` vert ; mise à jour du README, d'AGENTS.md et du journal
+  (`docs/reprise/journal_sessions.md`) ; commit « Jn : … » ; push. Ne jamais commiter `.env`, `data/`, `scratch/`.
+- **Piège du poste** : les scripts passés en heredoc par l'outil Bash de Claude Code transforment `\b`, `\n` en
+  caractères de contrôle. Toute modification contenant des barres obliques inverses (regex) passe par l'outil
+  Edit ou par un script écrit avec Write ; vérifier ensuite l'absence du caractère 0x08 dans `src` et `tests`.
+- **Pascal** veut des explications pas à pas, en français simple, une étape à la fois quand il manipule
+  (téléphone, pare-feu…), avec ce qu'il doit voir à chaque étape.
 
-## 6. Comment reprendre avec un nouveau Claude
+## 8. Choses en suspens
 
-1. Exporter le transcript de l'ancienne conversation si on veut le garder (claude.ai → Paramètres → Confidentialité → Exporter les données), avant de fermer l'ancien compte.
-2. Dans le nouveau compte claude.ai, créer un projet et y déposer `docs/REPRISE.md`, `docs/specifications.md` et les fichiers de `docs/reprise/` (ou relier le dossier `depot` via l'appli de bureau).
-3. Connecter Google Agenda (et éventuellement GitHub).
-4. Premier message conseillé :
+**À faire par Pascal (après l'essai du J17)**
+- [ ] Retirer la règle du pare-feu (§ 5, étape 5) et remettre l'option `chrome://flags` sur Disabled, sauf si l'on
+      refait des essais au J18 (on peut alors les laisser jusque-là).
+- [ ] Désactiver le débogage USB / les options pour les développeurs du Honor (facultatif).
+- [ ] Vérifier que le mot de passe Neon a bien été réinitialisé (il avait été exposé dans une conversation).
+- [ ] Contacter des testeurs (France Services, associations, aidants) avant les fêtes.
 
-> Je reprends un projet en cours. Lis docs/REPRISE.md puis docs/reprise/planning.md et docs/reprise/journal_sessions.md. Tu joues le même rôle que l'assistant précédent : tu me guides pas à pas (je travaille seul, 3 h par jour, sous Windows, avec Claude Code dans VS Code), tu écris les specs de modules que je donne à Claude Code, et tu tiens à jour mon Google Agenda (événements « [Agent admin] Jn ») et docs/specifications.md. Contraintes : IA uniquement Mistral, aucune dépense, jamais de secret dans les fichiers ou la conversation. On en est à J10.
+**Points ouverts de l'agent (texte des réponses, pas l'interface)**
+- Mode aidant : « selon votre département » au lieu de « son département » (essai 2 du J17).
+- Passeport perdu : réponse courte « en mairie ou en commissariat », étape 1 « en même temps que votre demande »
+  (à vérifier sur F21246).
+- Q047 : tchat donné en piste et non en étape ; 0 800 112 112 à vérifier (J15).
+- Stabilité de la recherche non atteinte (2 questions instables) ; bilan dans `evals/relecture_J11.md`.
 
-5. Dans VS Code, Claude Code lit automatiquement `CLAUDE.md` → `AGENTS.md` ; rien à refaire côté code.
-
-## 7. Modèles de demandes à Claude Code
-
-- **Démarrer une séance** : « Lis AGENTS.md et docs/spec-module-X.md. Implémente la partie Jn. Écris les tests d'abord (API Mistral simulée), lance `uv run pytest`, puis montre-moi un résumé et les commandes à lancer. Ne commite pas avant que j'aie validé. »
-- **Committer** : « Commite et pousse avec le message "Jn : <livrable>". Vérifie avant que .env, data/ et scratch/ ne sont pas inclus. »
-- **Convertir des annotations** : « Convertis le tableau de evals/questions_candidates_Jn.md en lignes ajoutées à evals/questions.jsonl (même schéma que l'existant, numéros à la suite) et vérifie que chaque ID de fiche existe dans data/processed/fiches.jsonl. »
-- **Mesurer** : « Lance `uv run python -m agent_admin.index stats` et donne la taille de la base, sans jamais afficher DATABASE_URL. »
-
-## 8. Prochaines étapes immédiates
-
-- **J9 (04/12)** – fait : `python -m agent_admin.evals` (check, retrieval, report). Référence : [evals/rapports/2026-12-04_1918_retrieval.md](../evals/rapports/2026-12-04_1918_retrieval.md), 84,4 % en top 5.
-- **J10** – améliorer la recherche à partir des 7 échecs du rapport J9 (cible ≈ 85-90 % en top 5), relancer `retrieval` et comparer.
+**Décisions reportées**
+- Taille Neon : passage éventuel à `halfvec(1024)` décidé au **J21**, pas avant (429 Mo / 1 Go).
+- Pas de favicon ni d'icônes : prévus au **J19** (manifeste).
+- Secours vocal Voxtral : reporté au **J20**, seulement si les testeurs en ont besoin.
+- J24 : demander à donnees-dila@dila.gouv.fr si l'usage commercial des fiches est possible.
+- Reliquats anciens : contrôle manuel de F1341, F12006, F265 ; exports `.docx`/`.pdf` des specs à archiver ou supprimer.

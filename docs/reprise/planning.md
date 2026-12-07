@@ -1,4 +1,4 @@
-# Planning du palier 1 (état au 04/12/2026, 19 h)
+# Planning du palier 1 (état au 07/12/2026, fin de J17)
 
 Rythme : séances de 3 h, du lundi au vendredi, créneau par défaut 9 h 30 – 12 h 30. Le planning a été avancé plusieurs fois (le travail va plus vite que prévu) : J1 à J7 ont été faits du 30/11 au 02/12.
 Agenda Google : événements titrés « [Agent admin] Jn – … » dans le calendrier lacsaplavud@gmail.com (identifiants en bas de page).
@@ -12,17 +12,17 @@ Agenda Google : événements titrés « [Agent admin] Jn – … » dans le cale
 | J5 | 02/12 | ✅ fait | Module B : découpage (25 406 morceaux), embeddings mistral-embed (~0,77 $), incrémental, base 429 Mo | `chunks` remplie |
 | J6 | 02/12 | ✅ fait | Module B : recherche hybride + reformulation Mistral Small + regroupement par fiche | 3/4 questions de démo réussies |
 | J7 | 02/12 | ✅ fait | Jeu de test : 29 questions annotées | `evals/questions.jsonl` |
-| J8 | 03/12 | fait | 21 questions de plus (dont 5 hors périmètre : litige, urgence, juridique pointu, avec comportement « orienter ») | 50 questions |
+| J8 | 03/12 | ✅ fait | 21 questions de plus (dont 5 hors périmètre : litige, urgence, juridique pointu, avec comportement « orienter ») | 50 questions |
 | J9 | 04/12 | ✅ fait (avancé du 05/12) | Module F : évaluer la recherche (bonne fiche dans le top 5) | 84,4 % en top 5 |
 | J10 | 05/12 | ✅ fait | Reformulation v2 + reclassement des 20 premières fiches par Mistral Small, cache de reformulations, rappel@20 ; étape 4 (poids du titre, sigles) mise en réserve ; docs/orientation.md | 95,6 % top 5 (J9 : 84,4 %), top 1 88,9 %, aidant 100 % en fiche acceptable |
-| J11 | 05/12 (avancé) | en cours (spec : docs/spec-module-C.md) | Module C : réponse sourcée (Mistral Large, JSON validé), fiche n° 1 développée, mode aidant, question large (2-3 pistes max), filet urgences, CLI | Réponse sourcée, y compris Q026 |
-| J12 | dim. 06/12 | à faire | Citations vérifiées + contrôle de pertinence (pas de source hors sujet) | 0 source inventée ou hors sujet |
-| J13 | lun. 07/12 | à faire | Clarification (≤ 2 questions) ; France par défaut (onglet étranger seulement si mentionné) ; fiches à zones : cas général par défaut ; mode aidant (« votre père », proposer congé de proche aidant si l'aidant travaille) ; ton sobre pour les décès | Conversation multi-tours |
-| J14 | mar. 08/12 | à faire | Module D : commune → INSEE (geo.api.gouv.fr) → guichet compétent (API Compétence géographique) → coordonnées (API Annuaire) ; type de guichet depuis PivotLocal ; cache | Guichet compétent avec adresse et horaires |
-| J15 | ven. 11/12 | à faire | Hors périmètre + orientation via outil Annuaire ; évaluation bout en bout sur 50 questions. **Lancer les premiers contacts testeurs (période des fêtes)** | Premier score bout en bout |
-| J16 | sam. 12/12 | à faire | Module E : FastAPI (POST /chat streaming, GET /health) | API testée |
-| J17 | dim. 13/12 | à faire | PWA : écrans accueil et réponse, voix (Web Speech API), interrupteur aidant | Question à la voix sur Android |
-| J18 | lun. 14/12 | à faire | PWA : checklist, Web Share API, PDF | Checklist partagée par SMS |
+| J11 | 05/12 | ✅ fait | Module C : réponse sourcée (JSON validé), fiche n° 1 développée, mode aidant, question large, filet urgences, CLI ; Mistral Medium retenu | Réponse sourcée, y compris Q026 |
+| J12 | 06/12 | ✅ fait | Citations vérifiées (chiffres contrôlés contre la fiche, `agent/verify.py`) + contrôle de pertinence | 0 chiffre sans source |
+| J13 | 07/12 | ✅ fait | Clarification (≤ 2 questions, « Je ne sais pas »), conversation multi-tours en mémoire, prompt C5 | Conversations scriptées conformes |
+| J14 | 07/12 | ✅ fait | Module D : commune → INSEE → guichet compétent → coordonnées (API Annuaire), cache 7 j, bloc « Où aller » | 6/6 cas conformes |
+| J15 | 07/12 | ✅ fait | Orientation (interlocuteurs fixes, France Services), bandeau d'urgence, stabilité, évaluation de bout en bout (prompt C7) | 94 % de bout en bout, hors périmètre 5/5 |
+| J16 | 07/12 | ✅ fait | Module E : FastAPI (POST /api/chat en flux SSE, GET /api/health, DELETE session), sessions en mémoire, limites, budget du jour | 5 scénarios curl conformes |
+| J17 | 07/12 | ✅ fait | PWA : écrans accueil et réponse, voix (Web Speech API), interrupteur aidant, démo sans Mistral, tests JS | 8/8 essais sur Android (Honor 200), Lighthouse 100 |
+| J18 | prochaine séance | à faire (spec à écrire : docs/spec-J18.md) | PWA : checklist, Web Share API, PDF | Checklist partagée par SMS |
 | J19 | mar. 15/12 | à faire | PWA : manifeste, service worker, hors-ligne, historique local, mention IA | Appli installée, ouverte en mode avion |
 | J20 | mer. 16/12 | à faire | Boutons de retour, rattrapage, revue de code, test vieux Android 4G | Retours enregistrés |
 | J21 | jeu. 17/12 | à faire | Mise à jour quotidienne des fiches, alerte si score baisse, surveiller taille Neon (halfvec si besoin) | MAJ automatique |
