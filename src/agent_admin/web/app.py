@@ -1,0 +1,278 @@
+"""API web de l'agent (module E, J16) : FastAPI, réponses en flux SSE, sessions en mémoire.
+
+Lancement local : ``uv run uvicorn agent_admin.web.app:app --reload``
+
+- ``GET /api/health`` (``?complet=1`` : vérifie aussi la base) ;
+- ``POST /api/chat`` (flux SSE par défaut, ``?flux=0`` : JSON direct) ;
+- ``DELETE /api/session/{id}``.
+
+Rien n'est écrit sur disque ; les journaux ne contiennent ni question, ni réponse, ni commune, ni adresse IP.
+La clé Mistral et ``DATABASE_URL`` ne quittent jamais le serveur.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import subprocess
+import time
+import uuid
+from collections.abc import AsyncIterator, Callable
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field, field_validator
+
+from agent_admin import config, db
+from agent_admin.agent.answer import answer_question
+from agent_admin.agent.models import UNKNOWN_CHOICE, Answer, Tour
+from agent_admin.agent.render import LICENCE, MENTION_IA, render_speech
+from agent_admin.tools.annuaire import LICENCE_ANNUAIRE
+from agent_admin.web import sse
+from agent_admin.web.limits import BUDGET_MESSAGE, BudgetGuard, RateLimiter
+from agent_admin.web.sessions import SessionStore
+
+logger = logging.getLogger("agent_admin.web")
+
+STATIC_DIR = Path(__file__).parent / "static"
+SOURCE_REPORT = Path("data/processed/rapport_ingestion.json")
+DILA_DOWNLOAD_URL = "https://www.data.gouv.fr/api/1/datasets/r/0ed10f28-d197-4324-97b3-037f625095ac"
+MAX_QUESTION_CHARS = 1000
+MAX_CHOICES = 4
+TOURS_MESSAGE = "Pour une nouvelle question, appuyez sur Nouvelle question."
+QUESTION_ERROR = "La question doit contenir entre 1 et 1 000 caractères."
+BODY_ERROR = "Le message est trop long (10 Ko au plus)."
+# Coût estimé de la recherche (reformulation, reclassement, embedding), mêmes hypothèses que evals/report.py.
+SEARCH_COST = ((600 + 2200) * config.PRICE_SMALL_IN + (80 + 50) * config.PRICE_SMALL_OUT
+               + 40 * config.PRICE_EMBED) / 1_000_000
+
+AnswerFn = Callable[..., Answer]
+
+
+class ChatRequest(BaseModel):
+    """Corps de ``POST /api/chat``."""
+
+    question: str = Field(max_length=MAX_QUESTION_CHARS)
+    session: str | None = Field(default=None, max_length=64)
+    aidant: bool = False
+    commune: str | None = Field(default=None, max_length=100)
+    choix: list[str] | str | None = None
+
+    @field_validator("question")
+    @classmethod
+    def not_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError(QUESTION_ERROR)
+        return value
+
+    @field_validator("choix")
+    @classmethod
+    def as_list(cls, value: list[str] | str | None) -> list[str] | None:
+        if value is None:
+            return None
+        items = [value] if isinstance(value, str) else value
+        return [item.strip()[:200] for item in items[:MAX_CHOICES]]
+
+
+def short_commit() -> str:
+    """Commit court du dépôt (« inconnu » hors dépôt git) ; lu une seule fois au démarrage."""
+    try:
+        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=5,
+                             cwd=Path(__file__).parent)
+        return out.stdout.strip() or "inconnu"
+    except (OSError, subprocess.SubprocessError):
+        return "inconnu"
+
+
+def source_mentions() -> dict[str, str]:
+    """Mention obligatoire des données : DILA, URL de téléchargement, nom et date du fichier source."""
+    mentions = {"donnees": LICENCE.removeprefix("Source : "), "url_telechargement": DILA_DOWNLOAD_URL,
+                "fichier_source": "", "date_source": "", "ia": MENTION_IA}
+    try:
+        source = json.loads(SOURCE_REPORT.read_text(encoding="utf-8")).get("source", {})
+        mentions["fichier_source"] = source.get("fichier", "")
+        mentions["date_source"] = source.get("date_archive", "")
+    except (OSError, ValueError):
+        pass
+    return mentions
+
+
+def check_database() -> bool:
+    with db.connect() as conn:
+        conn.execute("SELECT 1")
+    return True
+
+
+def notice_answer(text: str) -> Answer:
+    """Réponse fixe du code (limite de tours, budget), sans appel à Mistral."""
+    return Answer(kind="orientation", short_answer="", main_source="", orientation=text)
+
+
+def estimated_cost(answer: Answer) -> float:
+    if not answer.debug:
+        return 0.0
+    return float(answer.debug.get("cout_modele_dollars", 0.0)) + (SEARCH_COST if "recherche" in answer.debug else 0)
+
+
+def create_app(answer_fn: AnswerFn = answer_question, store: SessionStore | None = None,
+               limiter: RateLimiter | None = None, budget: BudgetGuard | None = None,
+               health_db: Callable[[], bool] = check_database, max_tours: int = config.SESSION_MAX_TOURS,
+               cors_origins: list[str] | None = None, max_body: int = config.WEB_MAX_BODY_BYTES) -> FastAPI:
+    """Application FastAPI ; chaque dépendance est injectable (tests sans réseau)."""
+    app = FastAPI(title="Agent administratif", docs_url=None, redoc_url=None, openapi_url=None)
+    # Le journal d'accès d'uvicorn écrit l'adresse IP du client : désactivé (spec J16, § 4).
+    logging.getLogger("uvicorn.access").disabled = True
+    if not logger.handlers:  # une ligne par requête sur la console, sans données personnelles
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+        logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
+    store = SessionStore() if store is None else store  # (un store vide est « faux » : pas de « or »)
+    limiter = RateLimiter() if limiter is None else limiter
+    budget = BudgetGuard() if budget is None else budget
+    version = short_commit()
+    mentions = source_mentions()
+    origins = config.WEB_CORS_ORIGINS if cors_origins is None else cors_origins
+    if origins:
+        app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST", "DELETE"],
+                           allow_headers=["Content-Type"])
+
+    @app.middleware("http")
+    async def protect(request: Request, call_next: Callable[[Request], Any]) -> Response:
+        """Taille du corps limitée, puis en-têtes de sécurité sur toutes les réponses."""
+        if request.method in ("POST", "PUT", "PATCH"):
+            declared = request.headers.get("content-length")
+            if (declared and declared.isdigit() and int(declared) > max_body) or len(await request.body()) > max_body:
+                response: Response = JSONResponse({"erreur": BODY_ERROR}, status_code=413)
+            else:
+                response = await call_next(request)
+        else:
+            response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "same-origin"
+        return response
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request: Request, error: RequestValidationError) -> JSONResponse:
+        fields = {str(part) for e in error.errors() for part in e.get("loc", ())}
+        message = QUESTION_ERROR if "question" in fields else "Requête invalide : vérifiez les champs envoyés."
+        return JSONResponse({"erreur": message}, status_code=422)
+
+    @app.get("/api/health")
+    async def health(complet: int = 0) -> dict[str, str]:
+        result = {"statut": "ok", "version": version, "modele": config.MODEL_ANSWER}
+        if complet:
+            try:
+                ok = await run_in_threadpool(health_db)
+            except Exception:  # noqa: BLE001 - l'erreur exacte (et l'URL) ne sort pas du serveur
+                ok = False
+            result["base"] = "ok" if ok else "erreur"
+        return result
+
+    @app.delete("/api/session/{session_id}", status_code=204)
+    async def delete_session(session_id: str) -> Response:
+        store.delete(session_id)
+        return Response(status_code=204)
+
+    def run_chat(body: ChatRequest, progress: Callable[[str], None]) -> tuple[dict[str, Any], Answer]:
+        """Tour de conversation (dans un thread) : session, limites, agent, historique, objet de réponse."""
+        session_id, history = store.open(body.session)
+        pending = history[-1] if history and history[-1].kind == "clarification" else None
+        if body.choix is not None and pending is not None:  # réponse à une clarification
+            question = pending.question
+            wanted = len(pending.answer.questions) or 1
+            pending.choices = (list(body.choix) + [UNKNOWN_CHOICE] * wanted)[:wanted]
+            historique = history
+        else:  # nouvelle question : les clarifications en suspens sont abandonnées
+            question = body.question
+            historique = [t for t in history if t.kind != "clarification"]
+        if len(history) >= max_tours:
+            answer = notice_answer(TOURS_MESSAGE)
+        elif budget.exceeded():
+            answer = notice_answer(BUDGET_MESSAGE)
+        else:
+            answer = answer_fn(question, historique=historique, aidant=body.aidant, commune=body.commune,
+                               on_progress=progress)
+            budget.add(estimated_cost(answer))
+            historique = [*historique, Tour(question=question, answer=answer,
+                                            search=answer.debug.get("recherche"))]
+            store.save(session_id, historique)
+        payload = answer.to_dict()
+        payload["session"] = session_id
+        payload["texte_a_lire"] = render_speech(answer)
+        payload["mentions"] = {**mentions, **({"annuaire": LICENCE_ANNUAIRE}
+                                             if answer.ou_aller and answer.ou_aller.guichets else {})}
+        return payload, answer
+
+    def log(request_id: str, start: float, answer: Answer | None, status: int) -> None:
+        """Une ligne par requête : jamais la question, la réponse, la commune ni l'adresse IP."""
+        kind = answer.kind if answer else ("limite" if status == 429 else "erreur")
+        cited = sorted(answer.cited_ids() - {""}) if answer and answer.kind == "reponse" else []
+        cost = estimated_cost(answer) if answer else 0.0
+        logger.info("requete=%s duree=%.2fs type=%s fiches=%s cout=%.5f$ http=%d", request_id,
+                    time.perf_counter() - start, kind, ",".join(cited) or "-", cost, status)
+
+    @app.post("/api/chat", response_model=None)
+    async def chat(body: ChatRequest, request: Request, flux: int = 1) -> Response:
+        request_id, start = uuid.uuid4().hex[:8], time.perf_counter()
+        refused = limiter.check(request.client.host if request.client else "inconnu")
+        if refused:
+            log(request_id, start, None, 429)
+            return JSONResponse({"erreur": refused}, status_code=429)
+
+        if not flux:
+            try:
+                payload, answer = await run_in_threadpool(run_chat, body, lambda step: None)
+            except Exception as error:  # noqa: BLE001 - message pour l'usager, détail technique non exposé
+                # Type d'erreur seulement : le message pourrait contenir le texte de la question.
+                logger.error("requete=%s erreur de l'agent : %s", request_id, type(error).__name__)
+                log(request_id, start, None, 503)
+                return JSONResponse({"erreur": sse.ERROR_MESSAGE}, status_code=503)
+            log(request_id, start, answer, 200)
+            return JSONResponse(payload)
+
+        async def events() -> AsyncIterator[str]:
+            yield sse.event("statut", sse.SEARCH_STATUS)
+            loop = asyncio.get_running_loop()
+            steps: asyncio.Queue[str] = asyncio.Queue()
+            task = asyncio.ensure_future(run_in_threadpool(
+                run_chat, body, lambda step: loop.call_soon_threadsafe(steps.put_nowait, step)))
+            writing_sent = False
+            while not task.done():
+                waiter = asyncio.ensure_future(steps.get())
+                done, _ = await asyncio.wait({task, waiter}, return_when=asyncio.FIRST_COMPLETED)
+                if waiter in done and waiter.result() == "redaction" and not writing_sent:
+                    writing_sent = True
+                    yield sse.event("statut", sse.WRITING_STATUS)
+                elif waiter not in done:
+                    waiter.cancel()
+            try:
+                payload, answer = task.result()
+            except Exception as error:  # noqa: BLE001
+                logger.error("requete=%s erreur de l'agent : %s", request_id, type(error).__name__)
+                log(request_id, start, None, 200)
+                yield sse.event("erreur", {"message": sse.ERROR_MESSAGE})
+            else:
+                if not writing_sent:
+                    yield sse.event("statut", sse.WRITING_STATUS)
+                log(request_id, start, answer, 200)
+                yield sse.event("reponse", payload)
+            yield sse.event("fin")
+
+        return StreamingResponse(events(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+    if STATIC_DIR.is_dir():
+        app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
+    return app
+
+
+app = create_app()

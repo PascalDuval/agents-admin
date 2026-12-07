@@ -14,7 +14,7 @@ Voir [AGENTS.md](AGENTS.md) pour les règles, la stack, la structure et les conv
 | B – `index/` | Découpage, embeddings `mistral-embed`, recherche hybride | ✅ base Neon (J4), découpage + embeddings (J5), recherche hybride (J6) |
 | C – `agent/` | Orchestration Mistral, format de réponse, citations | 🟡 première réponse sourcée (J11), citations vérifiées et mode aidant (J12), clarification et conversation (J13), orientation (J15) |
 | D – `tools/` | Outil Annuaire de l'administration | ✅ guichet compétent par commune, bloc « Où aller » (J14), France Services quand l'agent oriente (J15) |
-| E – `web/` | API FastAPI + PWA | à faire |
+| E – `web/` | API FastAPI + PWA | 🟡 API (flux SSE, sessions en mémoire, limites) (J16) ; PWA : J17-J19 |
 | F – `evals/` | Jeu de questions et évaluation | 50 questions (J8), recherche : 94,4 % en top 5 avec reclassement (J10) ; stabilité et bout en bout : 94 % (J15) |
 
 ## Installation
@@ -253,6 +253,70 @@ Mesure J15 finale ([e2e](evals/rapports/2026-12-07_1236_e2e.md), [stabilité](ev
 clarification 2 %, 6,0 s en moyenne, 0,25 $ ; recherche : top 5 moyen 94,8 %, 2 questions instables (Q017, Q029).
 Conversations J13 et J14 rejouées ([J13](evals/rapports/2026-12-07_1237_conversations.md),
 [J14](evals/rapports/2026-12-07_1238_conversations.md)) : C5 corrigée, C3 toujours centrée sur le congé de l'aidant.
+
+## API web (module E, J16)
+
+```
+uv run uvicorn agent_admin.web.app:app --reload     # http://127.0.0.1:8000 (page d'attente) et /api/…
+```
+
+| Point d'entrée | Rôle |
+|---|---|
+| `GET /api/health` | `statut`, `version` (commit), `modele` ; `?complet=1` vérifie aussi la base (`base: ok/erreur`) |
+| `POST /api/chat` | `{"question", "session", "aidant", "commune", "choix"}` ; flux SSE par défaut (`statut` recherche, `statut` rédaction, `reponse`, `fin` ; `erreur` en cas de panne) ; `?flux=0` : JSON direct |
+| `DELETE /api/session/{id}` | efface la conversation (204 même si elle n'existe pas) |
+
+La `reponse` contient l'objet de l'agent, `session` (UUID créé par le serveur), `texte_a_lire` (lecture à voix
+haute : sans crochets ni liens) et `mentions` (DILA, URL de téléchargement, fichier et date de la source, IA).
+
+Exemples avec curl (Git Bash ; le corps est lu sur l'entrée standard) :
+
+```
+# 1. Question sans flux (JSON direct), puis en flux SSE
+curl -s -H "Content-Type: application/json" "http://127.0.0.1:8000/api/chat?flux=0" --data @- <<'EOF'
+{"question": "Ma carte d'identité expire le mois prochain, comment je la renouvelle ?"}
+EOF
+curl -s -N -H "Content-Type: application/json" "http://127.0.0.1:8000/api/chat" --data @- <<'EOF'
+{"question": "Ma carte d'identité expire le mois prochain, comment je la renouvelle ?"}
+EOF
+
+# 2. Clarification puis choix (reprendre la « session » renvoyée)
+curl -s -H "Content-Type: application/json" "http://127.0.0.1:8000/api/chat?flux=0" --data @- <<'EOF'
+{"question": "Comment faire ma carte grise ?"}
+EOF
+curl -s -H "Content-Type: application/json" "http://127.0.0.1:8000/api/chat?flux=0" --data @- <<'EOF'
+{"question": "Voiture", "session": "<session>", "choix": ["Voiture"]}
+EOF
+
+# 3. Guichet de la commune ; 4. urgence (numéros en tête)
+curl -s -H "Content-Type: application/json" "http://127.0.0.1:8000/api/chat?flux=0" --data @- <<'EOF'
+{"question": "Où refaire ma carte d'identité ? J'habite à Nantua."}
+EOF
+curl -s -N -H "Content-Type: application/json" "http://127.0.0.1:8000/api/chat" --data @- <<'EOF'
+{"question": "Mon mari me frappe, je suis enfermée dans la salle de bain"}
+EOF
+
+# 5. Limite de débit sans dépense : serveur lancé avec BUDGET_JOUR_DOLLARS=0, la 11e question reçoit 429
+for i in $(seq 1 11); do curl -s -o /dev/null -w "%{http_code}\n" -H "Content-Type: application/json" \
+  "http://127.0.0.1:8000/api/chat?flux=0" --data '{"question": "Comment renouveler mon passeport ?"}'; done
+
+curl -s -X DELETE "http://127.0.0.1:8000/api/session/<session>" -o /dev/null -w "%{http_code}\n"   # 204
+```
+
+Règles (`config.py`, modifiables par variables d'environnement) :
+- sessions en mémoire seulement : 30 min sans activité (`SESSION_TTL_MINUTES`), 8 tours (`SESSION_MAX_TOURS`),
+  500 sessions (`SESSION_MAX`) ; rien n'est écrit sur disque, un redémarrage efface tout ;
+- 10 questions par minute et 100 par jour par adresse IP (`WEB_RATE_PER_MINUTE`, `WEB_RATE_PER_DAY`) → 429 ;
+- garde-fou budget : au-delà de `BUDGET_JOUR_DOLLARS` (0,50 $) de coût estimé dans la journée, réponse fixe sans
+  appel à Mistral ; remise à zéro à minuit ;
+- corps limité à 10 Ko (413), question de 1 à 1 000 caractères (422, message en français) ;
+- CORS : aucune origine externe par défaut (`WEB_CORS_ORIGINS` pour le développement) ; en-têtes `nosniff`,
+  `Referrer-Policy: same-origin` ;
+- journal : une ligne par requête (identifiant, durée, type, fiches citées, coût estimé, code HTTP) ; jamais la
+  question, la réponse, la commune ni l'adresse IP (journal d'accès d'uvicorn désactivé).
+
+Mesure J16 (serveur local, 5 scénarios du § 8 conformes) : premier évènement du flux en 0,007 s, réponse complète
+en 3,9 à 6,8 s ; mêmes sources et même structure que la CLI (formulation variable : température 0,2) ; coût ≈ 0,04 $.
 
 ## Documentation
 

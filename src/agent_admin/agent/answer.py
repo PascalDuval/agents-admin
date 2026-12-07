@@ -423,6 +423,7 @@ def answer_question(question: str, *, historique: Sequence[Tour] = (), aidant: b
                     communes_fn: Callable[[str], list[Commune]] = trouver_communes,
                     guichets_fn: Callable[..., list[Guichet]] = guichets_competents,
                     pivots_fn: Callable[[str, Callable[[], Any]], tuple[list[str], list[str]]] = load_pivots,
+                    on_progress: Callable[[str], None] | None = None,
                     ) -> Answer:
     """Répond à une question à partir des fiches : urgence d'abord, puis recherche et modèle.
 
@@ -431,6 +432,8 @@ def answer_question(question: str, *, historique: Sequence[Tour] = (), aidant: b
 
     ``commune`` (ou une commune écrite dans la question) : le code ajoute le bloc « Où aller » avec les guichets
     compétents de l'Annuaire. Si l'usager demande où aller sans commune, le code la lui demande (J14).
+
+    ``on_progress`` (J16, API web) : appelé avec « redaction » quand la recherche est finie ; aucun autre effet.
     """
     pending = historique[-1] if historique and historique[-1].kind == "clarification" else None
     asked = sum(len(t.answer.questions) for t in historique if t.kind == "clarification")
@@ -443,6 +446,8 @@ def answer_question(question: str, *, historique: Sequence[Tour] = (), aidant: b
     else:
         reformulation, results = search_fn(query or question, k=CONTEXT_FICHES, connect=connect)
     search_seconds = time.perf_counter() - start
+    if on_progress is not None:
+        on_progress("redaction")
     if aidant:
         reformulation = replace(reformulation, pour_un_proche=True)
     contacts = contacts_for(question)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 from agent_admin.agent.models import Answer, Lead, Sourced, SourceInfo
 from agent_admin.agent.orientation import render_contacts
@@ -105,6 +106,54 @@ def _sources(answer: Answer) -> list[str]:
     others = [info for fid, info in answer.sources.items() if fid != answer.main_source and fid in cited]
     lines += [f"Autre source : {_source_line(info)}" for info in others]
     return lines
+
+
+URL = re.compile(r"\(?\bhttps?://\S+")
+CITATION = re.compile(r"\s*\[[A-Z]{1,2}\d+\]")
+
+
+def _speakable(text: str) -> str:
+    """Texte à lire : sans identifiant de fiche entre crochets, sans lien, espaces normalisés."""
+    text = CITATION.sub("", URL.sub("", text))
+    return " ".join(text.replace("[", "").replace("]", "").split()).strip(" :")
+
+
+def render_speech(answer: Answer) -> str:
+    """Version texte simple pour la lecture à voix haute (J16) : même ordre que l'affichage, sans crochets,
+    sans liens ni sources ; une idée par ligne."""
+    lines: list[str] = [*(answer.urgence and [answer.urgence] or []), *answer.notices]
+    if answer.kind == "clarification":
+        lines.append("Pour bien vous répondre, j'ai besoin d'une précision.")
+        for question in answer.questions:
+            choices = ", ".join(question.choices[:-1]) + f", ou {question.choices[-1]}" if len(
+                question.choices) > 1 else "".join(question.choices)
+            lines.append(f"{question.text} {('Choix : ' + choices + '.') if choices else ''}".strip())
+    elif answer.kind == "orientation":
+        lines.append(answer.orientation or "")
+    else:
+        lines.append(answer.short_answer)
+        lines += [f"Étape {i} : {s.text}" for i, s in enumerate(answer.steps, start=1)]
+        lines += [f"Pièce à fournir : {s.text}" for s in answer.documents]
+        if answer.cost:
+            lines.append(f"Coût : {answer.cost.text}")
+        if answer.delay:
+            lines.append(f"Délai : {answer.delay.text}")
+        if answer.where:
+            lines.append(f"Où s'adresser : {answer.where.text}")
+    if answer.ou_aller is not None:
+        if answer.ou_aller.message:
+            lines.append(answer.ou_aller.message)
+        for guichet in answer.ou_aller.guichets:
+            phones = f" Téléphone : {', '.join(guichet.telephones)}." if guichet.telephones else ""
+            lines.append(f"{guichet.nom}, {', '.join(guichet.adresse)}.{phones}")
+        if answer.ou_aller.note:  # ex. : vérifier que la mairie délivre les cartes d'identité (lien retiré)
+            lines.append(answer.ou_aller.note.split(" : http")[0].rstrip(" :") + ".")
+    lines += [f"{c.nom} : {c.role}" for c in answer.interlocuteurs]
+    if answer.kind == "reponse":
+        lines += [f"Autre piste : {lead.title}. {lead.text}" if lead.title else f"Autre piste : {lead.text}"
+                  for lead in answer.leads]
+        lines += [f"À savoir : {s.text}" for s in answer.to_know]
+    return "\n".join(text for text in (_speakable(line) for line in lines) if text)
 
 
 def render_json(answer: Answer) -> str:

@@ -70,6 +70,18 @@ docs/          # notes de conception et specs des modules
 - Mention « vous parlez à une IA » et lien vers les conditions d'utilisation sur chaque écran.
 - Page légère : viser un premier affichage rapide en 4G faible sur un téléphone d'entrée de gamme.
 
+## API web (module E) : règles en place
+
+- `web/app.py` (`create_app`, dépendances injectables : agent, sessions, limites, base), `web/sessions.py`,
+  `web/limits.py`, `web/sse.py` ; page d'attente dans `web/static/index.html` (PWA au J17).
+- L'agent tourne dans un thread (`run_in_threadpool`) ; `answer_question(on_progress=…)` signale la fin de la recherche.
+- Sessions : en mémoire seulement (UUID4 créé par le serveur ; 30 min, 8 tours, 500 sessions) ; jamais sur disque.
+- Journalisation : identifiant de requête, durée, type, fiches citées, coût estimé, code HTTP ; **jamais** la
+  question, la réponse, la commune ni l'adresse IP ; en cas d'erreur, seulement le type de l'exception.
+- Limites : 10 questions/min et 100/jour par IP (429) ; garde-fou `BUDGET_JOUR_DOLLARS` (réponse fixe sans Mistral).
+- Les réponses sont du texte brut (aucun HTML) ; aucun secret dans `/api/health` ni dans les erreurs.
+- Tests : `tests/web/` (TestClient, agent simulé, aucun appel réseau).
+
 ## Commandes
 
 ```
@@ -96,6 +108,7 @@ uv run python -m agent_admin.agent --commune "Nantua" "Où refaire ma carte d'id
 uv run python -m agent_admin.evals retrieval --options rerank,titre_ideal  # option titre_ideal (désactivée par défaut, J12)
 uv run python -m agent_admin.evals retrieval --repetitions 3 --label "…"  # stabilité : 3 passages sans cache (payant, ~0,05 $)
 uv run python -m agent_admin.evals e2e --no-cache --label "…"   # agent complet sur les 50 questions (payant, ~0,25 $)
+uv run uvicorn agent_admin.web.app:app --reload   # API web locale (http://127.0.0.1:8000/api/health) ; exemples curl dans le README
 ```
 
 `build` sans `--dry-run` appelle l'API Mistral (payant) : faire d'abord `--dry-run` pour voir le coût. Les tests ne vectorisent jamais pour de vrai (`llm.embed` simulé) ; le test d'intégration de `tests/evals/` appelle l'API et ne tourne qu'avec `-m integration` ; le test d'intégration n'utilise que des fiches `ZTEST*`, supprimées à la fin.

@@ -240,3 +240,11 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
 - Tests : 378 verts.
 - Mesure finale : 94 % de bout en bout (référence 90 %), hors périmètre 5/5 (contrôles automatiques et verdicts de Pascal), 0 chiffre sans source ; stabilité non atteinte (2 instables, top 5 94,8 %). Bilan et points ouverts : `evals/relecture_J11.md`, « Bilan du J15 ».
 - Coût de la séance ≈ 1,2 $ (dont ≈ 0,75 $ pour les trois passages e2e complets).
+
+## J16 – 07/12 – Module E : API web (FastAPI, flux SSE, sessions en mémoire)
+
+- Spec `docs/spec-J16.md` commitée en premier. Dépendances : `fastapi`, `uvicorn[standard]`.
+- Code : `web/app.py` (health, chat en flux SSE ou JSON, suppression de session, page d'attente), `web/sessions.py` (mémoire, 30 min, 8 tours, 500 sessions), `web/limits.py` (10/min, 100/jour par IP, budget du jour), `web/sse.py` ; `answer_question(on_progress=…)` ; `render_speech` (texte à lire, sans crochets ni liens) ; réglages dans `config.py`.
+- Confidentialité : journal sans question, réponse, commune ni IP ; journal d'accès d'uvicorn (qui contient l'IP) désactivé ; erreurs journalisées par leur type seulement (un test a montré qu'une trace d'exception pouvait contenir la question).
+- Tests : 404 verts (`tests/web/`, 25 tests).
+- Mesure (serveur local, curl) : 5 scénarios du § 8 conformes ; premier évènement en 0,007 s, réponse complète 3,9 à 6,8 s ; sources et structure identiques à la CLI, formulation variable (température 0,2). Scénario 5 joué avec `BUDGET_JOUR_DOLLARS=0` : la limite de débit est vérifiée sans dépense. Coût ≈ 0,04 $.

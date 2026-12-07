@@ -327,3 +327,9 @@ def test_prompt_keeps_c4_rules():
                  "n'écris jamais « votre proche »", "commence par un verbe", "seulement le cas général",
                  "Faites la demande d'enregistrement"):
         assert rule in SYSTEM_PROMPT, rule
+
+
+def test_on_progress_is_called_once_after_the_search():  # J16 : messages d'étape de l'API web
+    steps = []
+    answer = ask(ScriptedChat(reply()), on_progress=steps.append)
+    assert steps == ["redaction"] and answer.kind == "reponse"

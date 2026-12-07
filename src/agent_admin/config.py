@@ -32,6 +32,30 @@ PRICE_SMALL_IN: float = 0.1
 PRICE_SMALL_OUT: float = 0.3
 PRICE_EMBED: float = 0.1
 
+def _env_int(name: str, default: int) -> int:
+    value = os.environ.get(name, "").strip()
+    return int(value) if value else default
+
+
+def _env_float(name: str, default: float) -> float:
+    value = os.environ.get(name, "").strip()
+    return float(value.replace(",", ".")) if value else default
+
+
+def _env_list(name: str) -> list[str]:
+    return [item.strip() for item in os.environ.get(name, "").split(",") if item.strip()]
+
+
+# API web (module E, J16) : valeurs par défaut, modifiables par variables d'environnement.
+WEB_RATE_PER_MINUTE: int = _env_int("WEB_RATE_PER_MINUTE", 10)  # questions par minute et par adresse IP
+WEB_RATE_PER_DAY: int = _env_int("WEB_RATE_PER_DAY", 100)  # questions par jour et par adresse IP
+BUDGET_JOUR_DOLLARS: float = _env_float("BUDGET_JOUR_DOLLARS", 0.50)  # coût estimé maximal par jour
+SESSION_TTL_MINUTES: int = _env_int("SESSION_TTL_MINUTES", 30)  # expiration sans activité
+SESSION_MAX_TOURS: int = _env_int("SESSION_MAX_TOURS", 8)  # tours par session
+SESSION_MAX: int = _env_int("SESSION_MAX", 500)  # sessions gardées en mémoire
+WEB_MAX_BODY_BYTES: int = _env_int("WEB_MAX_BODY_BYTES", 10 * 1024)  # taille maximale du corps d'une requête
+WEB_CORS_ORIGINS: list[str] = _env_list("WEB_CORS_ORIGINS")  # vide : aucune origine externe autorisée
+
 API_KEY_ENV_VAR: str = "MISTRAL_API_KEY"
 _PLACEHOLDER_VALUES: frozenset[str] = frozenset({"", "a_remplir"})
 
