@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Tests de l'interface (J17)</title>
+  <!-- Ouvrir via un petit serveur lancé à la racine du dépôt :
+         uv run python -m http.server 8001
+       puis http://localhost:8001/tests/web/test_app.html (aucun appel à l'API ni à Mistral). -->
+  <script src="../../src/agent_admin/web/static/app.js"></script>
+  <style>
+    body { font: 18px system-ui, sans-serif; margin: 16px; }
+    .ok { color: #0b5d1e; } .ko { color: #8a1111; font-weight: 700; }
+    #bac { border: 1px dashed #999; margin-top: 24px; padding: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Tests de l'interface</h1>
+  <p id="bilan">Tests en cours…</p>
+  <ol id="resultats"></ol>
+  <div id="bac" aria-hidden="true"></div>
+<script>
+"use strict";
+const UI = window.AgentUI;
+const results = [];
+const FIXTURES = "../fixtures/web/";
+
+function check(name, condition, detail) {
+  results.push({ name, ok: Boolean(condition), detail: detail || "" });
+}
+
+async function fixture(name) {
+  const response = await fetch(FIXTURES + name + ".json");
+  return response.json();
+}
+
+function render(answer, options) {
+  const node = UI.renderAnswer(answer, options);
+  document.getElementById("bac").append(node);
+  return node;
+}
+
+function streamResponse(chunks, status) {
+  const encoder = new TextEncoder();
+  const body = new ReadableStream({
+    start(controller) { for (const chunk of chunks) controller.enqueue(encoder.encode(chunk)); controller.close(); },
+  });
+  return new Response(body, { status: status || 200, headers: { "Content-Type": "text/event-stream" } });
+}
+
+function sse(name, data) { return "event: " + name + "\ndata: " + JSON.stringify(data || {}) + "\n\n"; }
+
+async function rejects(promise) {
+  try { await promise; return null; } catch (error) { return error; }
+}
+
+async function run() {
+  // Découpage SSE
+  const full = sse("statut", { message: "A" }) + sse("reponse", { kind: "reponse" }) + "event: fin\ndata: {}";
+  const split = UI.splitEvents(full);
+  check("splitEvents : 2 évènements complets", split.events.length === 2 && split.events[1].name === "reponse");
+  check("splitEvents : le reste incomplet est gardé", split.rest === "event: fin\ndata: {}");
+  const crlf = UI.splitEvents("event: statut\r\ndata: {\"message\": \"é\"}\r\n\r\n");
+  check("splitEvents : fins de ligne CRLF et accents", crlf.events[0].data.message === "é");
+  check("splitEvents : JSON invalide → données nulles", UI.splitEvents("event: x\ndata: {oups\n\n").events[0].data === null);
+
+  // Numéros cliquables, liens, dates
+  const banner = UI.linkifyPhones("Appelez le 17 (police) ou le 112. SMS au 114. Violences conjugales : 3919 (écoute).");
+  const hrefs = banner.filter(p => p.tagName === "A").map(a => a.getAttribute("href"));
+  check("linkifyPhones : 17, 112, 114 (SMS), 3919", hrefs.join(",") === "tel:17,tel:112,sms:114,tel:3919", hrefs.join(","));
+  const phone = UI.linkifyPhones("Téléphone : 04 74 75 20 55 ou 0 800 112 112").filter(p => p.tagName === "A");
+  check("linkifyPhones : numéros à 10 chiffres et numéro vert",
+    phone.length === 2 && phone[0].getAttribute("href") === "tel:0474752055" && phone[1].getAttribute("href") === "tel:0800112112");
+  check("linkifyPhones : « 15 jours » n'est pas un lien si suivi de chiffres", UI.linkifyPhones("2015").length === 1);
+  const url = UI.linkifyUrls("Vérifiez : https://passeport.ants.gouv.fr/services/x");
+  check("linkifyUrls : lien lisible", url[1].textContent === "Ouvrir le lien (passeport.ants.gouv.fr)" && url[1].target === "_blank");
+  check("formatDate", UI.formatDate("2026-11-13") === "13/11/2026");
+
+  // Réponse simple
+  const reponse = await fixture("reponse");
+  let node = render(reponse);
+  check("réponse : réponse courte en gras", node.querySelector(".court strong").textContent === reponse.short_answer);
+  check("réponse : étapes numérotées", node.querySelectorAll("ol.etapes li").length === reponse.steps.length);
+  check("réponse : bouton Écouter", node.querySelector(".ecouter .ecouter-texte").textContent === "Écouter");
+  const source = node.querySelector(".source a");
+  check("réponse : source = titre de la fiche principale", source.textContent === reponse.sources[reponse.main_source].title
+    && source.getAttribute("href") === reponse.sources[reponse.main_source].url && source.target === "_blank");
+  check("réponse : date de mise à jour JJ/MM/AAAA", /mise à jour le \d\d\/\d\d\/\d{4}/.test(node.querySelector(".source").textContent));
+  check("réponse : « Plus de détails » replié", node.querySelector("details") && !node.querySelector("details").open);
+  check("réponse : mentions DILA et IA", node.textContent.includes("Service-Public.gouv.fr / DILA") && node.textContent.includes("IA"));
+  check("réponse : seules les fiches citées sont listées",
+    node.querySelectorAll(".source").length === 1 + UI.citedSources(reponse).others.length);
+  check("réponse : aucun identifiant de fiche entre crochets", !/\[[A-Z]{1,2}\d+\]/.test(node.textContent));
+  let heard = null;
+  render(reponse, { onListen: (text) => { heard = text; } }).querySelector(".ecouter").click();
+  check("réponse : Écouter lit texte_a_lire", heard === reponse.texte_a_lire);
+  check("réponse : pas de bouton Écouter sans synthèse vocale", !render(reponse, { onListen: null }).querySelector(".ecouter"));
+
+  // Texte jamais interprété comme du HTML
+  const piege = Object.assign({}, reponse, { short_answer: "<img src=x onerror=alert(1)>", steps: [{ text: "<b>gras</b>", source: "F1" }] });
+  node = render(piege);
+  check("sécurité : le texte de l'API reste du texte", !node.querySelector("img") && !node.querySelector("ol b")
+    && node.querySelector(".court strong").textContent === piege.short_answer);
+
+  // Urgence
+  const urgence = await fixture("urgence");
+  node = render(urgence);
+  check("urgence : bandeau en tête", node.firstElementChild.classList.contains("urgence"));
+  const urgentLinks = [...node.querySelectorAll(".urgence a")].map(a => a.getAttribute("href"));
+  check("urgence : numéros cliquables", urgentLinks.includes("tel:17") && urgentLinks.includes("sms:114") && urgentLinks.includes("tel:3919"), urgentLinks.join(","));
+  check("urgence : pas de ligne Délai", !node.textContent.includes("Délai"));
+
+  // Clarification
+  const clarification = await fixture("clarification");
+  let chosen = null;
+  node = render(clarification, { onChoose: (choices) => { chosen = choices; } });
+  const buttons = node.querySelectorAll(".choix-bouton");
+  check("clarification : question de l'agent en titre", node.querySelector(".question-agent").textContent === clarification.questions[0].text);
+  check("clarification : un gros bouton par choix", buttons.length === clarification.questions[0].choices.length
+    && buttons[buttons.length - 1].textContent === "Je ne sais pas");
+  check("clarification : pas de source ni d'étapes", !node.querySelector(".source") && !node.querySelector("ol"));
+  buttons[0].click();
+  check("clarification : le choix est renvoyé", JSON.stringify(chosen) === JSON.stringify(["Voiture"]));
+  check("clarification : boutons désactivés après le choix", [...buttons].every(b => b.disabled) && buttons[0].getAttribute("aria-pressed") === "true");
+
+  const deux = Object.assign({}, clarification, { questions: [clarification.questions[0],
+    { text: "Neuf ou d'occasion ?", choices: ["Neuf", "D'occasion", "Je ne sais pas"], kind: "choix", values: [] }] });
+  chosen = null;
+  node = render(deux, { onChoose: (choices) => { chosen = choices; } });
+  node.querySelectorAll(".choix")[0].querySelectorAll("button")[1].click();
+  check("clarification à 2 questions : rien n'est envoyé avant la 2e réponse", chosen === null);
+  node.querySelectorAll(".choix")[1].querySelectorAll("button")[1].click();
+  check("clarification à 2 questions : les 2 choix sont renvoyés", JSON.stringify(chosen) === JSON.stringify(["Moto ou scooter", "D'occasion"]));
+
+  const commune = Object.assign({}, clarification, { questions: [{ text: "Dans quelle commune habitez-vous ?", choices: [], kind: "commune", values: [] }] });
+  chosen = null;
+  node = render(commune, { onChoose: (choices) => { chosen = choices; } });
+  const input = node.querySelector("input.champ");
+  check("clarification commune : champ avec libellé", input && node.querySelector("label[for='" + input.id + "']"));
+  node.querySelector("form").requestSubmit();
+  check("clarification commune : champ vide refusé", chosen === null);
+  input.value = "  Nantua ";
+  node.querySelector("form").requestSubmit();
+  check("clarification commune : la commune est renvoyée", JSON.stringify(chosen) === JSON.stringify(["Nantua"]));
+
+  // Où aller
+  const ouAller = await fixture("ou_aller");
+  node = render(ouAller);
+  const bloc = node.querySelector(".ou-aller");
+  check("Où aller : titre avec la commune", bloc.querySelector("h2").textContent === "Où aller (Nantua)");
+  check("Où aller : nom et adresse du guichet", bloc.textContent.includes("Mairie - Nantua") && bloc.textContent.includes("17 rue de l'Hôtel-de-Ville"));
+  check("Où aller : téléphone cliquable", bloc.querySelector("a[href='tel:0474752055']"));
+  check("Où aller : horaires", bloc.querySelectorAll(".guichet li").length === 3);
+  check("Où aller : lien vers l'annuaire", bloc.querySelector("a[href^='https://lannuaire.service-public.gouv.fr']"));
+  check("Où aller : note avec lien lisible (ANTS)", bloc.querySelector(".note a").textContent.includes("ants.gouv.fr"));
+  check("Où aller : mention de l'Annuaire", bloc.textContent.includes(ouAller.mentions.annuaire));
+
+  // Orientation et budget
+  const orientation = await fixture("orientation");
+  node = render(orientation);
+  check("orientation : texte de l'agent", node.querySelector(".court").textContent === orientation.orientation);
+  check("orientation : France Services dans « Qui peut vous aider »", node.querySelector(".contacts").textContent.includes("France Services"));
+  check("orientation : pas d'étapes vides", !node.querySelector("ol"));
+  const budget = await fixture("budget");
+  check("budget : message fixe affiché", render(budget).textContent.includes(budget.orientation));
+
+  // Flux SSE (fetch simulé, découpé au milieu d'un évènement)
+  const answerEvent = sse("reponse", reponse);
+  const statuses = [];
+  const got = await UI.postChat({ question: "x" }, (m) => statuses.push(m), async () => streamResponse([
+    sse("statut", { message: "Je cherche dans les fiches officielles…" }).slice(0, 20),
+    sse("statut", { message: "Je cherche dans les fiches officielles…" }).slice(20) + sse("statut", { message: "Je rédige la réponse…" }),
+    answerEvent.slice(0, 50), answerEvent.slice(50), sse("fin")]));
+  check("flux : la réponse est reçue", got.short_answer === reponse.short_answer);
+  check("flux : statuts dans l'ordre", statuses.join(" | ") === "Je cherche dans les fiches officielles… | Je rédige la réponse…");
+
+  let error = await rejects(UI.postChat({ question: "x" }, null, async () => streamResponse([sse("erreur", { message: "Indisponible." }), sse("fin")])));
+  check("flux : évènement erreur → message", error instanceof UI.UserError && error.message === "Indisponible.");
+  error = await rejects(UI.postChat({ question: "x" }, null, async () => new Response(JSON.stringify({ erreur: "Attendez une minute." }), { status: 429 })));
+  check("flux : 429 → message du serveur", error.message === "Attendez une minute.");
+  error = await rejects(UI.postChat({ question: "x" }, null, async () => new Response("Internal", { status: 500 })));
+  check("flux : 500 → message simple, sans code technique", error.message === UI.MESSAGES.unavailable && !/500/.test(error.message));
+  error = await rejects(UI.postChat({ question: "x" }, null, async () => { throw new TypeError("Failed to fetch"); }));
+  check("flux : pas de réseau → message", error.message === UI.MESSAGES.network);
+  error = await rejects(UI.postChat({ question: "x" }, null, (url, init) => new Promise((resolve, reject) => {
+    init.signal.addEventListener("abort", () => reject(new DOMException("abort", "AbortError")));
+  }), 50));
+  check("flux : délai dépassé → « La réponse tarde »", error.message === UI.MESSAGES.slow);
+  error = await rejects(UI.postChat({ question: "x" }, null, async () => streamResponse([sse("fin")])));
+  check("flux : fin sans réponse → message", error.message === UI.MESSAGES.unavailable);
+
+  check("6 thèmes de 3 ou 4 questions", Object.keys(UI.THEMES).length === 6
+    && Object.values(UI.THEMES).every(t => t.questions.length >= 3 && t.questions.length <= 4));
+}
+
+run().catch((error) => check("exécution des tests", false, String(error))).finally(() => {
+  const list = document.getElementById("resultats");
+  for (const r of results) {
+    list.append(Object.assign(document.createElement("li"), { className: r.ok ? "ok" : "ko",
+      textContent: (r.ok ? "OK " : "KO ") + r.name + (r.detail && !r.ok ? " (" + r.detail + ")" : "") }));
+  }
+  const failed = results.filter(r => !r.ok).length;
+  const bilan = document.getElementById("bilan");
+  bilan.textContent = failed ? failed + " test(s) KO sur " + results.length : "Tous les tests sont OK (" + results.length + ")";
+  bilan.className = failed ? "ko" : "ok";
+  bilan.dataset.resultat = failed ? "KO" : "OK";
+  document.getElementById("bac").textContent = "";
+});
+</script>
+</body>
+</html>

@@ -217,11 +217,6 @@ def test_security_headers():
     assert response.headers["referrer-policy"] == "same-origin"
 
 
-def test_static_waiting_page():
-    response = client().get("/")
-    assert response.status_code == 200 and "Bientôt disponible" in response.text and "IA" in response.text
-
-
 # --- Données personnelles ------------------------------------------------------------------
 
 def test_nothing_written_to_disk(tmp_path, monkeypatch):

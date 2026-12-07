@@ -1,0 +1,125 @@
+{
+  "kind": "reponse",
+  "short_answer": "Vous pouvez refaire votre carte d'identité dans n'importe quelle mairie équipée, pas seulement à Nantua.",
+  "main_source": "F21089",
+  "urgence": null,
+  "steps": [
+    {
+      "text": "Trouvez une mairie équipée avec le moteur de recherche de l'ANTS.",
+      "source": "F21089",
+      "extract": null
+    },
+    {
+      "text": "Prenez rendez-vous, car de nombreuses mairies l'exigent.",
+      "source": "F21089",
+      "extract": null
+    }
+  ],
+  "documents": [],
+  "cost": null,
+  "delay": null,
+  "where": {
+    "text": "une mairie équipée d'une station d'enregistrement",
+    "source": "F21089",
+    "extract": null
+  },
+  "leads": [],
+  "to_know": [],
+  "orientation": null,
+  "questions": [],
+  "ou_aller": {
+    "commune": {
+      "code": "01269",
+      "nom": "Nantua",
+      "departement": "01",
+      "codes_postaux": [
+        "01130",
+        "01460"
+      ],
+      "centre": [
+        5.6079,
+        46.1486
+      ]
+    },
+    "pivot": "mairie",
+    "guichets": [
+      {
+        "id": "7c7f6ca1-3bad-4a18-bc08-fda6cb2fa08d",
+        "nom": "Mairie - Nantua",
+        "adresse": [
+          "17 rue de l'Hôtel-de-Ville",
+          "01130 Nantua"
+        ],
+        "code_postal": "01130",
+        "ville": "Nantua",
+        "telephones": [
+          "04 74 75 20 55"
+        ],
+        "horaires": [
+          "Du lundi au mercredi : 8 h 30 – 12 h, 13 h 30 – 17 h",
+          "Jeudi : 8 h 30 – 12 h",
+          "Vendredi : 8 h 30 – 12 h, 13 h 30 – 17 h"
+        ],
+        "commentaire_horaires": "",
+        "site": "https://www.nantua.fr/",
+        "url_annuaire": "https://lannuaire.service-public.gouv.fr/auvergne-rhone-alpes/ain/7c7f6ca1-3bad-4a18-bc08-fda6cb2fa08d",
+        "date_maj": "06/03/2025",
+        "position": [
+          5.605902,
+          46.154849
+        ]
+      }
+    ],
+    "message": "",
+    "note": "Toutes les mairies ne délivrent pas les cartes d'identité et les passeports : vérifiez que celle-ci le fait, ou trouvez une mairie habilitée : https://passeport.ants.gouv.fr/services/geolocaliser-une-mairie-habilitee"
+  },
+  "interlocuteurs": [],
+  "notices": [],
+  "sources": {
+    "F21089": {
+      "fiche_id": "F21089",
+      "title": "Renouvellement de la carte d'identité d'un majeur",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F21089",
+      "date_maj": "2026-11-13"
+    },
+    "F1759": {
+      "fiche_id": "F1759",
+      "title": "Carte d'identité d'un majeur : renouvellement en cas de vol",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1759",
+      "date_maj": "2026-04-08"
+    },
+    "F1344": {
+      "fiche_id": "F1344",
+      "title": "Carte d'identité d'un majeur : renouvellement en cas de perte",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1344",
+      "date_maj": "2026-04-08"
+    },
+    "F21090": {
+      "fiche_id": "F21090",
+      "title": "Renouvellement de la carte d'identité d'un mineur",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F21090",
+      "date_maj": "2026-06-19"
+    },
+    "F1153": {
+      "fiche_id": "F1153",
+      "title": "Carte d'identité d'un mineur : renouvellement en cas de perte",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1153",
+      "date_maj": "2026-06-19"
+    }
+  },
+  "removed_count": 0,
+  "unverified_count": 0,
+  "main_source_replaced": false,
+  "json_attempts": 1,
+  "warnings": [],
+  "session": "00000000-0000-4000-8000-000000000000",
+  "texte_a_lire": "Vous pouvez refaire votre carte d'identité dans n'importe quelle mairie équipée, pas seulement à Nantua.\nÉtape 1 : Trouvez une mairie équipée avec le moteur de recherche de l'ANTS.\nÉtape 2 : Prenez rendez-vous, car de nombreuses mairies l'exigent.\nOù s'adresser : une mairie équipée d'une station d'enregistrement\nMairie - Nantua, 17 rue de l'Hôtel-de-Ville, 01130 Nantua. Téléphone : 04 74 75 20 55.",
+  "mentions": {
+    "donnees": "Service-Public.gouv.fr / DILA",
+    "url_telechargement": "https://www.data.gouv.fr/api/1/datasets/r/0ed10f28-d197-4324-97b3-037f625095ac",
+    "fichier_source": "fiches_particuliers.download",
+    "date_source": "2026-11-30",
+    "ia": "Réponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.",
+    "annuaire": "Annuaire : Service-Public.gouv.fr / DILA"
+  }
+}

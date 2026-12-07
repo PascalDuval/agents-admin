@@ -14,7 +14,7 @@ Voir [AGENTS.md](AGENTS.md) pour les règles, la stack, la structure et les conv
 | B – `index/` | Découpage, embeddings `mistral-embed`, recherche hybride | ✅ base Neon (J4), découpage + embeddings (J5), recherche hybride (J6) |
 | C – `agent/` | Orchestration Mistral, format de réponse, citations | 🟡 première réponse sourcée (J11), citations vérifiées et mode aidant (J12), clarification et conversation (J13), orientation (J15) |
 | D – `tools/` | Outil Annuaire de l'administration | ✅ guichet compétent par commune, bloc « Où aller » (J14), France Services quand l'agent oriente (J15) |
-| E – `web/` | API FastAPI + PWA | 🟡 API (flux SSE, sessions en mémoire, limites) (J16) ; PWA : J17-J19 |
+| E – `web/` | API FastAPI + PWA | 🟡 API (flux SSE, sessions en mémoire, limites) (J16) ; PWA écrans accueil et réponse, voix (J17) ; checklist, installation : J18-J19 |
 | F – `evals/` | Jeu de questions et évaluation | 50 questions (J8), recherche : 94,4 % en top 5 avec reclassement (J10) ; stabilité et bout en bout : 94 % (J15) |
 
 ## Installation
@@ -317,6 +317,53 @@ Règles (`config.py`, modifiables par variables d'environnement) :
 
 Mesure J16 (serveur local, 5 scénarios du § 8 conformes) : premier évènement du flux en 0,007 s, réponse complète
 en 3,9 à 6,8 s ; mêmes sources et même structure que la CLI (formulation variable : température 0,2) ; coût ≈ 0,04 $.
+
+## Interface PWA (module E, J17)
+
+HTML, CSS et JavaScript simples (`web/static/` : `index.html`, `app.css`, `app.js`, `conditions.html`), servis
+par FastAPI, sans compilation ni Node ; ≈ 40 Ko au total (limite 100 Ko). Deux écrans :
+- **Choisir** : interrupteur « J'aide quelqu'un » (Oui/Non), gros bouton micro, 6 tuiles (3 ou 4 questions
+  proposées chacune ; « Je m'occupe d'un proche » active le mode aidant), champ « Écrire ma question » ;
+- **Comprendre** : bulle de la question, statuts du flux, bandeau d'urgence (numéros cliquables, 114 en SMS),
+  réponse courte en gras, « Écouter », étapes, « Plus de détails », « Où aller » (téléphone cliquable),
+  « Qui peut vous aider », source et date, mentions ; clarification en gros boutons (champ pour la commune) ;
+  « Nouvelle question » efface la session (`DELETE /api/session/{id}`).
+
+```
+uv run python -m agent_admin.web.demo        # démo gratuite : réponses d'exemple, sans Mistral ni base (port 8000)
+uv run uvicorn agent_admin.web.app:app       # vraie application (payant à chaque question)
+uv run python -m http.server 8001            # à la racine du dépôt, pour les pages de test ci-dessous
+```
+
+- `http://localhost:8001/tests/web/test_app.html` : tests JavaScript (découpage SSE, rendu des réponses,
+  erreurs, délai de 45 s), résultat OK/KO à l'écran, sans outil à installer ;
+- `http://localhost:8001/tests/web/apercu.html` : les 7 exemples de `tests/fixtures/web/` (vraies réponses de l'API
+  enregistrées au J16) affichés avec le code de l'application ; `?seul=urgence` pour un seul exemple ;
+- démo : la réponse est choisie par mots-clés (« frappe » → urgence, « carte grise » → clarification, « voiture » →
+  réponse après le choix, « Nantua » → Où aller, « recette » → orientation, sinon réponse simple).
+
+Voix (Web Speech API, gratuite, dans Chrome) :
+- saisie : `fr-FR`, texte affiché pendant que l'on parle ; **pas d'envoi automatique** : à la fin, le bouton
+  « Envoyer » est mis en avant et la personne vérifie sa question avant de l'envoyer (une transcription fautive
+  partirait sinon sans contrôle, et chaque question est payante) ; micro refusé : explication simple ;
+  navigateur sans reconnaissance : bouton micro masqué, champ texte mis en avant ;
+- lecture : `texte_a_lire`, voix française, débit 0,9, une phrase par énoncé ; « Écouter » devient « Arrêter ».
+
+Sécurité : texte de l'API inséré avec `textContent` (jamais `innerHTML`, vérifié par un test) ; politique CSP
+`default-src 'self'` (aucun script ni style en ligne, aucun domaine tiers) ; pas de `localStorage` au J17 (la
+session reste en mémoire JavaScript).
+
+### Essai sur un téléphone Android
+
+Le micro et la lecture exigent un contexte sécurisé : `localhost` ou HTTPS.
+1. **Câble USB (recommandé)** : sur le téléphone, activer les options pour les développeurs (Paramètres → À propos
+   → appuyer 7 fois sur « Numéro de build ») puis le **débogage USB** ; brancher le câble, accepter l'empreinte du PC.
+   Sur le PC, lancer le serveur, ouvrir `chrome://inspect/#devices` dans Chrome, « Port forwarding… » :
+   `8000` → `localhost:8000`, cocher « Enable port forwarding ». Sur le téléphone, Chrome :
+   `http://localhost:8000`. Le même écran `chrome://inspect` permet d'inspecter la page du téléphone.
+2. **Sans câble** : tunnel HTTPS gratuit temporaire, `cloudflared tunnel --url http://localhost:8000`, puis
+   ouvrir l'adresse `https://….trycloudflare.com` affichée. **L'API est publique tant que le tunnel tourne** :
+   le fermer (Ctrl+C) juste après l'essai (limite de débit et garde-fou budget toujours actifs).
 
 ## Documentation
 

@@ -1,0 +1,33 @@
+{
+  "kind": "orientation",
+  "short_answer": "",
+  "main_source": "",
+  "urgence": null,
+  "steps": [],
+  "documents": [],
+  "cost": null,
+  "delay": null,
+  "where": null,
+  "leads": [],
+  "to_know": [],
+  "orientation": "Le service a atteint sa limite du jour, revenez demain ou rendez-vous dans une France Services.",
+  "questions": [],
+  "ou_aller": null,
+  "interlocuteurs": [],
+  "notices": [],
+  "sources": {},
+  "removed_count": 0,
+  "unverified_count": 0,
+  "main_source_replaced": false,
+  "json_attempts": 1,
+  "warnings": [],
+  "session": "00000000-0000-4000-8000-000000000000",
+  "texte_a_lire": "Le service a atteint sa limite du jour, revenez demain ou rendez-vous dans une France Services.",
+  "mentions": {
+    "donnees": "Service-Public.gouv.fr / DILA",
+    "url_telechargement": "https://www.data.gouv.fr/api/1/datasets/r/0ed10f28-d197-4324-97b3-037f625095ac",
+    "fichier_source": "fiches_particuliers.download",
+    "date_source": "2026-11-30",
+    "ia": "Réponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche."
+  }
+}

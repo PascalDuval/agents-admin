@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aperçu des réponses (exemples JSON, sans API)</title>
+  <!-- uv run python -m http.server 8001 (à la racine du dépôt), puis
+       http://localhost:8001/tests/web/apercu.html : affichage des exemples de tests/fixtures/web/. -->
+  <link rel="stylesheet" href="../../src/agent_admin/web/static/app.css">
+  <script src="../../src/agent_admin/web/static/app.js"></script>
+</head>
+<body>
+  <h1>Aperçu des réponses</h1>
+  <p>Exemples JSON de <code>tests/fixtures/web/</code>, affichés avec le code de l'application (aucun appel à l'API).</p>
+  <nav id="sommaire"></nav>
+  <div id="apercu"></div>
+<script>
+"use strict";
+const EXEMPLES = [
+  ["reponse", "Réponse simple (Q005)"], ["urgence", "Urgence (Q047)"], ["clarification", "Clarification (C5)"],
+  ["reponse_apres_choix", "Réponse après le choix « Voiture »"], ["ou_aller", "Où aller (Nantua)"],
+  ["orientation", "Orientation (aucune fiche)"], ["budget", "Budget du jour atteint"],
+];
+(async function () {
+  const root = document.getElementById("apercu");
+  const nav = document.getElementById("sommaire");
+  const seul = new URLSearchParams(location.search).get("seul");  // ?seul=ou_aller : un seul exemple
+  for (const [name, title] of EXEMPLES.filter(([n]) => !seul || n === seul)) {
+    const answer = await (await fetch("../fixtures/web/" + name + ".json")).json();
+    const link = document.createElement("a");
+    link.href = "#" + name;
+    link.textContent = title;
+    nav.append(link, " · ");
+    const section = document.createElement("section");
+    section.id = name;
+    const heading = document.createElement("h2");
+    heading.textContent = title;
+    section.append(heading, AgentUI.renderAnswer(answer, {
+      onChoose: (choices) => alert("Choix envoyé : " + choices.join(", ")),
+      onListen: (text) => alert(text),
+    }), document.createElement("hr"));
+    root.append(section);
+  }
+  document.body.dataset.pret = "oui";
+})();
+</script>
+</body>
+</html>

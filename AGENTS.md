@@ -41,7 +41,7 @@ src/agent_admin/
   agent/       # module C : orchestration Mistral, format de réponse, citations
   tools/       # module D : outil Annuaire de l'administration
   web/         # module E : API FastAPI
-    static/    # PWA : index.html, app.js, styles.css, manifest.webmanifest, sw.js, icônes
+    static/    # PWA : index.html, app.js, app.css, conditions.html (J17) ; manifest, sw.js, icônes (J19)
 evals/         # module F : jeu de questions (questions.jsonl) + scripts d'évaluation
 tests/         # tests unitaires pytest
 data/          # données téléchargées (ignoré par git)
@@ -69,11 +69,18 @@ docs/          # notes de conception et specs des modules
 - Interrupteur « J'aide quelqu'un » qui adapte la formulation des réponses.
 - Mention « vous parlez à une IA » et lien vers les conditions d'utilisation sur chaque écran.
 - Page légère : viser un premier affichage rapide en 4G faible sur un téléphone d'entrée de gamme.
+- En place (J17) : sans framework ni compilation, < 100 Ko ; texte de l'API inséré avec `textContent`, jamais
+  `innerHTML` (test) ; aucun script ni style en ligne (CSP `default-src 'self'`), aucune ressource tierce.
+- Flux : `fetch` + `ReadableStream` (pas d'`EventSource`), délai client 45 s ; `session` en mémoire JavaScript
+  (pas de `localStorage` avant le J19) ; erreurs en français + « Réessayer », jamais de code technique.
+- Saisie vocale sans envoi automatique : l'usager vérifie le texte, puis « Envoyer » ; lecture de `texte_a_lire`.
+- Tests JS sans outil : `tests/web/test_app.html` (via `python -m http.server`) ; aperçu `tests/web/apercu.html` ;
+  exemples de réponses dans `tests/fixtures/web/` (vraies réponses de l'API, jamais `evals/questions.jsonl`).
 
 ## API web (module E) : règles en place
 
 - `web/app.py` (`create_app`, dépendances injectables : agent, sessions, limites, base), `web/sessions.py`,
-  `web/limits.py`, `web/sse.py` ; page d'attente dans `web/static/index.html` (PWA au J17).
+  `web/limits.py`, `web/sse.py`, `web/demo.py` (démo sans Mistral sur les exemples de `tests/fixtures/web/`).
 - L'agent tourne dans un thread (`run_in_threadpool`) ; `answer_question(on_progress=…)` signale la fin de la recherche.
 - Sessions : en mémoire seulement (UUID4 créé par le serveur ; 30 min, 8 tours, 500 sessions) ; jamais sur disque.
 - Journalisation : identifiant de requête, durée, type, fiches citées, coût estimé, code HTTP ; **jamais** la
@@ -108,6 +115,7 @@ uv run python -m agent_admin.agent --commune "Nantua" "Où refaire ma carte d'id
 uv run python -m agent_admin.evals retrieval --options rerank,titre_ideal  # option titre_ideal (désactivée par défaut, J12)
 uv run python -m agent_admin.evals retrieval --repetitions 3 --label "…"  # stabilité : 3 passages sans cache (payant, ~0,05 $)
 uv run python -m agent_admin.evals e2e --no-cache --label "…"   # agent complet sur les 50 questions (payant, ~0,25 $)
+uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple (gratuit, sans Mistral)
 uv run uvicorn agent_admin.web.app:app --reload   # API web locale (http://127.0.0.1:8000/api/health) ; exemples curl dans le README
 ```
 

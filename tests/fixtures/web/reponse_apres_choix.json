@@ -1,0 +1,104 @@
+{
+  "kind": "reponse",
+  "short_answer": "Pour une voiture d'occasion, demandez votre carte grise en ligne sur le site de l'ANTS ou via l'application Simplimmat.gouv.",
+  "main_source": "F1050",
+  "urgence": null,
+  "steps": [
+    {
+      "text": "Faites la demande en ligne sur le site de l'ANTS ou via l'application Simplimmat.gouv.",
+      "source": "F1050",
+      "extract": null
+    },
+    {
+      "text": "Imprimez le certificat provisoire d'immatriculation (CPI) pour circuler 1 mois en attendant la carte grise définitive.",
+      "source": "F1050",
+      "extract": null
+    }
+  ],
+  "documents": [
+    {
+      "text": "Preuve de contrôle technique de moins de 6 mois si la voiture a plus de 4 ans.",
+      "source": "F1050",
+      "extract": null
+    }
+  ],
+  "cost": {
+    "text": "Variable selon le véhicule et la région. Utilisez le simulateur officiel pour l'estimer.",
+    "source": "F1050",
+    "extract": null
+  },
+  "delay": {
+    "text": "1 mois pour faire la demande après l'achat.",
+    "source": "F1050",
+    "extract": null
+  },
+  "where": {
+    "text": "site de l'ANTS ou application Simplimmat.gouv",
+    "source": "F1050",
+    "extract": null
+  },
+  "leads": [
+    {
+      "title": "Si vous ne pouvez pas faire la démarche en ligne",
+      "text": "Demandez de l'aide dans un point numérique en préfecture ou sous-préfecture, ou dans une maison France Services.",
+      "source": "F21103"
+    },
+    {
+      "title": "Faire la démarche par un professionnel",
+      "text": "Un professionnel de l'automobile habilité peut faire la demande pour vous, avec des frais supplémentaires.",
+      "source": "F1050"
+    }
+  ],
+  "to_know": [],
+  "orientation": null,
+  "questions": [],
+  "ou_aller": null,
+  "interlocuteurs": [],
+  "notices": [],
+  "sources": {
+    "F1050": {
+      "fiche_id": "F1050",
+      "title": "Certificat d’immatriculation : immatriculer un véhicule d'occasion",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1050",
+      "date_maj": "2026-02-06"
+    },
+    "F21814": {
+      "fiche_id": "F21814",
+      "title": "Comment immatriculer un 2 roues, un 3 roues à moteur ou une moto d'occasion acheté en France ?",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F21814",
+      "date_maj": "2025-05-06"
+    },
+    "F19211": {
+      "fiche_id": "F19211",
+      "title": "Quel est le coût du certificat d'immatriculation (ex-carte grise) ?",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F19211",
+      "date_maj": "2026-09-08"
+    },
+    "F21103": {
+      "fiche_id": "F21103",
+      "title": "Que faire lorsqu’on n’arrive pas à faire soi-même une demande de carte grise ?",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F21103",
+      "date_maj": "2025-09-15"
+    },
+    "F1028": {
+      "fiche_id": "F1028",
+      "title": "Carte grise : comment justifier de son domicile en France ?",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1028",
+      "date_maj": "2025-08-06"
+    }
+  },
+  "removed_count": 0,
+  "unverified_count": 0,
+  "main_source_replaced": false,
+  "json_attempts": 1,
+  "warnings": [],
+  "session": "00000000-0000-4000-8000-000000000000",
+  "texte_a_lire": "Pour une voiture d'occasion, demandez votre carte grise en ligne sur le site de l'ANTS ou via l'application Simplimmat.gouv.\nÉtape 1 : Faites la demande en ligne sur le site de l'ANTS ou via l'application Simplimmat.gouv.\nÉtape 2 : Imprimez le certificat provisoire d'immatriculation (CPI) pour circuler 1 mois en attendant la carte grise définitive.\nPièce à fournir : Preuve de contrôle technique de moins de 6 mois si la voiture a plus de 4 ans.\nCoût : Variable selon le véhicule et la région. Utilisez le simulateur officiel pour l'estimer.\nDélai : 1 mois pour faire la demande après l'achat.\nOù s'adresser : site de l'ANTS ou application Simplimmat.gouv\nAutre piste : Si vous ne pouvez pas faire la démarche en ligne. Demandez de l'aide dans un point numérique en préfecture ou sous-préfecture, ou dans une maison France Services.\nAutre piste : Faire la démarche par un professionnel. Un professionnel de l'automobile habilité peut faire la demande pour vous, avec des frais supplémentaires.",
+  "mentions": {
+    "donnees": "Service-Public.gouv.fr / DILA",
+    "url_telechargement": "https://www.data.gouv.fr/api/1/datasets/r/0ed10f28-d197-4324-97b3-037f625095ac",
+    "fichier_source": "fiches_particuliers.download",
+    "date_source": "2026-11-30",
+    "ia": "Réponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche."
+  }
+}

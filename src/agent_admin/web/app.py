@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import mimetypes
 import subprocess
 import time
 import uuid
@@ -49,6 +50,13 @@ MAX_CHOICES = 4
 TOURS_MESSAGE = "Pour une nouvelle question, appuyez sur Nouvelle question."
 QUESTION_ERROR = "La question doit contenir entre 1 et 1 000 caractères."
 BODY_ERROR = "Le message est trop long (10 Ko au plus)."
+# PWA (J17) : aucun script ni style en ligne, aucun domaine tiers ; liens externes seulement en navigation.
+CONTENT_SECURITY_POLICY = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+                           "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+# Sous Windows, le registre peut donner un mauvais type MIME (ex. text/plain pour .js) : on le fixe.
+for _type, _extension in (("text/javascript", ".js"), ("text/css", ".css"), ("application/manifest+json",
+                                                                              ".webmanifest")):
+    mimetypes.add_type(_type, _extension)
 # Coût estimé de la recherche (reformulation, reclassement, embedding), mêmes hypothèses que evals/report.py.
 SEARCH_COST = ((600 + 2200) * config.PRICE_SMALL_IN + (80 + 50) * config.PRICE_SMALL_OUT
                + 40 * config.PRICE_EMBED) / 1_000_000
@@ -158,6 +166,7 @@ def create_app(answer_fn: AnswerFn = answer_question, store: SessionStore | None
             response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "same-origin"
+        response.headers["Content-Security-Policy"] = CONTENT_SECURITY_POLICY
         return response
 
     @app.exception_handler(RequestValidationError)

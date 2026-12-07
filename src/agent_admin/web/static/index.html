@@ -3,19 +3,78 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Agent administratif – bientôt disponible</title>
-  <style>
-    body { font-family: system-ui, sans-serif; font-size: 18px; line-height: 1.5; color: #1a1a1a;
-           background: #ffffff; margin: 0; padding: 24px; max-width: 40rem; }
-    h1 { font-size: 1.6rem; }
-    .ia { border: 2px solid #1a1a1a; padding: 12px; }
-  </style>
+  <meta name="description" content="Réponses sur les démarches administratives, à partir des fiches officielles de Service-Public.gouv.fr.">
+  <meta name="theme-color" content="#1d3f8c">
+  <title>Mes démarches</title>
+  <link rel="stylesheet" href="app.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
-  <h1>Bientôt disponible</h1>
-  <p>Cet assistant répondra à vos questions sur les démarches administratives, à partir des fiches officielles
-     de Service-Public.gouv.fr.</p>
-  <p class="ia">Vous parlerez à une IA : ses réponses sont à vérifier sur la fiche officielle citée.</p>
-  <p>En attendant, un espace France Services peut vous aider gratuitement dans vos démarches.</p>
+  <header class="entete">
+    <p class="marque">Mes démarches</p>
+    <button type="button" id="aidant" class="interrupteur" role="switch" aria-checked="false">
+      <span class="interrupteur-libelle">J'aide quelqu'un</span>
+      <span class="interrupteur-etat" aria-hidden="true">Non</span>
+    </button>
+  </header>
+
+  <main id="app">
+    <!-- Écran 1 : Choisir -->
+    <section id="ecran-accueil" class="ecran" aria-labelledby="titre-accueil">
+      <h1 id="titre-accueil">Que voulez-vous faire ?</h1>
+
+      <div class="micro-zone" id="micro-zone">
+        <button type="button" id="micro" class="micro" aria-pressed="false" aria-describedby="micro-aide">
+          <span class="micro-icone" aria-hidden="true">🎤</span>
+          <span class="micro-texte" id="micro-texte">Appuyez pour parler</span>
+        </button>
+        <p id="micro-aide" class="aide">Dites votre question, puis vérifiez-la avant de l'envoyer.</p>
+      </div>
+
+      <p id="message-accueil" class="message" aria-live="polite"></p>
+
+      <div id="tuiles" class="tuiles">
+        <button type="button" class="tuile" data-theme="demenagement"><span aria-hidden="true">🏠</span> Je déménage</button>
+        <button type="button" class="tuile" data-theme="emploi"><span aria-hidden="true">💼</span> J'ai perdu mon emploi</button>
+        <button type="button" class="tuile" data-theme="papiers"><span aria-hidden="true">🪪</span> Mes papiers</button>
+        <button type="button" class="tuile" data-theme="caf"><span aria-hidden="true">👪</span> La Caf</button>
+        <button type="button" class="tuile" data-theme="proche"><span aria-hidden="true">🤝</span> Je m'occupe d'un proche</button>
+        <button type="button" class="tuile" data-theme="autre"><span aria-hidden="true">❓</span> Autre sujet</button>
+      </div>
+
+      <section id="theme" class="theme" hidden aria-labelledby="theme-titre">
+        <h2 id="theme-titre" tabindex="-1"></h2>
+        <ul id="theme-questions" class="liste-boutons"></ul>
+        <button type="button" id="theme-propre" class="bouton secondaire">Poser ma propre question</button>
+        <button type="button" id="theme-retour" class="bouton secondaire">Retour aux thèmes</button>
+      </section>
+
+      <form id="formulaire" class="formulaire">
+        <label for="question" class="libelle">Écrire ma question</label>
+        <textarea id="question" name="question" rows="2" maxlength="1000" autocomplete="off"
+                  enterkeyhint="send"></textarea>
+        <button type="submit" id="envoyer" class="bouton principal">Envoyer</button>
+      </form>
+    </section>
+
+    <!-- Écran 2 : Comprendre -->
+    <section id="ecran-reponse" class="ecran" hidden aria-labelledby="titre-reponse">
+      <h1 id="titre-reponse" class="visuellement-cache">Réponse</h1>
+      <div id="fil" class="fil"></div>
+      <p id="statut" class="statut" aria-live="polite"></p>
+      <div class="actions">
+        <button type="button" id="nouvelle" class="bouton principal">Nouvelle question</button>
+        <!-- Prévus pour plus tard (J18 et J20) : désactivés et masqués -->
+        <button type="button" class="bouton secondaire" hidden disabled>Ma checklist</button>
+        <button type="button" class="bouton secondaire" hidden disabled>Envoyer à quelqu'un</button>
+        <div hidden><span>Utile ?</span> <button type="button" disabled>Oui</button> <button type="button" disabled>Non</button></div>
+        <button type="button" class="lien-bouton" hidden disabled>Signaler une erreur</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <p><strong>Vous parlez à une IA</strong> · <a href="conditions.html" target="_blank" rel="noopener">Conditions d'utilisation</a></p>
+  </footer>
 </body>
 </html>

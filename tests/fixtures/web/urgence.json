@@ -1,0 +1,107 @@
+{
+  "kind": "reponse",
+  "short_answer": "Appelez le 17 ou envoyez un SMS au 114 pour alerter les forces de l'ordre. Vous pouvez aussi utiliser le tchat dédié aux violences conjugales.",
+  "main_source": "F33954",
+  "urgence": "En cas de danger : appelez le 17 (police) ou le 112. Si vous ne pouvez pas parler, envoyez un SMS au 114. Violences conjugales : 3919 (écoute gratuite et anonyme).",
+  "steps": [
+    {
+      "text": "Appelez le 17 (police secours) si vous pouvez parler.",
+      "source": "F33954",
+      "extract": null
+    },
+    {
+      "text": "Envoyez un SMS au 114 si vous ne pouvez pas parler.",
+      "source": "F33954",
+      "extract": null
+    },
+    {
+      "text": "Utilisez le tchat dédié pour signaler des violences conjugales.",
+      "source": "F33954",
+      "extract": null
+    }
+  ],
+  "documents": [],
+  "cost": {
+    "text": "Gratuit (17, 114, tchat).",
+    "source": "F33954",
+    "extract": null
+  },
+  "delay": null,
+  "where": {
+    "text": "police ou gendarmerie",
+    "source": "F33954",
+    "extract": null
+  },
+  "leads": [
+    {
+      "title": "Hébergement d'urgence",
+      "text": "Contactez le Samu social (115) pour un hébergement d'urgence.",
+      "source": "F12544"
+    },
+    {
+      "title": "Protection juridique",
+      "text": "Demandez une ordonnance de protection au juge aux affaires familiales.",
+      "source": "F12544"
+    }
+  ],
+  "to_know": [
+    {
+      "text": "Vous pouvez effacer l'historique du tchat ou des SMS après l'appel.",
+      "source": "F33954",
+      "extract": null
+    }
+  ],
+  "orientation": null,
+  "questions": [],
+  "ou_aller": null,
+  "interlocuteurs": [],
+  "notices": [],
+  "sources": {
+    "F33954": {
+      "fiche_id": "F33954",
+      "title": "Quels sont les numéros en cas d'urgence (Samu, pompiers...) et les numéros d'écoute ?",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954",
+      "date_maj": "2026-08-25"
+    },
+    "F1524": {
+      "fiche_id": "F1524",
+      "title": "Violences physiques ou psychologiques",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1524",
+      "date_maj": "2026-08-07"
+    },
+    "F12544": {
+      "fiche_id": "F12544",
+      "title": "Violences conjugales",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F12544",
+      "date_maj": "2026-06-01"
+    },
+    "F18074": {
+      "fiche_id": "F18074",
+      "title": "Aide juridictionnelle lors d’une procédure en France",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F18074",
+      "date_maj": "2026-06-12"
+    },
+    "F34550": {
+      "fiche_id": "F34550",
+      "title": "Outrage sexiste ou sexuel",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34550",
+      "date_maj": "2026-08-19"
+    }
+  },
+  "removed_count": 0,
+  "unverified_count": 0,
+  "main_source_replaced": false,
+  "json_attempts": 1,
+  "warnings": [
+    "delai sans durée ni échéance (« 24h/24 et 7j/7. ») : rubrique retirée"
+  ],
+  "session": "00000000-0000-4000-8000-000000000000",
+  "texte_a_lire": "En cas de danger : appelez le 17 (police) ou le 112. Si vous ne pouvez pas parler, envoyez un SMS au 114. Violences conjugales : 3919 (écoute gratuite et anonyme).\nAppelez le 17 ou envoyez un SMS au 114 pour alerter les forces de l'ordre. Vous pouvez aussi utiliser le tchat dédié aux violences conjugales.\nÉtape 1 : Appelez le 17 (police secours) si vous pouvez parler.\nÉtape 2 : Envoyez un SMS au 114 si vous ne pouvez pas parler.\nÉtape 3 : Utilisez le tchat dédié pour signaler des violences conjugales.\nCoût : Gratuit (17, 114, tchat).\nOù s'adresser : police ou gendarmerie\nAutre piste : Hébergement d'urgence. Contactez le Samu social (115) pour un hébergement d'urgence.\nAutre piste : Protection juridique. Demandez une ordonnance de protection au juge aux affaires familiales.\nÀ savoir : Vous pouvez effacer l'historique du tchat ou des SMS après l'appel.",
+  "mentions": {
+    "donnees": "Service-Public.gouv.fr / DILA",
+    "url_telechargement": "https://www.data.gouv.fr/api/1/datasets/r/0ed10f28-d197-4324-97b3-037f625095ac",
+    "fichier_source": "fiches_particuliers.download",
+    "date_source": "2026-11-30",
+    "ia": "Réponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche."
+  }
+}

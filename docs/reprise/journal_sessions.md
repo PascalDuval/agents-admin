@@ -248,3 +248,14 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
 - Confidentialité : journal sans question, réponse, commune ni IP ; journal d'accès d'uvicorn (qui contient l'IP) désactivé ; erreurs journalisées par leur type seulement (un test a montré qu'une trace d'exception pouvait contenir la question).
 - Tests : 404 verts (`tests/web/`, 25 tests).
 - Mesure (serveur local, curl) : 5 scénarios du § 8 conformes ; premier évènement en 0,007 s, réponse complète 3,9 à 6,8 s ; sources et structure identiques à la CLI, formulation variable (température 0,2). Scénario 5 joué avec `BUDGET_JOUR_DOLLARS=0` : la limite de débit est vérifiée sans dépense. Coût ≈ 0,04 $.
+
+## J17 – 07/12 – PWA : écrans accueil et réponse, voix
+
+- Spec `docs/spec-J17.md` commitée en premier. Affichage développé d'abord sur des exemples JSON, sans Mistral.
+- Code : `web/static/` (`index.html`, `app.css`, `app.js`, `conditions.html` provisoire), ≈ 40 Ko ; `web/demo.py`
+  (PWA servie avec les réponses d'exemple) ; en-tête CSP et types MIME fixés (registre Windows) dans `web/app.py`.
+- Exemples : `tests/fixtures/web/` (7 réponses réelles enregistrées pendant la mesure du J16, session anonymisée).
+- Voix : pas d'envoi automatique après la dictée (l'usager vérifie, puis « Envoyer ») ; lecture débit 0,9.
+- Tests : pytest vert (`tests/web/test_pwa.py`) ; 54 tests JavaScript OK (`tests/web/test_app.html`, lancés dans
+  Chrome sans interface) ; Node absent du poste, non imposé.
+- Reste à faire : les 8 essais du § 9 sur le téléphone de Pascal, captures dans `docs/captures/J17/`.

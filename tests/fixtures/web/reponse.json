@@ -1,0 +1,92 @@
+{
+  "kind": "reponse",
+  "short_answer": "Vous pouvez demander le renouvellement de votre carte d'identité dès maintenant. La démarche est gratuite si vous présentez l'ancienne carte.",
+  "main_source": "F21089",
+  "urgence": null,
+  "steps": [
+    {
+      "text": "Faites une pré-demande en ligne pour gagner du temps (obligatoire si vous avez une carte ancien modèle).",
+      "source": "F21089",
+      "extract": null
+    },
+    {
+      "text": "Prenez rendez-vous dans une mairie équipée d'une station d'enregistrement.",
+      "source": "F21089",
+      "extract": null
+    },
+    {
+      "text": "Présentez-vous en mairie avec votre ancienne carte et les documents demandés.",
+      "source": "F21089",
+      "extract": null
+    }
+  ],
+  "documents": [],
+  "cost": {
+    "text": "Gratuit si vous présentez l'ancienne carte.",
+    "source": "F21089",
+    "extract": null
+  },
+  "delay": {
+    "text": "Vous pouvez faire la demande dès l'année qui précède l'expiration.",
+    "source": "F21089",
+    "extract": null
+  },
+  "where": {
+    "text": "une mairie équipée d'une station d'enregistrement",
+    "source": "F21089",
+    "extract": null
+  },
+  "leads": [],
+  "to_know": [],
+  "orientation": null,
+  "questions": [],
+  "ou_aller": null,
+  "interlocuteurs": [],
+  "notices": [],
+  "sources": {
+    "F21089": {
+      "fiche_id": "F21089",
+      "title": "Renouvellement de la carte d'identité d'un majeur",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F21089",
+      "date_maj": "2026-11-13"
+    },
+    "F1887": {
+      "fiche_id": "F1887",
+      "title": "Comment remplacer une carte d'identité abîmée ?",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1887",
+      "date_maj": "2026-08-05"
+    },
+    "F37904": {
+      "fiche_id": "F37904",
+      "title": "Je vis à l'étranger",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F37904",
+      "date_maj": "2024-04-30"
+    },
+    "F1344": {
+      "fiche_id": "F1344",
+      "title": "Carte d'identité d'un majeur : renouvellement en cas de perte",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1344",
+      "date_maj": "2026-04-08"
+    },
+    "F17359": {
+      "fiche_id": "F17359",
+      "title": "Carte de résident de longue durée-UE (étranger en France depuis 5 ans)",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F17359",
+      "date_maj": "2026-06-01"
+    }
+  },
+  "removed_count": 0,
+  "unverified_count": 0,
+  "main_source_replaced": false,
+  "json_attempts": 1,
+  "warnings": [],
+  "session": "00000000-0000-4000-8000-000000000000",
+  "texte_a_lire": "Vous pouvez demander le renouvellement de votre carte d'identité dès maintenant. La démarche est gratuite si vous présentez l'ancienne carte.\nÉtape 1 : Faites une pré-demande en ligne pour gagner du temps (obligatoire si vous avez une carte ancien modèle).\nÉtape 2 : Prenez rendez-vous dans une mairie équipée d'une station d'enregistrement.\nÉtape 3 : Présentez-vous en mairie avec votre ancienne carte et les documents demandés.\nCoût : Gratuit si vous présentez l'ancienne carte.\nDélai : Vous pouvez faire la demande dès l'année qui précède l'expiration.\nOù s'adresser : une mairie équipée d'une station d'enregistrement",
+  "mentions": {
+    "donnees": "Service-Public.gouv.fr / DILA",
+    "url_telechargement": "https://www.data.gouv.fr/api/1/datasets/r/0ed10f28-d197-4324-97b3-037f625095ac",
+    "fichier_source": "fiches_particuliers.download",
+    "date_source": "2026-11-30",
+    "ia": "Réponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche."
+  }
+}
