@@ -20,7 +20,7 @@ from agent_admin.agent.models import UNKNOWN_CHOICE, Answer, ClarifyQuestion, To
 from agent_admin.agent.prompts import PROMPT_VERSION
 from agent_admin.agent.render import render_text
 from agent_admin.evals.answers import SEARCH_COST
-from agent_admin.evals.report import git_commit
+from agent_admin.evals.report import free_base, git_commit
 
 DEFAULT_CONVERSATIONS = Path("evals/questions_J13_clarification.md")
 CONVERSATIONS_SUFFIX = "_conversations"
@@ -164,7 +164,7 @@ def render_conversations_md(run: dict[str, Any]) -> str:
 def write_conversations(run: dict[str, Any], directory: Path) -> tuple[Path, Path]:
     directory.mkdir(parents=True, exist_ok=True)
     when = datetime.fromisoformat(run["meta"]["date"])
-    base = directory / (when.strftime("%Y-%m-%d_%H%M") + CONVERSATIONS_SUFFIX)
+    base = free_base(directory, when.strftime("%Y-%m-%d_%H%M") + CONVERSATIONS_SUFFIX)
     json_path, md_path = base.with_suffix(".json"), base.with_suffix(".md")
     json_path.write_text(json.dumps(run, ensure_ascii=False, indent=1), encoding="utf-8")
     md_path.write_text(render_conversations_md(run), encoding="utf-8")

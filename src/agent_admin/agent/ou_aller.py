@@ -29,7 +29,10 @@ NOTE_TITRE_IDENTITE = ("Toutes les mairies ne délivrent pas les cartes d'identi
 WHERE_PATTERNS = (
     r"\bou (?:aller|faire|deposer|demander|envoyer|refaire|renouveler|m'adresser|s'adresser|se rendre|trouver|"
     r"est|se trouve|puis-je|dois-je|je dois|je peux)\b",
-    r"\badresse\b", r"\bhoraires?\b", r"\bpres de chez moi\b", r"\ba cote de chez moi\b",
+    # J15 : « adresse » seul n'est plus une demande (« changer l'adresse sur ma carte grise », Q007)
+    r"\bquelle (?:est (?:l'|son |leur ))?adresse\b", r"\badresse (?:de|du|des|d') ?(?:la |le |l')?(?:mairie|caf|cpam|"
+    r"msa|prefecture|agence|antenne|guichet|centre|bureau|service|tribunal|france services|france travail|"
+    r"impots|sip|urssaf|consulat|ambassade)\b", r"\bhoraires?\b", r"\bpres de chez moi\b", r"\ba cote de chez moi\b",
     r"\bquel guichet\b", r"\bquelle (?:mairie|caf|agence|antenne)\b", r"\bnumero de telephone\b",
 )
 OFFLINE_PATTERNS = (

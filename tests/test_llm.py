@@ -82,3 +82,7 @@ def test_chat_passes_timeout_in_milliseconds(monkeypatch):
     assert llm.chat([{"role": "user", "content": "x"}], json_mode=True, temperature=0.2, timeout=30.0) == '{"ok": true}'
     assert seen["timeout_ms"] == 30000
     assert seen["response_format"] == {"type": "json_object"}
+    assert "random_seed" not in seen
+    seen.clear()
+    llm.chat([{"role": "user", "content": "x"}], temperature=0.0, seed=42)
+    assert seen["random_seed"] == 42

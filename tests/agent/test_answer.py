@@ -60,6 +60,7 @@ def search_returning(results, aucune_pertinente=False):
 def no_database(monkeypatch):
     monkeypatch.setattr(answer_mod, "load_descriptions", lambda conn, ids: {})
     monkeypatch.setattr(answer_mod, "load_fiche_chunks", lambda conn, fid: [])
+    monkeypatch.setattr(answer_mod, "load_fiche_types", lambda conn, ids: {})
 
 
 def reply(**overrides) -> str:
@@ -162,7 +163,8 @@ def test_orientation_type_requires_text():
     chat = ScriptedChat(json.dumps({"type": "orientation", "orientation": ""}),
                         json.dumps({"type": "orientation", "orientation": "Adressez-vous à la Caf."}))
     answer = ask(chat)
-    assert answer.kind == "orientation" and answer.orientation == "Adressez-vous à la Caf."
+    assert answer.kind == "orientation"  # J15 : message fixe « aucune fiche » avant le texte du modèle
+    assert answer.orientation == "Je n'ai pas trouvé de fiche officielle qui répond à votre question. Adressez-vous à la Caf."
     assert answer.json_attempts == 2
 
 
@@ -238,7 +240,8 @@ FICHE_TEXT = "Démarche : déposer le dossier en mairie. Le passeport coûte 86 
 @pytest.fixture
 def fiche_chunks(monkeypatch):
     """La fiche n° 1 développée contient FICHE_TEXT (comme load_fiche_chunks en base)."""
-    monkeypatch.setattr(answer_mod, "load_fiche_chunks", lambda conn, fid: [chunk(fid, FICHE_TEXT)])
+    monkeypatch.setattr(answer_mod, "load_fiche_chunks",  # fiches n° 1 et 2 développées (J15)
+                        lambda conn, fid: [chunk(fid, FICHE_TEXT if fid == "F1" else "Autre fiche sans chiffre.")])
 
 
 def results_with_text():

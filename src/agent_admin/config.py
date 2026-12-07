@@ -21,6 +21,8 @@ MODEL_EMBED: str = "mistral-embed"
 # Modèle des réponses de l'agent (mesuré au J11 : Medium 3.5 sans réflexion, 10/10 JSON valides).
 MODEL_ANSWER: str = "mistral-medium-latest"
 ANSWER_REASONING_EFFORT: str = "none"
+# Graine fixe des appels Mistral Small (reformulation, reclassement) : mêmes mots-clés à question identique (J15).
+RANDOM_SEED: int = 42
 
 # Tarifs en dollars par million de tokens (entrée, sortie). Large : page mistral.ai/pricing (vérifiée
 # le 05/12/2026). Small et embedding : non vérifiés, valeurs indicatives à confirmer.

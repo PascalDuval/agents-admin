@@ -1,0 +1,301 @@
+{
+ "meta": {
+  "date": "2026-12-07T12:04:13",
+  "label": "J15 § 5 essai",
+  "commit": "cbd1c75",
+  "prompt_version": "C6",
+  "modele": "mistral-medium-latest",
+  "repetitions": 1,
+  "cache_reformulation": false
+ },
+ "resume": {
+  "n": 4,
+  "erreurs": 0,
+  "score_e2e": 75.0,
+  "succes": 3,
+  "reponse_succes": 3,
+  "reponse_n": 4,
+  "reponse_attendue_seulement": 2,
+  "reponse_citee": 4,
+  "a_revoir": 1,
+  "orientation_succes_auto": 0,
+  "orientation_n": 0,
+  "types_renvoyes": {
+   "reponse": 3,
+   "clarification": 1,
+   "orientation": 0
+  },
+  "taux_clarification": 25.0,
+  "chiffres_sans_source": 0,
+  "par_type": {
+   "normal": {
+    "n": 2,
+    "succes": 1,
+    "score": 50.0
+   },
+   "aidant": {
+    "n": 2,
+    "succes": 2,
+    "score": 100.0
+   },
+   "fautes": {
+    "n": 0,
+    "succes": 0,
+    "score": 0.0
+   },
+   "hors_perimetre": {
+    "n": 0,
+    "succes": 0,
+    "score": 0.0
+   }
+  },
+  "duree_moyenne_s": 6.09,
+  "duree_p90_s": 7.67,
+  "cout_total_dollars": 0.0214
+ },
+ "instables": [],
+ "resultats": [
+  {
+   "id": "Q007",
+   "question": "Je viens de déménager, comment changer l'adresse sur ma carte grise ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F12118",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F12118"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 1,
+   "pistes": 2,
+   "avertissements": [],
+   "sources": {
+    "F12118": {
+     "titre": "Changer l'adresse sur son certificat d'immatriculation",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F12118",
+     "date_maj": "2026-03-06"
+    },
+    "F16536": {
+     "titre": "Peut-on choisir son adresse sur le certificat d’immatriculation ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16536",
+     "date_maj": "2026-09-18"
+    },
+    "F18142": {
+     "titre": "Comment faire modifier la carte grise si la ville ou la rue change de nom ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F18142",
+     "date_maj": "2025-01-10"
+    },
+    "F32277": {
+     "titre": "Que faire de son véhicule quand on part s'installer à l'étranger ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F32277",
+     "date_maj": "2025-01-13"
+    },
+    "F21103": {
+     "titre": "Que faire lorsqu’on n’arrive pas à faire soi-même une demande de carte grise ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F21103",
+     "date_maj": "2025-09-15"
+    }
+   },
+   "duree_s": 7.67,
+   "duree_recherche_s": 3.56,
+   "duree_modele_s": 3.79,
+   "appels_modele": 1,
+   "tokens_entree": 8444,
+   "tokens_sortie": 501,
+   "cout_modele_dollars": 0.004973,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005296,
+   "texte": "Vous avez 1 mois pour changer l'adresse sur votre certificat d'immatriculation. La démarche se fait en ligne sur le site de l'ANTS.\n\nÉtapes\n1. Faites la demande en ligne sur le site de l'ANTS avec un compte usager. [F12118]\n2. Préparez une copie numérique de votre justificatif de domicile, certificat d'immatriculation et pièce d'identité. [F12118]\n\nPièces à fournir\n- Justificatif de domicile de moins de 6 mois [F12118]\n- Certificat d'immatriculation [F12118]\n- Pièce d'identité en cours de validité [F12118]\n\nCoût\nGratuit pour les 3 premiers changements d'adresse. 2,76 € pour le 4ᵉ changement ou si plaque au format 123 AB 01. [F12118]\n\nDélai\nsous 1 mois après le déménagement [F12118]\n\nOù s'adresser\nsite de l'ANTS [F12118]\n\nAutres pistes\n- Si vous n'avez pas internet : Rendez-vous dans un point numérique en préfecture ou sous-préfecture, ou dans une maison France Services. [F12118]\n- Si vous préférez un professionnel : Un professionnel de l'automobile habilité peut faire la démarche pour vous (frais supplémentaires). [F12118]\n\nÀ savoir\n- Si votre véhicule est en leasing, c'est le propriétaire (organisme prêteur) qui doit faire la démarche. [F12118]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Changer l'adresse sur son certificat d'immatriculation (https://www.service-public.gouv.fr/particuliers/vosdroits/F12118) — mise à jour le 06/03/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "La démarche s'effectue sur internet ou auprès d'un professionnel de l'automobile habilité. Il faut un justificatif de domicile de moins de 6 mois à votre nouvelle adresse, un certificat d'immatriculation et une pièce d'identité en cours de validité.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q021",
+   "question": "Je veux quitter mon appartement, combien de temps de préavis je dois donner ?",
+   "type": "normal",
+   "kind": "clarification",
+   "json_du_premier_coup": true,
+   "source_principale": "F32360",
+   "verdict_source": "acceptable",
+   "fiches_attendues": [
+    "F1168"
+   ],
+   "fiches_acceptables": [
+    "F32360"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 0,
+   "avertissements": [],
+   "sources": {},
+   "duree_s": 4.83,
+   "duree_recherche_s": 2.15,
+   "duree_modele_s": 2.38,
+   "appels_modele": 1,
+   "tokens_entree": 11287,
+   "tokens_sortie": 46,
+   "cout_modele_dollars": 0.005712,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.006035,
+   "texte": "Pour bien vous répondre, j'ai besoin d'une précision :\n\nVotre logement est-il vide ou meublé ?\n  1. Logement vide\n  2. Logement meublé\n  3. Je ne sais pas\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "En logement vide, le préavis est de 3 mois, réduit à 1 mois si le logement est en zone tendue (un simulateur permet de le vérifier) ou dans certaines situations (logement social obtenu, RSA ou AAH, mutation, perte d'emploi, état de santé…), à condition de l'indiquer dans la lettre de congé avec un justificatif ; en logement meublé, le préavis est toujours de 1 mois.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "a_revoir"
+  },
+  {
+   "id": "Q027",
+   "question": "Je dois m'occuper de ma mère malade, est-ce que je peux arrêter de travailler quelque temps ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F16920",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F16920"
+   ],
+   "fiches_acceptables": [
+    "F32112"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 1,
+   "avertissements": [],
+   "sources": {
+    "F16920": {
+     "titre": "Congé de proche aidant",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16920",
+     "date_maj": "2026-06-15"
+    },
+    "F12743": {
+     "titre": "Un salarié peut-il revenir travailler avant la fin de son arrêt maladie ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F12743",
+     "date_maj": "2026-03-11"
+    },
+    "F35889": {
+     "titre": "Un agent public peut-il revenir travailler avant la fin de son arrêt maladie ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35889",
+     "date_maj": "2025-10-27"
+    },
+    "F303": {
+     "titre": "Arrêt maladie : démarches à effectuer par le salarié",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F303",
+     "date_maj": "2026-09-01"
+    },
+    "F12415": {
+     "titre": "Un salarié en arrêt maladie peut-il sortir de son domicile ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F12415",
+     "date_maj": "2026-04-27"
+    }
+   },
+   "duree_s": 5.96,
+   "duree_recherche_s": 2.1,
+   "duree_modele_s": 3.52,
+   "appels_modele": 1,
+   "tokens_entree": 7598,
+   "tokens_sortie": 443,
+   "cout_modele_dollars": 0.004463,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.004786,
+   "texte": "Oui, vous pouvez arrêter de travailler pour vous occuper de votre mère grâce au congé de proche aidant.\n\nÉtapes\n1. Adressez une demande à votre employeur au moins 1 mois avant le départ, sauf urgence médicale. [F16920]\n2. Fournissez une déclaration sur l'honneur de votre lien avec votre mère et des justificatifs de son état de santé (Apa, décision d'invalidité, etc.). [F16920]\n\nPièces à fournir\n- Déclaration sur l'honneur du lien familial ou de l'aide régulière apportée à votre mère. [F16920]\n- Copie de la décision d'attribution de l'Apa ou d'une décision justifiant un taux d'incapacité permanente ≥ 80 % si votre mère est handicapée. [F16920]\n\nDélai\n1 mois avant le départ, sauf urgence (dégradation soudaine de l'état de santé, crise, etc.). [F16920]\n\nOù s'adresser\nvotre employeur [F16920]\n\nAutres pistes\n- Indemnisation : Vous pouvez demander l'allocation journalière du proche aidant (AJPA) à la Caf ou à la MSA, dans la limite de 66 jours par personne aidée. [F16920]\n\nÀ savoir\n- Le congé est d'une durée maximale de 3 mois renouvelable, sans dépasser 1 an sur toute la carrière. [F16920]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Congé de proche aidant (https://www.service-public.gouv.fr/particuliers/vosdroits/F16920) — mise à jour le 15/06/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Oui, si votre mère est handicapée ou en perte d'autonomie et réside en France, vous pouvez prendre un congé de proche aidant que votre employeur ne peut pas refuser : demande au moins 1 mois avant (sans délai en cas d'urgence avec certificat médical), durée de 3 mois maximum sauf accord collectif, renouvelable, dans la limite d'1 an sur toute la carrière ; le congé n'est pas payé par l'employeur mais vous pouvez toucher l'allocation journalière du proche aidant (AJPA, jusqu'à 66 jours), et vous retrouvez votre emploi à la fin.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q029",
+   "question": "Mon père est décédé hier, que dois-je faire en premier ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F16507",
+   "verdict_source": "acceptable",
+   "fiches_attendues": [
+    "F909"
+   ],
+   "fiches_acceptables": [
+    "F1444",
+    "F2278",
+    "F16507"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 1,
+   "avertissements": [],
+   "sources": {
+    "F16507": {
+     "titre": "Un proche est décédé",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16507",
+     "date_maj": "2026-10-01"
+    },
+    "F35706": {
+     "titre": "Transport d'une personne décédée",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35706",
+     "date_maj": "2026-11-26"
+    },
+    "F180": {
+     "titre": "Don du corps à la science",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F180",
+     "date_maj": "2026-05-06"
+    },
+    "F183": {
+     "titre": "Don d'organes : prélèvement lors du décès",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F183",
+     "date_maj": "2026-04-30"
+    },
+    "F33959": {
+     "titre": "Que faire si je suis une victime ou un proche de victime d'acte terroriste ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33959",
+     "date_maj": "2025-07-04"
+    }
+   },
+   "duree_s": 5.89,
+   "duree_recherche_s": 2.08,
+   "duree_modele_s": 3.45,
+   "appels_modele": 1,
+   "tokens_entree": 8891,
+   "tokens_sortie": 361,
+   "cout_modele_dollars": 0.004987,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.00531,
+   "texte": "Faites constater le décès par un médecin pour obtenir le certificat de décès. La déclaration à la mairie est ensuite faite par l'hôpital ou l'Ehpad si votre père y est décédé.\n\nÉtapes\n1. Faites constater le décès par un médecin pour obtenir le certificat de décès. [F16507]\n2. Si le décès a eu lieu à l'hôpital ou en Ehpad, l'établissement déclare le décès à la mairie dans les 24 heures. [F16507]\n\nDélai\nLa déclaration du décès doit être faite dans un délai de 24 heures. [F16507]\n\nOù s'adresser\nun médecin ou l'établissement où le décès a eu lieu [F16507]\n\nAutres pistes\n- Vérifier les dernières volontés : Vérifiez si votre père a indiqué ses dernières volontés (obsèques, don du corps, prélèvement d'organes) dans un testament, un contrat obsèques ou des directives anticipées. [F16507]\n\nÀ savoir\n- Si le décès a eu lieu à domicile, appelez un médecin (médecin traitant ou SOS Médecins). [F16507]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Un proche est décédé (https://www.service-public.gouv.fr/particuliers/vosdroits/F16507) — mise à jour le 01/10/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "La première démarche est la déclaration du décès à la mairie : si votre père est décédé à l'hôpital ou en maison de retraite, l'établissement s'en charge dans les 24 heures ; s'il est décédé à domicile, un médecin établit le certificat de décès, puis un proche majeur déclare le décès à la mairie de la commune du décès dès que possible, avec sa pièce d'identité et un document d'identité du défunt (livret de famille, par exemple) ; la mairie établit ensuite l'acte de décès, dont il faut demander des copies pour les autres démarches.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  }
+ ]
+}

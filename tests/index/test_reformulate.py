@@ -11,8 +11,8 @@ from agent_admin.index.reformulate import Reformulation, reformulate
 def fake_chat(monkeypatch, reply=None, error=None):
     calls = []
 
-    def fake(messages, model=None, json_mode=False, temperature=None):
-        calls.append({"messages": messages, "model": model, "json_mode": json_mode})
+    def fake(messages, model=None, json_mode=False, temperature=None, seed=None):
+        calls.append({"messages": messages, "model": model, "json_mode": json_mode, "seed": seed})
         if error:
             raise error
         return reply
@@ -35,13 +35,21 @@ def test_valid_json_is_read(monkeypatch):
 @pytest.mark.parametrize("reply", [
     "pas du json",
     "[1, 2]",
-    json.dumps({"question_corrigee": "Q ?"}),  # champ manquant
-    json.dumps({"question_corrigee": "Q ?", "requete_recherche": "", "pour_un_proche": False}),
-    json.dumps({"question_corrigee": "Q ?", "requete_recherche": "q", "pour_un_proche": "oui"}),
+    json.dumps({"question_corrigee": "", "requete_recherche": "q"}),
 ])
 def test_invalid_json_falls_back_to_raw_question(monkeypatch, reply):
     fake_chat(monkeypatch, reply)
     assert reformulate("  ma question  ") == Reformulation.raw("ma question")
+
+
+@pytest.mark.parametrize("reply", [
+    json.dumps({"question_corrigee": "Ma question ?"}),  # champ manquant
+    json.dumps({"question_corrigee": "Ma question ?", "requete_recherche": "", "pour_un_proche": False}),
+    json.dumps({"question_corrigee": "Ma question ?", "requete_recherche": "q", "pour_un_proche": "oui"}),
+])
+def test_invalid_reply_with_corrected_question_falls_back_to_it(monkeypatch, reply):
+    fake_chat(monkeypatch, reply)
+    assert reformulate("  ma qestion  ") == Reformulation.raw("Ma question ?")
 
 
 def test_network_error_falls_back_to_raw_question(monkeypatch):
@@ -108,7 +116,7 @@ def test_invalid_reply_is_retried_once(monkeypatch):
                json.dumps({"question_corrigee": "Q ?", "requete_recherche": "mots", "pour_un_proche": False})]
     calls = []
 
-    def fake(messages, model=None, json_mode=False, temperature=None):
+    def fake(messages, model=None, json_mode=False, temperature=None, seed=None):
         calls.append(1)
         return replies.pop(0)
 

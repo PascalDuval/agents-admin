@@ -23,6 +23,7 @@ NANTUA = Commune("01269", "Nantua", "01", ("01130",), (5.6079, 46.1486))
 def no_database(monkeypatch):
     monkeypatch.setattr(answer_mod, "load_descriptions", lambda conn, ids: {})
     monkeypatch.setattr(answer_mod, "load_fiche_chunks", lambda conn, fid: [])
+    monkeypatch.setattr(answer_mod, "load_fiche_types", lambda conn, ids: {})
 
 
 def ask(question, chat, api=None, pivots=(["mairie"], []), historique=(), commune=None):
@@ -38,6 +39,8 @@ def ask(question, chat, api=None, pivots=(["mairie"], []), historique=(), commun
     ("Où refaire ma carte d'identité ?", True), ("Quels sont les horaires de la Caf ?", True),
     ("Quelle est l'adresse de la CPAM ?", True), ("Une Caf près de chez moi ?", True),
     ("Vous êtes locataire ou propriétaire ?", False), ("Comment renouveler mon passeport ?", False),
+    ("J'ai déménagé, comment changer l'adresse sur ma carte grise ?", False),  # Q007 (J15)
+    ("Je change d'adresse, que faire ?", False), ("Quelle adresse pour envoyer mon dossier ?", True),
 ])
 def test_asks_where(question, expected):
     assert asks_where(question) is expected

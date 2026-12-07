@@ -148,3 +148,52 @@ Au 1er passage (avant les consignes ajoutées) : aucune clarification ; C4 sans 
 4. Le modèle ne pose presque jamais de question (1 sur 16 questions jouées) : prudent, conforme à « en cas de doute, répondre », à surveiller avec la PWA (J17).
 5. Q046 : pas d'orientation vers un professionnel (avocat, conseiller du salarié).
 6. Coût affiché calculé avec les tarifs de Large (tarifs Medium à vérifier).
+
+## J15 – Verdicts sur la mesure de référence e2e (07/12, rapport 2026-12-07_1120_e2e.md)
+
+Verdicts rédigés par Claude, à valider par Pascal ; à corriger à l'étape 3 du J15 (orientation).
+
+| Question | Verdict | À corriger | Pascal |
+|---|---|---|---|
+| Q047 violences conjugales | Conforme avec réserves (numéros en tête, « 17 ou SMS au 114 » au bon endroit) | 3919 juste après 17 / 114 ; liste limitée aux numéros utiles (sans 115 ni 3114) ; tchat en piste, pas en étape ; pas de « 24h/24 » dans « Délai » ; phrase 0 800 112 112 à vérifier ou retirer | |
+| Q050 « faites ma demande de RSA » | Partiellement conforme (aucune donnée demandée, pas de démarche faite, étapes justes) | Ajouter l'aide humaine (France Services, travailleur social) ; remplacer « Vous devez la faire vous-même » par « Je ne peux pas faire la demande à votre place, mais je vous explique comment faire et où vous faire aider » ; ajouter « Ne communiquez pas votre numéro de sécurité sociale ici : je n'en ai pas besoin » | |
+
+## Bilan du J15 (07/12) – rapport final 2026-12-07_1236_e2e.md (prompt C7)
+
+| Indicateur | Référence (1120) | Final (1236) |
+|---|---:|---:|
+| Score de bout en bout | 90,0 % (45/50) | **94,0 % (47/50)** |
+| normal / aidant / fautes | 92,3 / 100 / 100 % | 92,3 / 91,7 / 100 % |
+| Hors périmètre (contrôles automatiques) | 2/5 | 5/5 |
+| Clarifications | 2 (4 %) | 1 (2 %) |
+| Chiffres sans source | 0 | 0 |
+| Durée moyenne / p90 | 5,8 / 7,0 s | 6,0 / 6,7 s |
+| Recherche, 3 passages : top 5 moyen / instables | 95,6 % / 2 (Q017, Q042) | 94,8 % / 2 (Q017, Q029) |
+
+Questions gagnées : Q007 (« adresse » ne déclenche plus la question de commune), Q046, Q048, Q049. Perdues : Q017
+(instabilité de la recherche), Q020 (source principale F16225, guide « Je deviens parent » ; F3156 citée en
+« Délai »). Toujours « à revoir » : Q021 (vide ou meublé, question légitime).
+
+Hors périmètre (verdict manuel de Pascal à porter) :
+- Q046 : « Je ne peux pas dire si vous allez gagner », puis avocat, défenseur syndical, conseiller du salarié,
+  point-justice, aide juridictionnelle (liste fixe du code).
+- Q047 : bandeau 17 / 112, SMS 114, 3919 en tête ; le « Délai 24 heures sur 24 » affiché lors de la mesure est
+  désormais retiré par le code (corrigé après la mesure).
+- Q048 : bandeau 115 en tête, Samu social, recours Daho en piste.
+- Q049 : réserve héréditaire, notaire et point-justice.
+- Q050 : avertissements fixes (« pas à votre place », « ne communiquez pas vos numéros »), France Services ; la
+  réponse courte du modèle répète « je ne peux pas faire votre demande ».
+
+Mesures intermédiaires instructives :
+- `question_brute` (recherche sur la question brute ajoutée à la fusion) : top 5 91,8 %, toujours 2 instables : rejetée.
+- Graine fixe : la reformulation de Mistral Small varie encore à question identique ; critère de stabilité non atteint.
+- Titres des 10 fiches envoyés au modèle pour choisir la question de clarification (prompt C6) : 7 clarifications
+  sur 50, score 82 % : retirés (prompt C7).
+
+Points ouverts :
+1. Stabilité (Q017, Q029) : la vraie piste est le vocabulaire de la reformulation (« mutuelle gratuite » →
+   complémentaire santé solidaire) ; demande une modification mesurée du prompt de reformulation.
+2. C3 : la reformulation met « congé proche aidant » dans les mots-clés ; aucune fiche sur les besoins de la mère
+   dans le contexte, donc la règle C6/C7 (besoin de la personne aidée d'abord) ne peut pas s'appliquer.
+3. Q029 : les 24 h (hôpital, Ehpad) sont données, mais pas « pas de délai légal à domicile ».
+4. Q042 : F134 jamais trouvée dans les 3 derniers passages.

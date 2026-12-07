@@ -94,6 +94,8 @@ uv run python -m agent_admin.evals conversations --label "…"  # conversations 
 uv run python -m agent_admin.tools.annuaire "69003" mairie    # guichets compétents pour une commune (API gratuites)
 uv run python -m agent_admin.agent --commune "Nantua" "Où refaire ma carte d'identité ?"  # bloc « Où aller »
 uv run python -m agent_admin.evals retrieval --options rerank,titre_ideal  # option titre_ideal (désactivée par défaut, J12)
+uv run python -m agent_admin.evals retrieval --repetitions 3 --label "…"  # stabilité : 3 passages sans cache (payant, ~0,05 $)
+uv run python -m agent_admin.evals e2e --no-cache --label "…"   # agent complet sur les 50 questions (payant, ~0,25 $)
 ```
 
 `build` sans `--dry-run` appelle l'API Mistral (payant) : faire d'abord `--dry-run` pour voir le coût. Les tests ne vectorisent jamais pour de vrai (`llm.embed` simulé) ; le test d'intégration de `tests/evals/` appelle l'API et ne tourne qu'avec `-m integration` ; le test d'intégration n'utilise que des fiches `ZTEST*`, supprimées à la fin.
@@ -102,11 +104,17 @@ Accents dans le terminal : chaque ligne de commande appelle `console.use_utf8_ou
 
 ## Agent (module C) : règles en place
 
-- Prompt versionné dans `agent/prompts.py` (`PROMPT_VERSION`, C5 au J13) ; toute modification du prompt change la version et se mesure avec `evals answers` sur les 10 questions du J11.
+- Prompt versionné dans `agent/prompts.py` (`PROMPT_VERSION`, C7 au J15) ; toute modification du prompt change la version et se mesure avec `evals answers` sur les 10 questions du J11.
 - Les chiffres (montants, %, durées) de chaque élément sont vérifiés contre la fiche citée (`agent/verify.py`) ; les titres, URL et dates des sources viennent de la base, jamais du modèle.
 - Mode aidant : la désignation de la personne aidée vient de la question (`agent/aidant.py`), pas du modèle.
 - Clarification (J13) : au plus 2 questions dans toute la conversation, une seule fois ; choix courts + « Je ne sais pas » (ajouté par le code). Questions ambiguës de test dans `evals/questions_J13_clarification.md`, jamais dans `questions.jsonl`.
 - L'historique de conversation (`Tour`) reste en mémoire ; rien n'est écrit sur disque.
+- Orientation (J15, `agent/orientation.py`, règles dans `docs/orientation.md`) : interlocuteurs humains, bandeau
+  d'urgence par cas et avertissements fixes viennent du code, jamais du modèle ; aucune fiche → message fixe +
+  France Services (Annuaire si la commune est connue, sinon simple proposition, pas de question obligatoire).
+- Contexte : fiches n° 1 et 2 développées ; fiche « Comment faire si » lue dans l'ordre des étapes.
+- Évaluation de référence de l'agent : `evals e2e --no-cache` (50 questions) ; stabilité de la recherche :
+  `evals retrieval --repetitions 3`. Graine fixe `config.RANDOM_SEED` sur Mistral Small.
 
 ## Outil Annuaire (module D) : règles en place
 

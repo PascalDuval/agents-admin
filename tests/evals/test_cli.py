@@ -93,5 +93,5 @@ def test_cache_reformulation_is_reused_on_second_run(tmp_path, monkeypatch):
     assert calls == ["a", "b"]
     run = json.loads(next((tmp_path / "r").glob("*.json")).read_text(encoding="utf-8"))
     assert run["meta"]["cache_reformulation"] == {"hits": 2, "misses": 0}
-    assert run["meta"]["options"] == {"rerank": False, "titre_ideal": False}
+    assert run["meta"]["options"] == {"rerank": False, "titre_ideal": False, "question_brute": False}
     assert run["meta"]["appels"]["mistral_small"] == 0

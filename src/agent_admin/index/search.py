@@ -29,6 +29,7 @@ class SearchOptions:
 
     rerank: bool = True
     titre_ideal: bool = False  # 2e recherche vectorielle sur le titre idéal (J12)
+    question_brute: bool = False  # + recherches vectorielle et plein texte sur la question brute (J15)
 
     @classmethod
     def from_names(cls, names: str) -> SearchOptions:
@@ -133,6 +134,13 @@ def load_descriptions(conn: psycopg.Connection, fiche_ids: Sequence[str]) -> dic
     return {r[0]: r[1] for r in rows}
 
 
+def load_fiche_types(conn: psycopg.Connection, fiche_ids: Sequence[str]) -> dict[str, str]:
+    """Type DILA des fiches indiquées (« Fiche Comment faire si conditionné »…)."""
+    rows = conn.execute("SELECT id, COALESCE(type, '') FROM fiches WHERE id = ANY(%s)",
+                        (list(fiche_ids),)).fetchall()
+    return {r[0]: r[1] for r in rows}
+
+
 def load_fiches(conn: psycopg.Connection, fiche_ids: Sequence[str]) -> dict[str, tuple[str, str, Any]]:
     """(titre, url, date_maj) des fiches indiquées."""
     rows = conn.execute("SELECT id, titre, url, date_maj FROM fiches WHERE id = ANY(%s)",
@@ -167,6 +175,8 @@ def search(question: str, k: int = DEFAULT_K,
     l'option ``titre_ideal`` est active) en parallèle de la recherche plein texte, puis une recherche
     vectorielle par texte ; 3. fusion RRF ;
     4. regroupement par fiche (``k`` fiches, 3 extraits au plus).
+    Option ``question_brute`` : la question telle que posée s'ajoute aux listes fusionnées (une recherche
+    vectorielle et une recherche plein texte), pour moins dépendre des mots choisis par la reformulation.
     """
     global last_timings
     embed = embed_fn or llm.embed_with_retry
@@ -178,9 +188,15 @@ def search(question: str, k: int = DEFAULT_K,
         texts = [reformulation.question_corrigee]
         if options.titre_ideal and reformulation.titre_ideal:
             texts.append(reformulation.titre_ideal)
+        raw_question = question.strip()
+        use_raw = options.question_brute and not reformulation.brute and bool(raw_question)
+        if use_raw and raw_question != reformulation.question_corrigee:
+            texts.append(raw_question)
         embedding_future = pool.submit(lambda: embed(texts))  # un seul appel pour tous les textes
         t0 = time.perf_counter()
-        text_ids = fulltext_search(conn, reformulation.requete_recherche)
+        text_rankings = [fulltext_search(conn, reformulation.requete_recherche)]
+        if use_raw:
+            text_rankings.append(fulltext_search(conn, raw_question))
         t_fulltext = time.perf_counter() - t0
         embeddings = embedding_future.result()
         t_embed_wait = time.perf_counter() - t0
@@ -188,7 +204,7 @@ def search(question: str, k: int = DEFAULT_K,
         vector_rankings = [vector_search(conn, embedding) for embedding in embeddings]
         t_vector = time.perf_counter() - t1
 
-        ranked = rrf([*vector_rankings, text_ids])
+        ranked = rrf([*vector_rankings, *text_rankings])
         chunks = load_chunks(conn, [cid for cid, _ in ranked])
         groups = group_by_fiche([(c, s) for c, s in ranked if c in chunks],
                                 {cid: ch.fiche_id for cid, ch in chunks.items()},

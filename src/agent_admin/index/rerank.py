@@ -67,6 +67,7 @@ Classe ces fiches. Renvoie un objet JSON valide."""
             model=config.MODEL_SMALL,
             json_mode=True,
             temperature=0.0,
+            seed=config.RANDOM_SEED,
         )
         data = json.loads(response_text)
 

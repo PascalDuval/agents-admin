@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 from agent_admin.agent.models import Answer, Lead, Sourced, SourceInfo
+from agent_admin.agent.orientation import render_contacts
 from agent_admin.agent.ou_aller import OuAller
 from agent_admin.tools.annuaire import LICENCE_ANNUAIRE, render_guichet
 
@@ -36,11 +37,15 @@ def render_text(answer: Answer) -> str:
     lines: list[str] = []
     if answer.urgence:
         lines += [answer.urgence, ""]
+    if answer.notices:
+        lines += [*answer.notices, ""]
     if answer.kind == "orientation":
         lines.append(answer.orientation or "")
         lines += render_ou_aller(answer.ou_aller)
+        lines += render_contacts(answer.interlocuteurs)
     elif answer.kind == "clarification":
         lines += render_questions(answer)
+        lines += render_contacts(answer.interlocuteurs)
     else:
         lines.append(answer.short_answer)
         numbered = [f"{i}. {_sourced(s)}" for i, s in enumerate(answer.steps, start=1)]
@@ -53,6 +58,7 @@ def render_text(answer: Answer) -> str:
         if answer.where:
             lines += _section("Où s'adresser", [_sourced(answer.where)])
         lines += render_ou_aller(answer.ou_aller)
+        lines += render_contacts(answer.interlocuteurs)
         lines += _section("Autres pistes", _leads(answer.leads))
         lines += _section("À savoir", [f"- {_sourced(s)}" for s in answer.to_know])
     lines += _sources(answer)

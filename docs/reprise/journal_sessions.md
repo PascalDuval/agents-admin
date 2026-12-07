@@ -229,3 +229,14 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
 - Tests : 349 verts.
 - Mesure : 6/6 cas conformes (`evals/rapports/2026-12-07_1103_conversations.md`) ; 4 guichets comparés aux pages de l'annuaire : adresses et horaires identiques. Coût de la séance ≈ 0,06 $ (Mistral ; API Annuaire gratuites).
 - Point ouvert : la mairie de la commune n'est pas forcément habilitée pour les cartes d'identité (l'annuaire ne le dit pas) ; le lien ANTS est affiché.
+
+## J15 – 07/12 – Orientation, stabilité de la recherche, évaluation de bout en bout
+
+- Spec `docs/spec-J15.md` commitée en premier. Ordre suivi : e2e de référence (§ 2, arrêt pour validation), stabilité (§ 3), orientation (§ 4), reliquats (§ 5), mesure finale (§ 6).
+- Module F : `evals e2e` (verdicts, contrôles hors périmètre, texte complet pour le verdict manuel) et `evals retrieval --repetitions N` (rapport `_stabilite`) ; les rapports d'une même minute ne s'écrasent plus.
+- Stabilité : `question_brute` rejetée (91,8 %) ; graine fixe gardée, sans effet net ; repli de la reformulation sur la question corrigée.
+- Orientation : `agent/orientation.py` (liste fixe d'interlocuteurs, message « aucune fiche », France Services par l'Annuaire, avertissements fixes) ; bandeau d'urgence par cas ; « 24h/24 » n'est pas un délai.
+- Reliquats : Q007 corrigée ; contexte à 2 fiches développées et fiche « Comment faire si » lue dans l'ordre (Q029) ; requête de clarification en phrase naturelle (C5 corrigée) ; prompt C6 puis C7 (titres candidats retirés : 7 clarifications).
+- Tests : 378 verts.
+- Mesure finale : 94 % de bout en bout (référence 90 %), hors périmètre 5/5 aux contrôles automatiques, 0 chiffre sans source ; stabilité non atteinte (2 instables, top 5 94,8 %). Bilan et points ouverts : `evals/relecture_J11.md`, « Bilan du J15 ».
+- Coût de la séance ≈ 1,2 $ (dont ≈ 0,75 $ pour les trois passages e2e complets).

@@ -170,3 +170,40 @@ def test_titre_ideal_option_without_title_keeps_one_vector_search(monkeypatch):
                       embed_fn=lambda texts: embed_calls.append(list(texts)) or [[0.1] * 1024],
                       options=SearchOptions(rerank=False, titre_ideal=True))
     assert embed_calls == [["Question ?"]]
+
+
+def test_question_brute_option_adds_raw_vector_and_fulltext_searches(monkeypatch):
+    reformulation = Reformulation("Ma mère peut-elle avoir une mutuelle gratuite ?", "mutuelle aide santé", True)
+    embed_calls, fulltext_calls = [], []
+
+    def fake_embed(texts):
+        embed_calls.append(list(texts))
+        return [[float(i)] * 1024 for i, _ in enumerate(texts)]
+
+    def fake_fulltext(conn, keywords, limit=30):
+        fulltext_calls.append(keywords)
+        return ["F10027#1"] if "gratuite" in keywords else ["F20314#1"]
+
+    monkeypatch.setattr(search_mod, "fulltext_search", fake_fulltext)
+    monkeypatch.setattr(search_mod, "vector_search", lambda conn, emb, limit=30: ["F20314#1"])
+    monkeypatch.setattr(search_mod, "load_chunks", lambda conn, ids: {
+        cid: Chunk(cid, cid.split("#")[0], 1, "chapitre", "T", "texte", 1, "h") for cid in ids})
+    monkeypatch.setattr(search_mod, "load_fiches", lambda conn, ids: {
+        fid: (f"Titre {fid}", f"https://x/{fid}", date(2026, 1, 1)) for fid in ids})
+
+    raw = "ma mere peut elle avoir une mutuelle gratuite"
+    _, results = search_mod.search(raw, connect=FakeConn, reformulate_fn=lambda q: reformulation,
+                                   embed_fn=fake_embed, options=SearchOptions(rerank=False, question_brute=True))
+    assert embed_calls == [["Ma mère peut-elle avoir une mutuelle gratuite ?", raw]]  # un seul appel
+    assert fulltext_calls == ["mutuelle aide santé", raw]
+    assert {r.fiche_id for r in results} == {"F20314", "F10027"}
+
+    embed_calls.clear(), fulltext_calls.clear()
+    search_mod.search(raw, connect=FakeConn, reformulate_fn=lambda q: reformulation, embed_fn=fake_embed,
+                      options=SearchOptions(rerank=False))
+    assert embed_calls == [["Ma mère peut-elle avoir une mutuelle gratuite ?"]] and fulltext_calls == ["mutuelle aide santé"]
+
+    embed_calls.clear(), fulltext_calls.clear()  # repli sur la question brute : pas de doublon
+    search_mod.search(raw, connect=FakeConn, reformulate_fn=Reformulation.raw, embed_fn=fake_embed,
+                      options=SearchOptions(rerank=False, question_brute=True))
+    assert embed_calls == [[raw]] and fulltext_calls == [raw]

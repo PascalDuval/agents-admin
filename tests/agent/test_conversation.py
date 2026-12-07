@@ -40,6 +40,7 @@ class RecordingSearch:
 def no_database(monkeypatch):
     monkeypatch.setattr(answer_mod, "load_descriptions", lambda conn, ids: {})
     monkeypatch.setattr(answer_mod, "load_fiche_chunks", lambda conn, fid: [])
+    monkeypatch.setattr(answer_mod, "load_fiche_types", lambda conn, ids: {})
 
 
 def ask(chat, question="Quelle aide pour mon chauffage ?", historique=(), search=None):
@@ -111,7 +112,7 @@ def first_turn(choices, search=None):
 
 def test_search_question_is_enriched_with_choices():
     tour, _ = first_turn(["Locataire"])
-    assert search_question("Quelle aide pour mon chauffage ?", [tour]) == "Quelle aide pour mon chauffage ? – Locataire"
+    assert search_question("Quelle aide pour mon chauffage ?", [tour]) == "Quelle aide pour mon chauffage ? Vous êtes locataire ou propriétaire ? Locataire."
     assert search_question("Autre question ?", []) == "Autre question ?"
 
 
@@ -120,7 +121,7 @@ def test_second_turn_searches_with_choice_and_must_answer():
     chat = ScriptedChat(reply())
     answer = ask(chat, historique=[tour], search=search)
     assert answer.kind == "reponse"
-    assert search.queries == ["Quelle aide pour mon chauffage ?", "Quelle aide pour mon chauffage ? – Locataire"]
+    assert search.queries == ["Quelle aide pour mon chauffage ?", "Quelle aide pour mon chauffage ? Vous êtes locataire ou propriétaire ? Locataire."]
     content = chat.calls[0]["messages"][1]["content"]
     assert "Vous êtes locataire ou propriétaire ? → Locataire" in content
     assert "Ne pose plus de question" in content
@@ -229,6 +230,9 @@ def test_request_step_added_in_full_flow(monkeypatch):
     ("Au plus tard le 14e jour après le décès.", True),
     ("Vous pouvez faire la demande dès l'année qui précède l'expiration.", True),
     ("Faites la demande au plus tôt avant le vote.", True),
+    ("24h/24, 7j/7", False),  # horaires d'ouverture (J15, Q048)
+    ("24 heures sur 24 et 7 jours sur 7", False),  # Q047
+    ("Le 115 répond 24 h/24 ; rappelez sous 8 jours.", True),
 ])
 def test_is_deadline(text, expected):
     assert is_deadline(text) is expected
@@ -239,12 +243,13 @@ def test_delay_without_duration_becomes_null():
     assert answer.delay is None and any("delai sans durée" in w for w in answer.warnings)
 
 
-def test_prompt_c5_rules():
+def test_prompt_c7_rules():
     from agent_admin.agent.prompts import PROMPT_VERSION, SYSTEM_PROMPT
-    assert PROMPT_VERSION == "C5"
+    assert PROMPT_VERSION == "C7"
     for rule in ('"type": "clarification"', "2 au plus dans toute la conversation", "En cas de doute, réponds",
                  "« À l'étranger »", "congé de proche aidant", "« Immédiat »", "n'est jamais une étape répétée",
-                 "probablement"):
+                 "probablement", "Ordre obligatoire en mode aidant",
+                 "« Dans le cas le plus courant, … »"):
         assert rule in SYSTEM_PROMPT, rule
 
 
@@ -304,4 +309,13 @@ def test_urgence_numbers_stay_first_on_orientation():
     def empty(question, k=5, connect=None, **kwargs):
         return Reformulation(question_corrigee=question, requete_recherche="m", pour_un_proche=False), []
     answer = answer_question("Je vais dormir dehors ce soir", search_fn=empty, chat_fn=ScriptedChat(), connect=FakeConn)
-    assert answer.kind == "orientation" and answer.urgence and render_text(answer).startswith("En cas d'urgence")
+    assert answer.kind == "orientation" and render_text(answer).startswith("Pour un hébergement d'urgence : appelez le 115.")
+
+
+
+def test_candidate_titles_are_not_sent_to_the_model():  # J15 : retirés du prompt C7 (trop de clarifications)
+    from agent_admin.agent.prompts import SYSTEM_PROMPT
+    chat = ScriptedChat(reply())
+    ask(chat)
+    assert "Titres des fiches trouvées" not in chat.calls[0]["messages"][1]["content"]
+    assert "Titres des fiches trouvées" not in SYSTEM_PROMPT

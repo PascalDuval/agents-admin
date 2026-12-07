@@ -18,7 +18,7 @@ from agent_admin.agent.prompts import PROMPT_VERSION
 from agent_admin.agent.render import render_text
 from agent_admin.agent.verify import unverified_figures
 from agent_admin.evals.dataset import Question
-from agent_admin.evals.report import EMBED_COST, RERANK_COST, REFORMULATION_COST, git_commit
+from agent_admin.evals.report import EMBED_COST, RERANK_COST, REFORMULATION_COST, free_base, git_commit
 
 ANSWERS_SUFFIX = "_answers"
 DIGITS = re.compile(r"€|%|\b\d+\s*(?:euros?|jours?|mois|ans?)\b", re.IGNORECASE)
@@ -201,7 +201,7 @@ def render_answers_md(run: dict[str, Any]) -> str:
 
 def write_answers(run: dict[str, Any], directory: Path) -> tuple[Path, Path]:
     directory.mkdir(parents=True, exist_ok=True)
-    base = directory / answers_filename(run)
+    base = free_base(directory, answers_filename(run))
     json_path, md_path = base.with_suffix(".json"), base.with_suffix(".md")
     json_path.write_text(json.dumps(run, ensure_ascii=False, indent=1), encoding="utf-8")
     md_path.write_text(render_answers_md(run), encoding="utf-8")

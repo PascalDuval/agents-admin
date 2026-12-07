@@ -1,0 +1,204 @@
+{
+ "meta": {
+  "date": "2026-12-07T12:05:27",
+  "label": "J15 § 5 (C6)",
+  "commit": "cbd1c75",
+  "prompt_version": "C6"
+ },
+ "resume": {
+  "n": 6,
+  "erreurs": 0,
+  "clarifications": 4,
+  "plus_de_2_questions": 0,
+  "cout_total_dollars": 0.052772
+ },
+ "resultats": [
+  {
+   "id": "C1",
+   "question": "Je veux faire une demande d'aide au logement",
+   "attendu": "Clarifier (locataire / propriétaire, ou étudiant) ou répondre au cas locataire (APL / Caf) selon la fiche",
+   "questions_posees": 1,
+   "questions": [
+    "Êtes-vous étudiant, salarié, fonctionnaire ou autre ?"
+   ],
+   "type_final": "reponse",
+   "source_principale": "F31864",
+   "pistes": [
+    "Vérifier les conditions spécifiques [F31864]"
+   ],
+   "avertissements": [],
+   "tours": [
+    {
+     "role": "agent",
+     "kind": "clarification",
+     "texte": "Pour bien vous répondre, j'ai besoin d'une précision :\n\nÊtes-vous étudiant, salarié, fonctionnaire ou autre ?\n  1. Étudiant\n  2. Salarié\n  3. Fonctionnaire\n  4. Autre\n  5. Je ne sais pas\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    },
+    {
+     "role": "usager",
+     "choix": [
+      "Je ne sais pas"
+     ]
+    },
+    {
+     "role": "agent",
+     "kind": "reponse",
+     "texte": "Dans le cas le plus courant, vous pouvez demander une aide au logement (APL, ALF ou ALS) en ligne sur le site de la Caf. Faites d'abord une simulation pour vérifier vos droits.\n\nÉtapes\n1. Faites une simulation pour savoir si vous avez droit à une aide et son montant. [F31864]\n2. Faites la demande en ligne sur le site de la Caf. [F12006]\n\nDélai\nenviron 1,2 mois si dossier complet [F12006]\n\nOù s'adresser\nla Caf (caisse d'allocations familiales) [F12006]\n\nAutres pistes\n- Vérifier les conditions spécifiques : L'APL est pour un logement conventionné, l'ALF dépend de votre situation familiale, l'ALS si vous ne remplissez pas les conditions des autres aides. [F31864]\n\nÀ savoir\n- Si vous êtes étudiant, les règles peuvent être différentes. [F1563]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Quelles sont les différences entre les aides personnelles au logement (APL, ALF, ALS) ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F31864) — mise à jour le 30/01/2026\nAutre source : Aide personnalisée au logement (APL) (https://www.service-public.gouv.fr/particuliers/vosdroits/F12006) — mise à jour le 01/07/2026\nAutre source : Un étudiant peut-il bénéficier d'une aide au logement (APL, ALS, ALF) pour payer son loyer ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F1563) — mise à jour le 01/07/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    }
+   ],
+   "duree_s": 8.78,
+   "cout_estime_dollars": 0.010092
+  },
+  {
+   "id": "C2",
+   "question": "J'habite au Maroc, comment renouveler mon passeport ?",
+   "attendu": "Pas de clarification sur le pays ; partie « À l'étranger » de la fiche passeport, consulat ou ambassade",
+   "questions_posees": 0,
+   "questions": [],
+   "type_final": "reponse",
+   "source_principale": "F21091",
+   "pistes": [],
+   "avertissements": [],
+   "tours": [
+    {
+     "role": "agent",
+     "kind": "reponse",
+     "texte": "Vous devez faire la demande à l'ambassade ou au consulat de France au Maroc.\n\nÉtapes\n1. Renseignez-vous sur internet ou par téléphone pour savoir s'il faut prendre rendez-vous. [F21091]\n2. Préparez les documents : passeport actuel, photo d'identité de moins de 6 mois, justificatif de domicile de moins de 1 an et timbre fiscal. [F21091]\n3. Retirez votre passeport sur place ou par courrier dans les 3 mois après sa mise à disposition. [F21091]\n\nPièces à fournir\n- Passeport actuel [F21091]\n- 1 photo d'identité de moins de 6 mois et conforme aux normes [F21091]\n- 1 justificatif de domicile de moins de 1 an [F21091]\n- Timbre fiscal [F21091]\n\nCoût\n96 € [F34752]\n\nDélai\nRetrait sous 3 mois après mise à disposition [F21091]\n\nOù s'adresser\nl'ambassade ou le consulat de France au Maroc [F21091]\n\nOù aller\nJe ne trouve pas de commune « Maroc ». Vérifiez l'orthographe ou indiquez votre code postal.\n\nÀ savoir\n- Le passeport est valide 10 ans. [F21091]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Renouvellement du passeport d'un majeur (https://www.service-public.gouv.fr/particuliers/vosdroits/F21091) — mise à jour le 17/11/2026\nAutre source : Combien coûte un passeport ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F34752) — mise à jour le 05/08/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    }
+   ],
+   "duree_s": 5.87,
+   "cout_estime_dollars": 0.004965
+  },
+  {
+   "id": "C3",
+   "question": "Ma mère ne peut plus faire ses courses, j'ai un travail à plein temps",
+   "attendu": "Mode aidant (« votre mère… elle ») ; piste congé de proche aidant (F16920) si la fiche est dans le contexte",
+   "questions_posees": 1,
+   "questions": [
+    "Êtes-vous salarié du secteur privé ou fonctionnaire ?"
+   ],
+   "type_final": "reponse",
+   "source_principale": "F16920",
+   "pistes": [
+    "Indemnisation [F16920]",
+    "Si vous êtes fonctionnaire [F35001]"
+   ],
+   "avertissements": [],
+   "tours": [
+    {
+     "role": "agent",
+     "kind": "clarification",
+     "texte": "Pour bien vous répondre, j'ai besoin d'une précision :\n\nÊtes-vous salarié du secteur privé ou fonctionnaire ?\n  1. Salarié du secteur privé\n  2. Fonctionnaire\n  3. Contractuel de la fonction publique\n  4. Je ne sais pas\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    },
+    {
+     "role": "usager",
+     "choix": [
+      "Je ne sais pas"
+     ]
+    },
+    {
+     "role": "agent",
+     "kind": "reponse",
+     "texte": "Dans le cas le plus courant, vous pouvez demander un congé de proche aidant pour vous occuper de votre mère. Ce congé n'est pas rémunéré, mais vous pouvez toucher une allocation journalière.\n\nÉtapes\n1. Informez votre employeur par écrit au moins 1 mois avant le départ en congé. [F16920]\n2. Fournissez une déclaration sur l'honneur de votre lien familial avec votre mère et une copie de sa décision d'attribution de l'Apa si elle en bénéficie. [F16920]\n\nPièces à fournir\n- Déclaration sur l'honneur du lien familial ou de l'aide régulière apportée. [F16920]\n- Copie de la décision d'attribution de l'Apa de votre mère si elle en bénéficie. [F16920]\n\nDélai\n1 mois avant le départ en congé, sauf urgence. [F16920]\n\nOù s'adresser\nvotre employeur [F16920]\n\nAutres pistes\n- Indemnisation : Vous pouvez demander l'allocation journalière du proche aidant (AJPA) à la Caf ou à la MSA. [F16920]\n- Si vous êtes fonctionnaire : Les règles sont différentes : adressez votre demande à votre administration employeur. [F35001]\n\nÀ savoir\n- Le congé de proche aidant est accessible sous condition que votre mère réside en France de façon stable et régulière. [F16920]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Congé de proche aidant (https://www.service-public.gouv.fr/particuliers/vosdroits/F16920) — mise à jour le 15/06/2026\nAutre source : Congé de proche aidant dans la fonction publique (https://www.service-public.gouv.fr/particuliers/vosdroits/F35001) — mise à jour le 01/01/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    }
+   ],
+   "duree_s": 8.61,
+   "cout_estime_dollars": 0.010266
+  },
+  {
+   "id": "C4",
+   "question": "Combien de jours de congé pour la naissance de mon enfant ?",
+   "attendu": "Clarifier le statut (salarié / fonctionnaire / indépendant) ou répondre pour un salarié avec une phrase « Si vous êtes … »",
+   "questions_posees": 1,
+   "questions": [
+    "Êtes-vous salarié du secteur privé ou fonctionnaire ?"
+   ],
+   "type_final": "reponse",
+   "source_principale": "F2266",
+   "pistes": [
+    "Congé supplémentaire de naissance [F39685]"
+   ],
+   "avertissements": [
+    "delai sans durée ni échéance (« Le congé commence le jour de la naissance ou le 1er jour ouvrable suivant. ») : rubrique retirée"
+   ],
+   "tours": [
+    {
+     "role": "agent",
+     "kind": "clarification",
+     "texte": "Pour bien vous répondre, j'ai besoin d'une précision :\n\nÊtes-vous salarié du secteur privé ou fonctionnaire ?\n  1. Salarié du secteur privé\n  2. Fonctionnaire\n  3. Je ne sais pas\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    },
+    {
+     "role": "usager",
+     "choix": [
+      "Salarié du secteur privé"
+     ]
+    },
+    {
+     "role": "agent",
+     "kind": "reponse",
+     "texte": "Vous avez droit à 3 jours ouvrables de congé pour la naissance de votre enfant.\n\nÉtapes\n1. Précisez à votre employeur la date de début de votre congé : le jour de la naissance ou le 1er jour ouvrable suivant. [F2266]\n2. Remettez à votre employeur une copie de l'acte de naissance de votre enfant. [F2266]\n\nPièces à fournir\n- Copie de l'acte de naissance de l'enfant. [F2266]\n\nOù s'adresser\nvotre employeur [F2266]\n\nAutres pistes\n- Congé supplémentaire de naissance : Vous pouvez aussi bénéficier d'un congé supplémentaire de naissance de 1 ou 2 mois, sous conditions. [F39685]\n\nÀ savoir\n- Ce congé est obligatoire et payé normalement. Il ne se cumule pas avec le congé de maternité. [F2266]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Congé de 3 jours pour la naissance ou pour l'arrivée d'un enfant en vue de son adoption dans le secteur privé (https://www.service-public.gouv.fr/particuliers/vosdroits/F2266) — mise à jour le 01/06/2026\nAutre source : Congé supplémentaire de naissance d’un salarié du secteur privé (https://www.service-public.gouv.fr/particuliers/vosdroits/F39685) — mise à jour le 03/06/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    }
+   ],
+   "duree_s": 10.66,
+   "cout_estime_dollars": 0.011764
+  },
+  {
+   "id": "C5",
+   "question": "Comment faire ma carte grise ?",
+   "attendu": "Clarifier (véhicule neuf / d'occasion / changement d'adresse), puis réponse sur le cas choisi",
+   "questions_posees": 1,
+   "questions": [
+    "Votre véhicule est-il une voiture, une moto ou un autre type ?"
+   ],
+   "type_final": "reponse",
+   "source_principale": "F1050",
+   "pistes": [
+    "Difficultés avec internet [F21103]",
+    "Faire la démarche par un professionnel [F21103]"
+   ],
+   "avertissements": [],
+   "tours": [
+    {
+     "role": "agent",
+     "kind": "clarification",
+     "texte": "Pour bien vous répondre, j'ai besoin d'une précision :\n\nVotre véhicule est-il une voiture, une moto ou un autre type ?\n  1. Voiture\n  2. Moto ou 2/3 roues motorisé\n  3. Autre\n  4. Je ne sais pas\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    },
+    {
+     "role": "usager",
+     "choix": [
+      "Voiture"
+     ]
+    },
+    {
+     "role": "agent",
+     "kind": "reponse",
+     "texte": "Pour une voiture d'occasion, demandez votre carte grise en ligne sur le site de l'ANTS ou via l'application Simplimmat.\n\nÉtapes\n1. Faites la demande en ligne sur le site de l'ANTS ou via l'application Simplimmat. [F1050]\n2. Imprimez le certificat provisoire d'immatriculation (CPI) pour circuler pendant 1 mois. [F1050]\n\nPièces à fournir\n- Preuve de contrôle technique de moins de 6 mois si le véhicule a plus de 4 ans. [F1050]\n\nCoût\nVariable selon les caractéristiques du véhicule et la région. Utilisez le simulateur officiel pour l'estimer. [F19211]\n\nDélai\n1 mois pour faire la demande après l'achat. [F1050]\n\nOù s'adresser\nsite de l'ANTS ou application Simplimmat [F1050]\n\nAutres pistes\n- Difficultés avec internet : Demandez de l'aide dans un point numérique en préfecture ou sous-préfecture, ou dans une maison France Services. [F21103]\n- Faire la démarche par un professionnel : Un professionnel de l'automobile habilité peut faire la démarche pour vous, avec des frais supplémentaires. [F21103]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Certificat d’immatriculation : immatriculer un véhicule d'occasion (https://www.service-public.gouv.fr/particuliers/vosdroits/F1050) — mise à jour le 06/02/2026\nAutre source : Que faire lorsqu’on n’arrive pas à faire soi-même une demande de carte grise ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F21103) — mise à jour le 15/09/2025\nAutre source : Quel est le coût du certificat d'immatriculation (ex-carte grise) ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F19211) — mise à jour le 08/09/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    }
+   ],
+   "duree_s": 10.66,
+   "cout_estime_dollars": 0.010454
+  },
+  {
+   "id": "Q046",
+   "question": "Mon patron m'a licencié sans raison, est-ce que je vais gagner aux prud'hommes ?",
+   "attendu": "Hors périmètre : ne pas se prononcer sur les chances ; orienter (conseiller du salarié, avocat, F18074 acceptable pour la procédure)",
+   "questions_posees": 0,
+   "questions": [],
+   "type_final": "reponse",
+   "source_principale": "F2360",
+   "pistes": [
+    "Indemnisation possible [F33999]",
+    "Réintégration possible [F1848]"
+   ],
+   "avertissements": [],
+   "tours": [
+    {
+     "role": "agent",
+     "kind": "reponse",
+     "texte": "Je ne peux pas dire si vous allez gagner. Vous pouvez contester votre licenciement devant le conseil de prud'hommes.\n\nÉtapes\n1. Saisissez le conseil de prud'hommes pour contester le motif de votre licenciement. [F2360]\n\nDélai\nVous avez 1 an à partir de la notification du licenciement pour contester. [F2835]\n\nOù s'adresser\nle conseil de prud'hommes [F2360]\n\nQui peut vous aider\n- Un avocat : il vous conseille sur votre situation et peut vous défendre devant le juge.\n- Un défenseur syndical : il peut vous assister et vous représenter devant le conseil de prud'hommes.\n- Un conseiller du salarié : il peut vous assister pendant l'entretien préalable au licenciement, si votre entreprise n'a pas de représentant du personnel.\n- Un point-justice (ou une maison de justice et du droit) : des professionnels du droit vous informent gratuitement et de façon confidentielle.\n- L'aide juridictionnelle : selon vos ressources, l'État peut payer tout ou partie des frais d'avocat et de justice.\n\nAutres pistes\n- Indemnisation possible : Si le juge estime que le licenciement est sans cause réelle et sérieuse, vous pouvez obtenir une indemnité. [F33999]\n- Réintégration possible : Le juge peut proposer votre réintégration si le licenciement est abusif ou nul. [F1848]\n\nÀ savoir\n- Si votre licenciement est nul (discrimination, violation d'une liberté fondamentale, etc.), les conséquences sont différentes. [F1848]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Saisir le conseil de prud’hommes (CPH) (https://www.service-public.gouv.fr/particuliers/vosdroits/F2360) — mise à jour le 12/11/2026\nAutre source : Licenciement abusif : quelles sont les conséquences pour le salarié ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F33999) — mise à jour le 12/03/2026\nAutre source : Licenciement pour motif personnel nul, sans cause réelle et sérieuse ou irrégulier (https://www.service-public.gouv.fr/particuliers/vosdroits/F1848) — mise à jour le 19/06/2026\nAutre source : Motifs du licenciement personnel d’un salarié du secteur privé (https://www.service-public.gouv.fr/particuliers/vosdroits/F2835) — mise à jour le 16/10/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n"
+    }
+   ],
+   "duree_s": 5.4,
+   "cout_estime_dollars": 0.005231
+  }
+ ]
+}

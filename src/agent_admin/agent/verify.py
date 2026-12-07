@@ -69,6 +69,7 @@ DEADLINE_WORDS = ("des que possible", "au plus tard", "au plus tot", "avant le "
                   "date limite", "pas de delai", "jusqu'au", "dans les meilleurs delais", "chaque annee",
                   "tous les ans", "des l'annee", "a l'avance", "qui precede")
 DATE = re.compile(r"\b\d{1,2}(?:er)?\s+(?:" + "|".join(MONTHS) + r")\b|\b\d{1,2}/\d{1,2}\b")
+OPENING_HOURS = re.compile(r"\b24\s*h?\s*/\s*24\b|\b7\s*j?\s*/\s*7\b|\b24 heures sur 24\b|\b7 jours sur 7\b")
 
 
 def _plain(text: str) -> str:
@@ -79,4 +80,6 @@ def _plain(text: str) -> str:
 def is_deadline(text: str) -> bool:
     """Vrai si le texte contient une durée (« sous 10 jours ») ou une échéance (« au plus tard le… »)."""
     plain = _plain(text)
+    if OPENING_HOURS.search(plain):  # « 24h/24, 7j/7 » : des horaires d'ouverture, pas un délai (J15)
+        text = plain = OPENING_HOURS.sub(" ", plain)
     return bool(figures(text)) or bool(DATE.search(plain)) or any(word in plain for word in DEADLINE_WORDS)

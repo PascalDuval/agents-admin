@@ -5,8 +5,10 @@ Usage :
     uv run python -m agent_admin.evals retrieval --limit 3        # essai sur 3 questions
     uv run python -m agent_admin.evals retrieval --label "J9"     # tout le jeu (payant : ~0,01 €)
     uv run python -m agent_admin.evals retrieval --ids Q001,Q007  # quelques questions
+    uv run python -m agent_admin.evals retrieval --repetitions 3 --label "J15"  # stabilité (3 passages, sans cache)
     uv run python -m agent_admin.evals report evals/rapports/<fichier>.json  # régénère le Markdown
     uv run python -m agent_admin.evals conversations --label "J13"  # conversations scriptées (payant)
+    uv run python -m agent_admin.evals e2e --no-cache --label "J15"  # agent complet sur les 50 questions (payant)
 """
 
 from __future__ import annotations
@@ -32,10 +34,12 @@ from agent_admin.evals.reformulation_cache import ReformulationCache
 from agent_admin import config
 from agent_admin.agent.answer import answer_question
 from agent_admin.evals.answers import build_answers_run, run_answers, write_answers
+from agent_admin.evals.e2e import build_e2e_run, run_e2e, write_e2e
 from agent_admin.evals.conversations import (DEFAULT_CONVERSATIONS, build_conversations_run, load_conversations,
                                              run_conversations, write_conversations)
 from agent_admin.evals.report import DEFAULT_REPORTS, build_run, git_commit, options_text, write_run, write_markdown
 from agent_admin.evals.retrieval import QuestionResult, run_retrieval
+from agent_admin.evals.stability import build_stability_run, write_stability
 from agent_admin.index.reformulate import reformulate
 from agent_admin.index.search import SearchOptions, search
 
@@ -94,7 +98,9 @@ def cmd_retrieval(args: argparse.Namespace) -> int:
         questions = [q for q in questions if q.id in wanted]
     if args.limit:
         questions = questions[: args.limit]
-    cache = ReformulationCache(args.cache_reformulation) if args.cache_reformulation else None
+    if args.repetitions > 1:
+        return run_stability(args, questions, options)
+    cache = ReformulationCache(args.cache_reformulation) if args.cache_reformulation and not args.no_cache else None
     reformulate_fn = cache.wrap(reformulate) if cache else reformulate
     search_fn = partial(search, options=options, reformulate_fn=reformulate_fn)
     print(f"Évaluation de {len(questions)} question(s), k = {args.k}, options : {options_text(asdict(options))}…")
@@ -116,6 +122,28 @@ def cmd_retrieval(args: argparse.Namespace) -> int:
     print(f"Coût estimé : {run['meta']['cout_estime_dollars']:.4f} $")
     print(f"Rapport : {md_path}")
     print(f"Données : {json_path}")
+    return 0
+
+
+def run_stability(args: argparse.Namespace, questions: list, options: SearchOptions) -> int:
+    """Plusieurs passages sans cache de reformulation ; rapport *_stabilite (questions instables)."""
+    search_fn = partial(search, options=options, reformulate_fn=reformulate)
+    passes = []
+    for number in range(1, args.repetitions + 1):
+        print(f"Passage {number}/{args.repetitions} : {len(questions)} question(s), "
+              f"options : {options_text(asdict(options))}…", flush=True)
+        passes.append(run_retrieval(questions, search_fn=search_fn, k=args.k, on_result=print_progress))
+    cost = sum(build_run(p, k=args.k, label="", commit="", titles={}, options=asdict(options))["meta"]
+               ["cout_estime_dollars"] for p in passes)
+    run = build_stability_run(passes, label=args.label, options=asdict(options), cost=cost)
+    json_path, md_path = write_stability(run, args.out)
+    print()
+    print(f"Top {args.k} par passage : {' / '.join(f'{v:.1f} %' for v in run['top5_par_passage'])} "
+          f"(moyenne {run['top5_moyen']:.1f} %)")
+    print(f"Questions instables : {len(run['instables'])} {', '.join(run['instables'])}")
+    print(f"Jamais trouvées : {len(run['jamais_trouvees'])} {', '.join(run['jamais_trouvees'])}")
+    print(f"Coût estimé : {cost:.4f} $")
+    print(f"Rapport : {md_path}")
     return 0
 
 
@@ -188,6 +216,38 @@ def cmd_conversations(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_e2e(args: argparse.Namespace) -> int:
+    """Agent complet sur les questions du jeu (sans cache de reformulation par défaut) ; rapport *_e2e."""
+    questions = load_questions(args.questions)
+    if args.ids:
+        wanted = {i.strip() for i in args.ids.split(",")}
+        questions = [q for q in questions if q.id in wanted]
+    if args.limit:
+        questions = questions[:args.limit]
+    cache = None if args.no_cache or not args.cache_reformulation else ReformulationCache(args.cache_reformulation)
+    answer_fn = answer_question
+    if cache:
+        answer_fn = partial(answer_question, search_fn=partial(search, reformulate_fn=cache.wrap(reformulate)))
+    print(f"Bout en bout : {len(questions)} question(s) × {args.repetitions}, "
+          f"{'avec' if cache else 'sans'} cache de reformulation…")
+
+    def progress(row: dict[str, Any]) -> None:
+        print(f"  {row['id']} (r{row['repetition']}) : {row['verdict']} "
+              f"[{row.get('kind', '–')}, {row.get('source_principale') or '–'}] ({row['duree_s']} s)", flush=True)
+
+    rows = run_e2e(questions, answer_fn, repetitions=args.repetitions, on_result=progress)
+    if cache:
+        cache.save()
+    run = build_e2e_run(rows, label=args.label, repetitions=args.repetitions, cache=bool(cache))
+    json_path, md_path = write_e2e(run, args.out)
+    s = run["resume"]
+    print(f"\nScore de bout en bout : {s['score_e2e']} % ({s['succes']}/{s['n']}) · à revoir : {s['a_revoir']} · "
+          f"chiffres sans source : {s['chiffres_sans_source']}")
+    print(f"Coût total estimé : {s['cout_total_dollars']:.4f} $ · durée moyenne : {s['duree_moyenne_s']} s")
+    print(f"Rapport : {md_path}\nDonnées : {json_path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m agent_admin.evals",
                                      description="Évaluation de la recherche sur le jeu de questions.")
@@ -213,6 +273,9 @@ def build_parser() -> argparse.ArgumentParser:
     retrieval.add_argument("--cache-reformulation", type=Path,
                            help="fichier JSON des reformulations : relues si présentes, complétées sinon")
     retrieval.add_argument("--reference", type=Path, help="rapport JSON de référence pour la comparaison")
+    retrieval.add_argument("--repetitions", type=int, default=1,
+                           help="passages identiques (> 1 : rapport de stabilité, sans cache de reformulation)")
+    retrieval.add_argument("--no-cache", action="store_true", help="ignorer le cache de reformulation")
     retrieval.set_defaults(func=cmd_retrieval)
 
     report = sub.add_parser("report", help="régénérer le Markdown d'un rapport JSON (sans API)")
@@ -235,6 +298,17 @@ def build_parser() -> argparse.ArgumentParser:
     conv.add_argument("--label", default="", help="texte libre noté dans le rapport")
     conv.add_argument("--out", type=Path, default=DEFAULT_REPORTS, help="dossier des rapports")
     conv.set_defaults(func=cmd_conversations)
+
+    e2e = sub.add_parser("e2e", help="agent complet sur les questions du jeu (appelle Mistral : payant)")
+    add_paths(e2e)
+    e2e.add_argument("--repetitions", type=int, default=1, help="passages complets (défaut 1)")
+    e2e.add_argument("--no-cache", action="store_true", help="sans cache de reformulation (défaut)")
+    e2e.add_argument("--cache-reformulation", type=Path, help="cache de reformulation (mesures comparables)")
+    e2e.add_argument("--ids", help="identifiants séparés par des virgules")
+    e2e.add_argument("--limit", type=int, help="seulement les N premières questions")
+    e2e.add_argument("--label", default="", help="texte libre noté dans le rapport")
+    e2e.add_argument("--out", type=Path, default=DEFAULT_REPORTS, help="dossier des rapports")
+    e2e.set_defaults(func=cmd_e2e)
     return parser
 
 

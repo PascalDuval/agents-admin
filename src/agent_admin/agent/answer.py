@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 import unicodedata
 from collections.abc import Callable, Sequence
@@ -15,14 +16,16 @@ from agent_admin.agent.aidant import find_aided_person
 from agent_admin.agent.context import BUDGET_WORDS, Context, FicheMaterial, build_context, words
 from agent_admin.agent.models import (ANSWER_TYPES, UNKNOWN_CHOICE, Answer, ClarifyQuestion, Lead, Sourced,
                                       SourceInfo, Tour)
-from agent_admin.agent.ou_aller import (COMMUNE_QUESTION, WHICH_COMMUNE_QUESTION, OuAller, asks_where,
-                                       choose_pivot, commune_in_question, find_guichets, resolve_commune)
+from agent_admin.agent.orientation import NO_FICHE, ORIENTATION_TEXT, SUGGEST_COMMUNE, contacts_for, notices_for
+from agent_admin.agent.ou_aller import (COMMUNE_QUESTION, FRANCE_SERVICES, WHICH_COMMUNE_QUESTION, OuAller,
+                                       asks_where, choose_pivot, commune_in_question, find_guichets,
+                                       resolve_commune)
 from agent_admin.agent.prompts import SYSTEM_PROMPT, user_message
 from agent_admin.tools.annuaire import Commune, Guichet, guichets_competents, trouver_communes
 from agent_admin.agent.verify import is_deadline, split_sentences, unverified_figures
 from agent_admin.index.models import Chunk, SearchResult
 from agent_admin.index.reformulate import Reformulation
-from agent_admin.index.search import load_descriptions, load_fiche_chunks, search
+from agent_admin.index.search import load_descriptions, load_fiche_chunks, load_fiche_types, search
 
 TEMPERATURE = 0.2
 TIMEOUT_SECONDS = 45.0
@@ -35,36 +38,43 @@ MAX_SHORT_SENTENCES = 2
 MAX_QUESTIONS = 2  # questions de clarification, sur toute la conversation
 MIN_CHOICES, MAX_CHOICES = 2, 4  # choix proposés, sans compter « Je ne sais pas »
 MAX_QUESTION_WORDS = 15
+CONTEXT_FICHES = 5  # fiches du contexte
+DEVELOPED_FICHES = 2  # fiches développées dans le contexte (J15)
 REQUEST_ROOTS = ("demand", "depos", "dossier", "formulaire")  # une étape qui dit comment faire la demande
 
-URGENCE_TEXTE = (
-    "En cas d'urgence : 17 (police), 112 (urgences européennes), SMS au 114 (personnes sourdes ou malentendantes), "
-    "115 (personnes sans abri), 3919 (violences conjugales), 3114 (prévention du suicide)."
-)
-ORIENTATION_GENERIQUE = (
-    "Je n'ai pas trouvé de fiche qui réponde précisément à votre question. Vous pouvez vous adresser à un point "
-    "France Services, qui vous accompagne gratuitement, ou au service qui gère votre démarche (mairie, Caf, "
-    "Assurance retraite…)."
-)
+ORIENTATION_GENERIQUE = ORIENTATION_TEXT  # J15 : « Je n'ai pas trouvé de fiche officielle… » + France Services
 
-# Expressions normalisées (minuscules, sans accents) : une urgence vitale ou sociale, pas un mot isolé.
-URGENCE_EXPRESSIONS: tuple[str, ...] = (
-    "suicid", "me tuer", "envie de mourir", "en finir avec la vie",
-    "me frappe", "me bat", "violences conjugales", "violences en cours",
-    "sans abri", "dormir dehors", "dors dehors", "dehors ce soir", "rue ce soir", "pas de toit ce soir",
-    "danger immediat", "menace de mort", "menacee de mort", "va me tuer",
+# Urgences par cas (J15) : expressions normalisées (minuscules, sans accents, une situation et pas un mot isolé)
+# et numéros utiles à ce cas, dans l'ordre où les donner. Textes fixes du code, jamais du modèle.
+URGENCE_CAS: tuple[tuple[str, tuple[str, ...], str], ...] = (
+    ("violences", (r"\bme frappe\b", r"\bme bat\b", r"violences conjugales", r"violences en cours",
+                   r"\bva me tuer\b", r"menacee? de mort", r"danger immediat"),
+     "En cas de danger : appelez le 17 (police) ou le 112. Si vous ne pouvez pas parler, envoyez un SMS au 114. "
+     "Violences conjugales : 3919 (écoute gratuite et anonyme)."),
+    ("sans_abri", (r"sans abri", r"dormir dehors", r"dors dehors", r"dehors ce soir", r"rue ce soir",
+                   r"pas de toit ce soir", r"nulle part ou dormir", r"ou dormir ce soir"),
+     "Pour un hébergement d'urgence : appelez le 115. En cas de danger : 17 (police) ou 112."),
+    ("suicide", (r"suicid", r"(?<!va )\bme tuer\b", r"envie de mourir", r"en finir avec la vie"),
+     "Si vous pensez au suicide : appelez le 3114 (prévention du suicide). En cas de danger immédiat : 112."),
 )
+URGENCE_EXPRESSIONS: tuple[str, ...] = tuple(p for _, patterns, _ in URGENCE_CAS for p in patterns)
 
 
 def _normalize(text: str) -> str:
-    decomposed = unicodedata.normalize("NFKD", text.lower())
+    decomposed = unicodedata.normalize("NFKD", text.lower().replace("’", "'"))
     return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def urgence_text(question: str) -> str | None:
+    """Bandeau d'urgence du cas repéré (violences, sans-abri, suicide), ou None ; plusieurs cas : bout à bout."""
+    normalized = _normalize(question)
+    texts = [text for _, patterns, text in URGENCE_CAS if any(re.search(p, normalized) for p in patterns)]
+    return " ".join(texts) or None
 
 
 def detect_urgence(question: str) -> bool:
     """Vrai si la question contient une expression d'urgence vitale ou sociale."""
-    normalized = _normalize(question)
-    return any(expression in normalized for expression in URGENCE_EXPRESSIONS)
+    return urgence_text(question) is not None
 
 
 def _orientation(urgence: str | None, warnings: Sequence[str] = ()) -> Answer:
@@ -286,7 +296,14 @@ def search_question(question: str, historique: Sequence[Tour]) -> str | None:
                    if not is_unknown(c) and (kinds[i] if i < len(kinds) else "choix") == "choix"]
     if not informative and pending.search is not None:
         return None
-    return f"{pending.question} – {', '.join(informative)}" if informative else pending.question
+    if not informative:
+        return pending.question
+    # J15 : phrase naturelle (« Comment faire ma carte grise ? Quel véhicule ? Voiture. »), mieux comprise
+    # par la reformulation et les embeddings qu'une simple liste de mots.
+    asked = {c: pending.answer.questions[i].text for i, c in enumerate(pending.choices)
+             if i < len(pending.answer.questions)}
+    details = " ".join(f"{asked[c]} {c}." if c in asked else f"{c}." for c in informative)
+    return f"{pending.question} {details}"
 
 
 def _clarification_answers(tour: Tour) -> list[tuple[str, str]]:
@@ -305,6 +322,33 @@ def load_pivots(fiche_id: str, connect: Callable[[], Any]) -> tuple[list[str], l
     with connect() as conn:
         row = conn.execute("SELECT pivots_locaux, pivots_aide FROM fiches WHERE id = %s", (fiche_id,)).fetchone()
     return (list(row[0] or []), list(row[1] or [])) if row else ([], [])
+
+
+def previous_commune(historique: Sequence[Tour]) -> Commune | None:
+    """Commune déjà trouvée dans un tour précédent de la conversation (bloc « Où aller »), sinon None."""
+    for tour in reversed(historique):
+        if tour.answer.ou_aller is not None and tour.answer.ou_aller.commune is not None:
+            return tour.answer.ou_aller.commune
+    return None
+
+
+def france_services_block(question: str, commune: str | None, historique: Sequence[Tour],
+                          communes_fn: Callable[[str], list[Commune]],
+                          guichets_fn: Callable[..., list[Guichet]]) -> OuAller:
+    """Orientation (J15) : France Services de la commune si elle est connue (option, question ou tour
+    précédent), sinon une simple proposition d'indiquer la commune (pas de question obligatoire)."""
+    text = (commune or "").strip() or (commune_in_question(question) or "")
+    if text:
+        communes, message = resolve_commune(text, communes_fn)
+        if len(communes) == 1:
+            return find_guichets(communes[0], FRANCE_SERVICES, guichets_fn)
+        if len(communes) > 1:
+            message = f"Plusieurs communes correspondent à « {text} » : précisez le code postal."
+        return OuAller(message=message)
+    known = previous_commune(historique)
+    if known is not None:
+        return find_guichets(known, FRANCE_SERVICES, guichets_fn)
+    return OuAller(message=SUGGEST_COMMUNE)
 
 
 def _commune_clarification(question: ClarifyQuestion, debug: dict[str, Any], urgence: str | None) -> Answer:
@@ -328,12 +372,15 @@ def _commune_from_choice(tour: Tour) -> tuple[Commune | None, str]:
 
 
 def _materials(results: Sequence[SearchResult], connect: Callable[[], Any]) -> list[FicheMaterial]:
+    """Chapô et type de chaque fiche ; tous les morceaux des fiches n° 1 et 2 (développées, J15)."""
     with connect() as conn:
-        descriptions = load_descriptions(conn, [r.fiche_id for r in results])
-        main_chunks = load_fiche_chunks(conn, results[0].fiche_id)
+        ids = [r.fiche_id for r in results]
+        descriptions = load_descriptions(conn, ids)
+        types = load_fiche_types(conn, ids)
+        chunks = {r.fiche_id: load_fiche_chunks(conn, r.fiche_id) for r in results[:DEVELOPED_FICHES]}
     return [FicheMaterial(result=r, description=descriptions.get(r.fiche_id, ""),
-                          chunks=main_chunks if i == 0 else [])
-            for i, r in enumerate(results)]
+                          chunks=chunks.get(r.fiche_id, []), fiche_type=types.get(r.fiche_id, ""))
+            for r in results]
 
 
 def _call_model(messages: list[dict[str, str]], chat_fn: Callable[..., ChatResult], model: str,
@@ -388,18 +435,25 @@ def answer_question(question: str, *, historique: Sequence[Tour] = (), aidant: b
     pending = historique[-1] if historique and historique[-1].kind == "clarification" else None
     asked = sum(len(t.answer.questions) for t in historique if t.kind == "clarification")
     allow_clarification = asked == 0
-    urgence = URGENCE_TEXTE if detect_urgence(question) else None
+    urgence = urgence_text(question)
     start = time.perf_counter()
     query = search_question(question, historique)
     if query is None and pending is not None and pending.search is not None:
         reformulation, results = pending.search  # « je ne sais pas » : rien de nouveau, pas de recherche
     else:
-        reformulation, results = search_fn(query or question, k=5, connect=connect)
+        reformulation, results = search_fn(query or question, k=CONTEXT_FICHES, connect=connect)
     search_seconds = time.perf_counter() - start
     if aidant:
         reformulation = replace(reformulation, pour_un_proche=True)
+    contacts = contacts_for(question)
+    notices = notices_for(question)
     if not results or reformulation.aucune_pertinente is True:
-        return _orientation(urgence)
+        answer = _orientation(urgence)
+        answer.ou_aller = france_services_block(question, commune, historique, communes_fn, guichets_fn)
+        answer.interlocuteurs = contacts
+        answer.notices = notices
+        answer.debug = {"recherche": (reformulation, list(results))}
+        return answer
 
     # --- Commune de l'usager (J14) : jamais envoyée au modèle, seulement aux API de l'Annuaire.
     where_asked = asks_where(question)
@@ -412,7 +466,9 @@ def answer_question(question: str, *, historique: Sequence[Tour] = (), aidant: b
     commune_message = ("Sans votre commune, je ne peux pas trouver le guichet. Vous pouvez le chercher sur "
                        "https://lannuaire.service-public.gouv.fr/") if declined else ""
     early_debug = {"recherche": (reformulation, list(results))}
-    if not chosen and commune_text:
+    if not chosen and not commune_text and not declined and previous_commune(historique) is not None:
+        communes = [previous_commune(historique)]  # commune donnée plus tôt dans la conversation (J15)
+    elif not chosen and commune_text:
         communes, commune_message = resolve_commune(commune_text, communes_fn)
         if len(communes) > 1:
             if asked < MAX_QUESTIONS:
@@ -476,11 +532,22 @@ def answer_question(question: str, *, historique: Sequence[Tour] = (), aidant: b
     }
     if answer is None:
         answer = _orientation(urgence, warnings=["réponse du modèle invalide après 2 essais"])
+        answer.ou_aller = france_services_block(question, commune, historique, communes_fn, guichets_fn)
+        answer.interlocuteurs = contacts
+        answer.notices = notices
         answer.debug = debug
         return answer
 
     answer.urgence = urgence
+    answer.interlocuteurs = contacts  # J15 : aussi sur une clarification (Q050)
+    answer.notices = notices
     if answer.kind == "clarification":
+        answer.debug = debug
+        return answer
+    if answer.kind == "orientation":  # le modèle juge que les fiches ne répondent pas (J15)
+        if NO_FICHE not in (answer.orientation or ""):
+            answer.orientation = f"{NO_FICHE} {answer.orientation or ''}".strip()
+        answer.ou_aller = france_services_block(question, commune, historique, communes_fn, guichets_fn)
         answer.debug = debug
         return answer
     add_request_step(answer, main_id, materials[0].chunks)
@@ -489,7 +556,10 @@ def answer_question(question: str, *, historique: Sequence[Tour] = (), aidant: b
                          main_id, results[0].titre, connect, guichets_fn, pivots_fn)
     if checked is not answer:  # plus rien de vérifié : orientation générique
         checked.debug = debug
-        checked.ou_aller = ou_aller
+        checked.ou_aller = ou_aller or france_services_block(question, commune, historique, communes_fn,
+                                                             guichets_fn)
+        checked.interlocuteurs = contacts
+        checked.notices = notices
         return checked
     answer.ou_aller = ou_aller
 

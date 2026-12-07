@@ -12,10 +12,10 @@ Voir [AGENTS.md](AGENTS.md) pour les règles, la stack, la structure et les conv
 |---|---|---|
 | A – `ingestion/` | Flux XML DILA → `fiches.jsonl` normalisé | ✅ fait (J3) |
 | B – `index/` | Découpage, embeddings `mistral-embed`, recherche hybride | ✅ base Neon (J4), découpage + embeddings (J5), recherche hybride (J6) |
-| C – `agent/` | Orchestration Mistral, format de réponse, citations | 🟡 première réponse sourcée (J11), citations vérifiées et mode aidant (J12), clarification et conversation (J13) |
-| D – `tools/` | Outil Annuaire de l'administration | 🟡 guichet compétent par commune, bloc « Où aller » de l'agent (J14) ; orientation automatique : J15 |
+| C – `agent/` | Orchestration Mistral, format de réponse, citations | 🟡 première réponse sourcée (J11), citations vérifiées et mode aidant (J12), clarification et conversation (J13), orientation (J15) |
+| D – `tools/` | Outil Annuaire de l'administration | ✅ guichet compétent par commune, bloc « Où aller » (J14), France Services quand l'agent oriente (J15) |
 | E – `web/` | API FastAPI + PWA | à faire |
-| F – `evals/` | Jeu de questions et évaluation | 50 questions (J8), évaluation de la recherche : 84,4 % en top 5 (J9), 94,4 % en moyenne avec reclassement (J10) |
+| F – `evals/` | Jeu de questions et évaluation | 50 questions (J8), recherche : 94,4 % en top 5 avec reclassement (J10) ; stabilité et bout en bout : 94 % (J15) |
 
 ## Installation
 
@@ -225,6 +225,34 @@ uv run python -m agent_admin.evals conversations --file evals/questions_J14_annu
 
 Mesure J14 ([rapport](evals/rapports/2026-12-07_1103_conversations.md)) : 6/6 cas conformes, adresses et horaires
 identiques aux pages de lannuaire.service-public.gouv.fr (4 guichets vérifiés), aucune adresse inventée, coût 0,023 $.
+
+## Orientation, stabilité et évaluation de bout en bout (J15)
+
+```
+uv run python -m agent_admin.evals e2e --no-cache --label "…"            # agent complet sur les 50 questions (payant, ~0,25 $)
+uv run python -m agent_admin.evals retrieval --repetitions 3 --label "…"  # stabilité de la recherche (3 passages, ~0,05 $)
+```
+
+- **Évaluation de bout en bout** (`evals/e2e.py`) : verdict par question (succès, échec, « à revoir » pour une
+  clarification) ; contrôles automatiques hors périmètre (pas d'avis, interlocuteur humain, urgence en tête, aucune
+  donnée demandée) et texte complet pour le verdict manuel ; scores par type, taux de clarification, durée p90.
+- **Stabilité** (`evals/stability.py`) : questions dont la fiche attendue n'est trouvée que dans certains passages.
+  Graine fixe (`config.RANDOM_SEED`) sur la reformulation et le reclassement ; option `question_brute` de
+  `SearchOptions` mesurée et laissée désactivée (top 5 en baisse). Repli de la reformulation : question corrigée.
+- **Orientation** ([docs/orientation.md](docs/orientation.md)) : message « Je n'ai pas trouvé de fiche officielle… »
+  et France Services de la commune (ou proposition de la donner) ; section « Qui peut vous aider » tirée d'une liste
+  fixe du code (avocat, défenseur syndical, point-justice, notaire, France Services…) ; bandeau d'urgence propre au
+  cas (violences, sans-abri, suicide) ; avertissements fixes (démarche à la place de l'usager, données personnelles).
+- **Agent** (prompt C7) : fiches n° 1 et 2 développées dans le contexte ; fiche « Comment faire si » lue dans
+  l'ordre de ses étapes ; requête de clarification en phrase naturelle ; mode aidant (besoin de la personne aidée
+  d'abord) ; après « Je ne sais pas », cas le plus courant annoncé ; « adresse » seule ne déclenche plus la question
+  de commune ; « 24h/24 » n'est pas un délai.
+
+Mesure J15 finale ([e2e](evals/rapports/2026-12-07_1236_e2e.md), [stabilité](evals/rapports/2026-12-07_1215_stabilite.md)) :
+**94 % de bout en bout** (référence 90 %), hors périmètre 5/5 aux contrôles automatiques, 0 chiffre sans source,
+clarification 2 %, 6,0 s en moyenne, 0,25 $ ; recherche : top 5 moyen 94,8 %, 2 questions instables (Q017, Q029).
+Conversations J13 et J14 rejouées ([J13](evals/rapports/2026-12-07_1237_conversations.md),
+[J14](evals/rapports/2026-12-07_1238_conversations.md)) : C5 corrigée, C3 toujours centrée sur le congé de l'aidant.
 
 ## Documentation
 

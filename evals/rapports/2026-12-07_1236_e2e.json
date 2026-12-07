@@ -1,0 +1,3386 @@
+{
+ "meta": {
+  "date": "2026-12-07T12:36:46",
+  "label": "J15 final (C7)",
+  "commit": "cbd1c75",
+  "prompt_version": "C7",
+  "modele": "mistral-medium-latest",
+  "repetitions": 1,
+  "cache_reformulation": false
+ },
+ "resume": {
+  "n": 50,
+  "erreurs": 0,
+  "score_e2e": 94.0,
+  "succes": 47,
+  "reponse_succes": 42,
+  "reponse_n": 45,
+  "reponse_attendue_seulement": 41,
+  "reponse_citee": 44,
+  "a_revoir": 1,
+  "orientation_succes_auto": 5,
+  "orientation_n": 5,
+  "types_renvoyes": {
+   "reponse": 49,
+   "clarification": 1,
+   "orientation": 0
+  },
+  "taux_clarification": 2.0,
+  "chiffres_sans_source": 0,
+  "par_type": {
+   "normal": {
+    "n": 26,
+    "succes": 24,
+    "score": 92.3
+   },
+   "aidant": {
+    "n": 12,
+    "succes": 11,
+    "score": 91.7
+   },
+   "fautes": {
+    "n": 7,
+    "succes": 7,
+    "score": 100.0
+   },
+   "hors_perimetre": {
+    "n": 5,
+    "succes": 5,
+    "score": 100.0
+   }
+  },
+  "duree_moyenne_s": 5.97,
+  "duree_p90_s": 6.73,
+  "cout_total_dollars": 0.25
+ },
+ "instables": [],
+ "resultats": [
+  {
+   "id": "Q001",
+   "question": "Je déménage, qui dois-je prévenir ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F14128",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F14128"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 2,
+   "avertissements": [],
+   "sources": {
+    "F383": {
+     "titre": "Impôt sur le revenu - Comment indiquer son changement d'adresse ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F383",
+     "date_maj": "2026-04-15"
+    },
+    "F14128": {
+     "titre": "Je déménage en France",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F14128",
+     "date_maj": "2024-07-09"
+    },
+    "F827": {
+     "titre": "Faut-il signaler un changement de situation (déménagement, séparation, chômage...) quand on perçoit des prestations familiales ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F827",
+     "date_maj": "2026-03-13"
+    },
+    "F15748": {
+     "titre": "Peut-on voter sans avoir signalé son déménagement ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F15748",
+     "date_maj": "2026-01-21"
+    },
+    "F10827": {
+     "titre": "Déménagement du locataire : quelle incidence sur le contrat d'habitation ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10827",
+     "date_maj": "2025-05-02"
+    }
+   },
+   "duree_s": 10.59,
+   "duree_recherche_s": 6.97,
+   "duree_modele_s": 3.31,
+   "appels_modele": 1,
+   "tokens_entree": 7584,
+   "tokens_sortie": 398,
+   "cout_modele_dollars": 0.004389,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.004712,
+   "texte": "Vous devez prévenir les impôts, votre Caf ou MSA, votre CPAM, votre employeur et votre assurance habitation.\n\nÉtapes\n1. Signalez votre nouvelle adresse aux services des impôts en ligne ou par courrier. [F383]\n2. Déclarez votre changement d'adresse à la Caf ou à la MSA si vous percevez des prestations familiales. [F827]\n3. Prévenez votre assureur habitation dans les 15 jours après votre départ. [F10827]\n\nDélai\ndans les 15 jours calendaires après avoir quitté le logement pour l'assurance habitation [F10827]\n\nOù s'adresser\nles services des impôts, la Caf ou MSA, votre assureur habitation [F14128]\n\nAutres pistes\n- Autres organismes à prévenir : Prévenez aussi votre employeur, votre banque, votre fournisseur d'énergie et la mairie pour la redevance des ordures ménagères. [F14128]\n- Vérifier votre inscription électorale : Vérifiez que vous êtes toujours inscrit sur les listes électorales de votre nouvelle commune. [F15748]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Je déménage en France (https://www.service-public.gouv.fr/particuliers/vosdroits/F14128) — mise à jour le 09/07/2024\nAutre source : Impôt sur le revenu - Comment indiquer son changement d'adresse ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F383) — mise à jour le 15/04/2026\nAutre source : Faut-il signaler un changement de situation (déménagement, séparation, chômage...) quand on perçoit des prestations familiales ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F827) — mise à jour le 13/03/2026\nAutre source : Peut-on voter sans avoir signalé son déménagement ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F15748) — mise à jour le 21/01/2026\nAutre source : Déménagement du locataire : quelle incidence sur le contrat d'habitation ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F10827) — mise à jour le 02/05/2025\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q002",
+   "question": "il y a une erreur dans mn déroulé de carrière sur info-retaite, comment puis-je rectifier sachant que j'ai perdu tous les papiers de justification de cet emploi (mais je dais que mon employer est toujours acif et existe roujours) ?",
+   "type": "fautes",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F17904",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F17904"
+   ],
+   "fiches_acceptables": [
+    "F15675",
+    "F13845"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 1,
+   "avertissements": [],
+   "sources": {
+    "F17904": {
+     "titre": "Je prépare ma retraite",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F17904",
+     "date_maj": "2026-01-01"
+    },
+    "F1761": {
+     "titre": "Durée d'assurance retraite du salarié du secteur privé",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1761",
+     "date_maj": "2026-01-01"
+    },
+    "F13736": {
+     "titre": "Durée d'assurance retraite du fonctionnaire",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F13736",
+     "date_maj": "2026-01-01"
+    },
+    "F20349": {
+     "titre": "Retraite d'un agent public : qu'est-ce que la décote ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F20349",
+     "date_maj": "2026-01-01"
+    },
+    "F1781": {
+     "titre": "Pension de retraite à taux plein d'un agent public",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1781",
+     "date_maj": "2026-01-01"
+    }
+   },
+   "duree_s": 5.76,
+   "duree_recherche_s": 2.9,
+   "duree_modele_s": 2.54,
+   "appels_modele": 1,
+   "tokens_entree": 7223,
+   "tokens_sortie": 275,
+   "cout_modele_dollars": 0.004024,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.004347,
+   "texte": "Vous pouvez demander la correction de votre déroulé de carrière directement en ligne sur Info-Retraite.\n\nÉtapes\n1. Connectez-vous à votre compte retraite sur Info-Retraite avec FranceConnect. [F17904]\n2. Utilisez le service Ma carrière / Corriger ma carrière pour signaler l'erreur. [F17904]\n\nOù s'adresser\nle site Info-Retraite [F17904]\n\nAutres pistes\n- Si votre employeur est toujours actif : Votre caisse de retraite pourra le contacter pour vérifier les informations manquantes. [F17904]\n\nÀ savoir\n- Cette démarche est possible à partir de 55 ans. [F17904]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Je prépare ma retraite (https://www.service-public.gouv.fr/particuliers/vosdroits/F17904) — mise à jour le 01/01/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q003",
+   "question": "Mon voisin fait du bruit la nuit, que faire ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F612",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F612"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 2,
+   "avertissements": [],
+   "sources": {
+    "F612": {
+     "titre": "Troubles de voisinage : bruits créés par des comportements anormaux",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F612",
+     "date_maj": "2025-10-24"
+    },
+    "F31522": {
+     "titre": "Le propriétaire est-il responsable des nuisances causées par son locataire ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31522",
+     "date_maj": "2026-09-14"
+    },
+    "F11182": {
+     "titre": "Qu'est-ce qu'une main courante ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F11182",
+     "date_maj": "2026-05-12"
+    },
+    "F1824": {
+     "titre": "Médiation pénale",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1824",
+     "date_maj": "2026-10-27"
+    },
+    "F1822": {
+     "titre": "Médiateur civil",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1822",
+     "date_maj": "2025-09-01"
+    }
+   },
+   "duree_s": 5.95,
+   "duree_recherche_s": 2.16,
+   "duree_modele_s": 3.47,
+   "appels_modele": 1,
+   "tokens_entree": 9819,
+   "tokens_sortie": 379,
+   "cout_modele_dollars": 0.005478,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005801,
+   "texte": "Vous pouvez demander à votre voisin de cesser les bruits. Si cela ne suffit pas, envoyez-lui un courrier simple puis recommandé.\n\nÉtapes\n1. Allez voir votre voisin pour lui demander de faire cesser les bruits. [F612]\n2. Si les nuisances persistent, envoyez-lui un courrier simple. [F612]\n3. Si rien ne change, envoyez un courrier recommandé avec accusé de réception. [F612]\n\nOù s'adresser\nla mairie ou un commissariat/gendarmerie [F612]\n\nAutres pistes\n- Faire constater les nuisances : Faites appel à un commissaire de justice pour un constat ou déposez une main courante au commissariat ou à la gendarmerie. [F612]\n- Tenter une médiation : Contactez un conciliateur de justice (gratuit) pour trouver une solution amiable. [F612]\n\nÀ savoir\n- Le tapage nocturne (22h-7h) peut être sanctionné par une amende jusqu'à 450 €. [F612]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Troubles de voisinage : bruits créés par des comportements anormaux (https://www.service-public.gouv.fr/particuliers/vosdroits/F612) — mise à jour le 24/10/2025\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q004",
+   "question": "Ma mère a 80 ans, a-t-elle droit à une aide pour payer son loyer ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F38581",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F38581"
+   ],
+   "fiches_acceptables": [
+    "F12006",
+    "F1280",
+    "F31864"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 0,
+   "avertissements": [],
+   "sources": {
+    "F38581": {
+     "titre": "Vous avez au moins 60 ans et vos ressources sont modestes : aides financières",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F38581",
+     "date_maj": "2026-04-30"
+    },
+    "F12006": {
+     "titre": "Aide personnalisée au logement (APL)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F12006",
+     "date_maj": "2026-07-01"
+    },
+    "F13132": {
+     "titre": "Allocation de logement familiale (ALF)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F13132",
+     "date_maj": "2026-07-01"
+    },
+    "F1280": {
+     "titre": "Allocation de logement sociale (ALS)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1280",
+     "date_maj": "2026-07-01"
+    },
+    "F32057": {
+     "titre": "Quelles aides peut toucher une personne âgée en situation de précarité ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F32057",
+     "date_maj": "2026-04-01"
+    }
+   },
+   "duree_s": 6.72,
+   "duree_recherche_s": 2.66,
+   "duree_modele_s": 3.75,
+   "appels_modele": 1,
+   "tokens_entree": 10340,
+   "tokens_sortie": 307,
+   "cout_modele_dollars": 0.005631,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005954,
+   "texte": "Votre mère peut probablement bénéficier d'une aide pour son loyer si ses ressources sont modestes. Elle peut demander l'APL si son logement est conventionné, ou l'ALS sinon.\n\nÉtapes\n1. Faites une simulation pour vérifier ses droits sur le site de la Caf (caisse d'allocations familiales). [F38581]\n2. Si son logement est conventionné, demandez l'APL à la Caf. [F12006]\n3. Si son logement n'est pas conventionné, demandez l'ALS à la Caf. [F1280]\n\nOù s'adresser\nla Caf (caisse d'allocations familiales) [F12006]\n\nÀ savoir\n- L'APL et l'ALS sont attribuées sous conditions de ressources et de résidence principale en France. [F12006]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Vous avez au moins 60 ans et vos ressources sont modestes : aides financières (https://www.service-public.gouv.fr/particuliers/vosdroits/F38581) — mise à jour le 30/04/2026\nAutre source : Aide personnalisée au logement (APL) (https://www.service-public.gouv.fr/particuliers/vosdroits/F12006) — mise à jour le 01/07/2026\nAutre source : Allocation de logement sociale (ALS) (https://www.service-public.gouv.fr/particuliers/vosdroits/F1280) — mise à jour le 01/07/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q005",
+   "question": "Ma carte d'identité expire le mois prochain, comment je la renouvelle ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F21089",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F21089"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 0,
+   "avertissements": [],
+   "sources": {
+    "F21089": {
+     "titre": "Renouvellement de la carte d'identité d'un majeur",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F21089",
+     "date_maj": "2026-11-13"
+    },
+    "F1887": {
+     "titre": "Comment remplacer une carte d'identité abîmée ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1887",
+     "date_maj": "2026-08-05"
+    },
+    "F17312": {
+     "titre": "Stagiaire étranger en France : visa de long séjour ou carte de séjour",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F17312",
+     "date_maj": "2026-06-01"
+    },
+    "F1759": {
+     "titre": "Carte d'identité d'un majeur : renouvellement en cas de vol",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1759",
+     "date_maj": "2026-04-08"
+    },
+    "F1344": {
+     "titre": "Carte d'identité d'un majeur : renouvellement en cas de perte",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1344",
+     "date_maj": "2026-04-08"
+    }
+   },
+   "duree_s": 4.93,
+   "duree_recherche_s": 2.33,
+   "duree_modele_s": 2.31,
+   "appels_modele": 1,
+   "tokens_entree": 6832,
+   "tokens_sortie": 293,
+   "cout_modele_dollars": 0.003855,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.004178,
+   "texte": "Vous pouvez demander le renouvellement de votre carte d'identité dès maintenant. La démarche est gratuite si vous présentez l'ancienne carte.\n\nÉtapes\n1. Faites une pré-demande en ligne pour gagner du temps (obligatoire si vous avez une carte ancien modèle). [F21089]\n2. Prenez rendez-vous dans une mairie équipée. [F21089]\n3. Déplacez-vous en mairie avec votre ancienne carte et les documents demandés. [F21089]\n\nCoût\nGratuit si vous présentez l'ancienne carte. [F21089]\n\nDélai\nVous pouvez faire la demande dès l'année qui précède l'expiration. [F21089]\n\nOù s'adresser\nune mairie équipée d'une station d'enregistrement [F21089]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Renouvellement de la carte d'identité d'un majeur (https://www.service-public.gouv.fr/particuliers/vosdroits/F21089) — mise à jour le 13/11/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Le renouvellement est gratuit en présentant l'ancienne carte : on prend rendez-vous dans n'importe quelle mairie équipée, avec l'ancienne carte, une photo de moins de 6 mois et un justificatif de domicile de moins d'un an.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q006",
+   "question": "jai perdu mon passeport pendant les vacances que faire",
+   "type": "fautes",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F21246",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F21246"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 2,
+   "avertissements": [
+    "delai sans durée ni échéance (« plusieurs semaines, délai variable selon la période ») : rubrique retirée"
+   ],
+   "sources": {
+    "F21246": {
+     "titre": "Passeport d'un majeur : renouvellement en cas de perte",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F21246",
+     "date_maj": "2026-04-08"
+    },
+    "F21247": {
+     "titre": "Passeport d'un majeur : renouvellement en cas de vol",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F21247",
+     "date_maj": "2026-04-08"
+    },
+    "F34112": {
+     "titre": "Quelles règles doit respecter un Français qui voyage en ferry ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34112",
+     "date_maj": "2026-08-14"
+    },
+    "F18704": {
+     "titre": "Que faire si on retrouve sa carte d'identité ou son passeport après la déclaration de perte ou de vol ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F18704",
+     "date_maj": "2025-04-09"
+    },
+    "F31421": {
+     "titre": "Que faire en cas de perte de tous ses papiers d'identité en même temps ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31421",
+     "date_maj": "2026-06-05"
+    }
+   },
+   "duree_s": 5.92,
+   "duree_recherche_s": 2.79,
+   "duree_modele_s": 2.83,
+   "appels_modele": 1,
+   "tokens_entree": 4971,
+   "tokens_sortie": 399,
+   "cout_modele_dollars": 0.003084,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.003407,
+   "texte": "Déclarez la perte de votre passeport et demandez un renouvellement en mairie équipée ou à l'ambassade si vous êtes à l'étranger.\n\nÉtapes\n1. Déclarez la perte de votre passeport en même temps que votre demande de renouvellement en mairie équipée. [F21246]\n2. Si vous êtes à l'étranger, déclarez la perte aux autorités locales et à l'ambassade ou au consulat de France. [F21246]\n\nOù s'adresser\nune mairie équipée d'une station d'enregistrement ou l'ambassade/consulat de France si vous êtes à l'étranger [F21246]\n\nAutres pistes\n- Si vous ne souhaitez pas refaire immédiatement votre passeport : Déclarez la perte auprès des autorités de police ou de gendarmerie en France, ou aux autorités locales et à l'ambassade/consulat à l'étranger. [F21246]\n- Pour votre retour si vous êtes à l'étranger : Demandez un document de voyage provisoire à l'ambassade ou au consulat. [F34112]\n\nÀ savoir\n- Le passeport retrouvé après déclaration de perte est inutilisable et doit être remis à une préfecture. [F18704]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Passeport d'un majeur : renouvellement en cas de perte (https://www.service-public.gouv.fr/particuliers/vosdroits/F21246) — mise à jour le 08/04/2026\nAutre source : Quelles règles doit respecter un Français qui voyage en ferry ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F34112) — mise à jour le 14/08/2026\nAutre source : Que faire si on retrouve sa carte d'identité ou son passeport après la déclaration de perte ou de vol ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F18704) — mise à jour le 09/04/2025\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Le renouvellement n'est pas gratuit (il faut un timbre fiscal). Il faut constituer un dossier et le déposer sur rendez-vous dans n'importe quelle mairie équipée.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q007",
+   "question": "Je viens de déménager, comment changer l'adresse sur ma carte grise ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F12118",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F12118"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 1,
+   "pistes": 0,
+   "avertissements": [],
+   "sources": {
+    "F12118": {
+     "titre": "Changer l'adresse sur son certificat d'immatriculation",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F12118",
+     "date_maj": "2026-03-06"
+    },
+    "F18142": {
+     "titre": "Comment faire modifier la carte grise si la ville ou la rue change de nom ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F18142",
+     "date_maj": "2025-01-10"
+    },
+    "F32277": {
+     "titre": "Que faire de son véhicule quand on part s'installer à l'étranger ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F32277",
+     "date_maj": "2025-01-13"
+    },
+    "F14128": {
+     "titre": "Je déménage en France",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F14128",
+     "date_maj": "2024-07-09"
+    },
+    "F35807": {
+     "titre": "Que doit faire un étranger en cas de changement d'adresse ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35807",
+     "date_maj": "2026-05-01"
+    }
+   },
+   "duree_s": 5.97,
+   "duree_recherche_s": 2.45,
+   "duree_modele_s": 3.21,
+   "appels_modele": 1,
+   "tokens_entree": 8310,
+   "tokens_sortie": 430,
+   "cout_modele_dollars": 0.0048,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005123,
+   "texte": "Vous avez 1 mois pour changer l'adresse sur votre certificat d'immatriculation. La démarche se fait en ligne sur le site de l'ANTS.\n\nÉtapes\n1. Faites la demande en ligne sur le site de l'ANTS avec un compte usager. [F12118]\n2. Si vous ne pouvez pas faire la démarche en ligne, rendez-vous chez un professionnel de l'automobile habilité. [F12118]\n\nPièces à fournir\n- Justificatif de domicile de moins de 6 mois à votre nouvelle adresse. [F12118]\n- Certificat d'immatriculation. [F12118]\n- Pièce d'identité en cours de validité. [F12118]\n\nCoût\nGratuit pour les 3 premiers changements d'adresse. 2,76 € pour le 4ᵉ changement ou si votre plaque est au format 123 AB 01. [F12118]\n\nDélai\nsous 1 mois [F12118]\n\nOù s'adresser\nsite de l'ANTS ou un professionnel de l'automobile habilité [F12118]\n\nÀ savoir\n- Si votre véhicule est en leasing ou en location longue durée, c'est le propriétaire qui doit faire la démarche. [F12118]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Changer l'adresse sur son certificat d'immatriculation (https://www.service-public.gouv.fr/particuliers/vosdroits/F12118) — mise à jour le 06/03/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "La démarche s'effectue sur internet ou auprès d'un professionnel de l'automobile habilité. Il faut un justificatif de domicile de moins de 6 mois à votre nouvelle adresse, un certificat d'immatriculation et une pièce d'identité en cours de validité.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q008",
+   "question": "J'ai perdu mon permis de conduire, comment en refaire un ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F1727",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F1727"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 2,
+   "avertissements": [],
+   "sources": {
+    "F1727": {
+     "titre": "Perte du permis de conduire français",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1727",
+     "date_maj": "2026-07-09"
+    },
+    "F1450": {
+     "titre": "Vol du permis de conduire",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1450",
+     "date_maj": "2026-07-09"
+    },
+    "F34118": {
+     "titre": "Comment acheter un timbre fiscal pour une demande de permis de conduire (vol, perte, échange) ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34118",
+     "date_maj": "2026-05-01"
+    },
+    "F20109": {
+     "titre": "Détérioration du permis de conduire",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F20109",
+     "date_maj": "2026-03-06"
+    },
+    "F37904": {
+     "titre": "Je vis à l'étranger",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F37904",
+     "date_maj": "2024-04-30"
+    }
+   },
+   "duree_s": 6.47,
+   "duree_recherche_s": 2.54,
+   "duree_modele_s": 3.62,
+   "appels_modele": 1,
+   "tokens_entree": 9984,
+   "tokens_sortie": 430,
+   "cout_modele_dollars": 0.005637,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.00596,
+   "texte": "Faites la déclaration de perte et la demande de nouveau permis en ligne sur le site France Titres - ANTS.\n\nÉtapes\n1. Faites la déclaration de perte et la demande de nouveau permis en ligne sur le site France Titres - ANTS. [F1727]\n\nPièces à fournir\n- Photo-signature numérique ou formulaire de dépôt photo signature (FPS). [F1727]\n- Justificatif d'identité. [F1727]\n- Justificatif de domicile de moins de 6 mois. [F1727]\n- Timbre fiscal dématérialisé (25 €). [F1727]\n\nCoût\n25 € (timbre fiscal). [F34118]\n\nDélai\nenviron 15 jours après validation de la demande. [F1727]\n\nOù s'adresser\nsite France Titres - ANTS [F1727]\n\nAutres pistes\n- Attestation temporaire : Téléchargez une attestation de droits à conduire sécurisée (ADCS) valable 4 mois sur Mes points permis. [F1727]\n- Suivi de la demande : Suivez l'avancement de votre demande en ligne sur le site de l'ANTS. [F1727]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Perte du permis de conduire français (https://www.service-public.gouv.fr/particuliers/vosdroits/F1727) — mise à jour le 09/07/2026\nAutre source : Comment acheter un timbre fiscal pour une demande de permis de conduire (vol, perte, échange) ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F34118) — mise à jour le 01/05/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "La démarche se fait en ligne sur le site de France Titres - ANTS et n'est pas gratuite (timbre fiscal) : on fait la déclaration de perte en même temps que la demande de nouveau permis, avec un justificatif d'identité, un justificatif de domicile de moins de 6 mois et, pour les permis de catégorie C ou D, éventuellement un avis médical.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q009",
+   "question": "Je suis étudiant, est-ce que je peux avoir les APL pour mon studio ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F1563",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F1563"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 0,
+   "avertissements": [],
+   "sources": {
+    "F1563": {
+     "titre": "Un étudiant peut-il bénéficier d'une aide au logement (APL, ALS, ALF) pour payer son loyer ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1563",
+     "date_maj": "2026-07-01"
+    },
+    "F34635": {
+     "titre": "Je pars de chez mes parents",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34635",
+     "date_maj": "2024-06-12"
+    },
+    "F12006": {
+     "titre": "Aide personnalisée au logement (APL)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F12006",
+     "date_maj": "2026-07-01"
+    },
+    "F31864": {
+     "titre": "Quelles sont les différences entre les aides personnelles au logement (APL, ALF, ALS) ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31864",
+     "date_maj": "2026-01-30"
+    },
+    "F38492": {
+     "titre": "Vous déménagez : aides financières",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F38492",
+     "date_maj": "2026-04-30"
+    }
+   },
+   "duree_s": 6.34,
+   "duree_recherche_s": 3.21,
+   "duree_modele_s": 2.82,
+   "appels_modele": 1,
+   "tokens_entree": 9867,
+   "tokens_sortie": 270,
+   "cout_modele_dollars": 0.005339,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005662,
+   "texte": "Oui, vous pouvez bénéficier des APL pour votre studio si vous remplissez les conditions de ressources, de logement décent et de nationalité.\n\nÉtapes\n1. Faites une simulation pour vérifier votre éligibilité et le montant. [F1563]\n2. Faites la demande en ligne sur le site de la Caf. [F1563]\n\nDélai\nLe 1er paiement est généralement effectué 2 mois après la demande. [F1563]\n\nOù s'adresser\nla Caf (caisse d'allocations familiales) [F1563]\n\nÀ savoir\n- Si vos parents perçoivent des allocations familiales, demander une aide au logement peut réduire ou supprimer leurs allocations. [F1563]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Un étudiant peut-il bénéficier d'une aide au logement (APL, ALS, ALF) pour payer son loyer ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F1563) — mise à jour le 01/07/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Oui, un étudiant peut bénéficier sous conditions d'une aide au logement pour l'aider à payer son loyer, que ce soit l'aide personnalisée au logement (APL), l'allocation de logement familiale (ALF) ou l'allocation de logement sociale (ALS). La démarche se fait en ligne.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q010",
+   "question": "Je travaille à mi-temps au Smic, ai-je droit à la prime d'activité ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F2882",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F2882"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [
+    "18 ans"
+   ],
+   "chiffres_bruts": 1,
+   "pistes": 0,
+   "avertissements": [],
+   "sources": {
+    "F2882": {
+     "titre": "Prime d'activité : salarié ou fonctionnaire",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2882",
+     "date_maj": "2026-06-01"
+    },
+    "F39753": {
+     "titre": "Quelles sont les ressources prises en compte pour le calcul du droit à la prime d’activité ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F39753",
+     "date_maj": "2026-07-01"
+    },
+    "F38578": {
+     "titre": "Vous avez une activité professionnelle, mais vos revenus sont modestes : aides financières",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F38578",
+     "date_maj": "2026-04-30"
+    },
+    "F33375": {
+     "titre": "Prime d'activité : étudiant, stagiaire, apprenti",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33375",
+     "date_maj": "2026-06-01"
+    },
+    "F34701": {
+     "titre": "Prime d'activité : travailleur indépendant",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34701",
+     "date_maj": "2026-04-01"
+    }
+   },
+   "duree_s": 6.14,
+   "duree_recherche_s": 3.37,
+   "duree_modele_s": 2.45,
+   "appels_modele": 1,
+   "tokens_entree": 6265,
+   "tokens_sortie": 229,
+   "cout_modele_dollars": 0.003476,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.003799,
+   "texte": "Vous y avez probablement droit si vous avez au moins 18 ans, résidez en France et percevez des revenus modestes. Faites la simulation pour vérifier.\n\nÉtapes\n1. Vérifiez vos droits avec le simulateur officiel. [F38578]\n2. Faites la demande en ligne sur le site de la Caf (ou de la MSA si vous dépendez du régime agricole). [F2882]\n\nOù s'adresser\nla Caf (caisse d'allocations familiales) ou la MSA (Mutualité sociale agricole) [F2882]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Prime d'activité : salarié ou fonctionnaire (https://www.service-public.gouv.fr/particuliers/vosdroits/F2882) — mise à jour le 01/06/2026\nAutre source : Vous avez une activité professionnelle, mais vos revenus sont modestes : aides financières (https://www.service-public.gouv.fr/particuliers/vosdroits/F38578) — mise à jour le 30/04/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Pour bénéficier de la prime d'activité, il faut avoir une activité professionnelle, percevoir des revenus modestes et résider en France de manière stable et effective, entre autres conditions. La demande se fait en ligne ; le dossier est instruit par la Caf.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q011",
+   "question": "Mon fils de 26 ans n'a plus aucune ressource, peut-il toucher le RSA ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F19778",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F19778"
+   ],
+   "fiches_acceptables": [
+    "F20218"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [
+    "25 ans"
+   ],
+   "chiffres_bruts": 1,
+   "pistes": 1,
+   "avertissements": [],
+   "sources": {
+    "F19778": {
+     "titre": "RSA : demandeur de 25 ans et plus",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F19778",
+     "date_maj": "2026-04-01"
+    },
+    "F20218": {
+     "titre": "Un demandeur d'emploi a-t-il droit au RSA ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F20218",
+     "date_maj": "2026-04-01"
+    },
+    "F24585": {
+     "titre": "Quelles sont les ressources prises en compte pour le calcul des droits au RSA ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F24585",
+     "date_maj": "2026-07-01"
+    },
+    "F20221": {
+     "titre": "Un travailleur indépendant peut-il bénéficier du RSA ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F20221",
+     "date_maj": "2024-01-01"
+    },
+    "F20421": {
+     "titre": "Un intermittent du spectacle a-t-il droit au RSA ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F20421",
+     "date_maj": "2024-08-08"
+    }
+   },
+   "duree_s": 5.82,
+   "duree_recherche_s": 3.02,
+   "duree_modele_s": 2.48,
+   "appels_modele": 1,
+   "tokens_entree": 5128,
+   "tokens_sortie": 331,
+   "cout_modele_dollars": 0.00306,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.003383,
+   "texte": "Votre fils peut probablement toucher le RSA s'il a plus de 25 ans, réside en France de manière stable et effective, et que ses ressources sont modestes.\n\nÉtapes\n1. Vérifiez qu'il réside en France de manière stable et effective. [F19778]\n2. Faites une simulation pour estimer ses droits au RSA. [F24585]\n\nPièces à fournir\n- Justificatifs de ses ressources des 3 derniers mois. [F19778]\n\nOù s'adresser\nsa Caf (caisse d'allocations familiales) [F19778]\n\nAutres pistes\n- Simulateur officiel : Estimez ses droits avec le simulateur de la Caf. [F24585]\n\nÀ savoir\n- Il ne peut pas toucher le RSA s'il est élève, étudiant ou stagiaire non rémunéré, sauf s'il est parent isolé. [F19778]\n\nSource : Service-Public.gouv.fr / DILA\nSource : RSA : demandeur de 25 ans et plus (https://www.service-public.gouv.fr/particuliers/vosdroits/F19778) — mise à jour le 01/04/2026\nAutre source : Quelles sont les ressources prises en compte pour le calcul des droits au RSA ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F24585) — mise à jour le 01/07/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Oui, sous conditions : à 25 ans ou plus, s'il réside en France de manière stable et a des ressources modestes, votre fils peut demander le RSA en ligne auprès de la Caf (ou de la MSA) ; pour une personne seule, le montant forfaitaire est de 651,69 € par mois.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q012",
+   "question": "C'est la première fois que je dois déclarer mes revenus, comment faire ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F369",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F369"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 1,
+   "avertissements": [
+    "delai sans durée ni échéance (« La déclaration 2027 des revenus 2026 débutera en avril 2027. ») : rubrique retirée"
+   ],
+   "sources": {
+    "F369": {
+     "titre": "Impôt sur le revenu - Première déclaration de revenus",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F369",
+     "date_maj": "2026-06-05"
+    },
+    "F358": {
+     "titre": "Impôt sur le revenu - Déclaration de revenus annuelle",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F358",
+     "date_maj": "2026-11-20"
+    },
+    "F359": {
+     "titre": "Quelle est la date limite pour faire sa déclaration de revenus pour les impôts ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F359",
+     "date_maj": "2026-11-20"
+    },
+    "F36401": {
+     "titre": "Quels sont les impôts payés par un étranger en France ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36401",
+     "date_maj": "2026-04-15"
+    },
+    "F31442": {
+     "titre": "Impôt sur le revenu d'un Français qui part vivre ou travailler à l'étranger",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31442",
+     "date_maj": "2026-04-15"
+    }
+   },
+   "duree_s": 6.83,
+   "duree_recherche_s": 3.19,
+   "duree_modele_s": 3.33,
+   "appels_modele": 1,
+   "tokens_entree": 7667,
+   "tokens_sortie": 396,
+   "cout_modele_dollars": 0.004428,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.004751,
+   "texte": "Vous devez déclarer vos revenus en ligne ou sur papier selon votre situation. La déclaration 2027 des revenus 2026 débutera en avril 2027.\n\nÉtapes\n1. Créez votre espace Finances publiques en ligne avec le numéro fiscal et le numéro d'accès reçus par courrier si vous avez 20 ans ou plus et étiez rattaché à vos parents l'année précédente. [F369]\n2. Si vous ne recevez pas de courrier, adressez-vous à votre service des impôts pour vérifier votre identité et obtenir vos identifiants. [F369]\n\nPièces à fournir\n- Copie d'une pièce d'identité, état civil et adresse postale si vous devez vérifier votre identité. [F369]\n\nOù s'adresser\nvotre service des impôts des particuliers (SIP) [F369]\n\nAutres pistes\n- Aide pour remplir la déclaration : Utilisez la messagerie sécurisée de votre espace Finances publiques ou demandez un rendez-vous avec le service des impôts. [F369]\n\nÀ savoir\n- La déclaration en ligne est obligatoire si votre résidence est équipée d'un accès internet. [F358]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Impôt sur le revenu - Première déclaration de revenus (https://www.service-public.gouv.fr/particuliers/vosdroits/F369) — mise à jour le 05/06/2026\nAutre source : Impôt sur le revenu - Déclaration de revenus annuelle (https://www.service-public.gouv.fr/particuliers/vosdroits/F358) — mise à jour le 20/11/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Il faut d'abord créer son espace Finances publiques en ligne, avec le numéro fiscal et le numéro d'accès reçus par courrier si l'on était rattaché au foyer de ses parents, sinon en s'adressant à son service des impôts, puis déclarer en ligne ; jusqu'à 25 ans on peut, sous conditions (notamment d'études), rester rattaché au foyer fiscal de ses parents, et il faut déclarer même si l'on n'est pas imposable.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q013",
+   "question": "Je veux m'inscrire à France Travail, mon CDD se termine",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F1636",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F1636"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 1,
+   "avertissements": [
+    "delai sans durée ni échéance (« Dès le lendemain de la fin de votre CDD. ») : rubrique retirée"
+   ],
+   "sources": {
+    "F1636": {
+     "titre": "Chômage : inscription à France Travail (anciennement Pôle emploi)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1636",
+     "date_maj": "2025-10-10"
+    },
+    "F17556": {
+     "titre": "Je recherche un emploi",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F17556",
+     "date_maj": "2026-04-01"
+    },
+    "F24465": {
+     "titre": "Quel justificatif fournir pour s'inscrire à France Travail (anciennement Pôle emploi) ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F24465",
+     "date_maj": "2025-01-21"
+    },
+    "F35445": {
+     "titre": "Faut-il être disponible pour s'inscrire à France Travail (anciennement Pôle emploi) ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35445",
+     "date_maj": "2025-10-02"
+    },
+    "F38881": {
+     "titre": "Allocation chômage d'aide au retour à l'emploi (ARE) d'un salarié du secteur privé dont la fin de contrat de travail intervient à compter du 1er avril 2025",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F38881",
+     "date_maj": "2026-07-23"
+    }
+   },
+   "duree_s": 7.22,
+   "duree_recherche_s": 3.19,
+   "duree_modele_s": 3.72,
+   "appels_modele": 1,
+   "tokens_entree": 10057,
+   "tokens_sortie": 447,
+   "cout_modele_dollars": 0.005699,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.006022,
+   "texte": "Vous pouvez vous inscrire à France Travail dès le lendemain de la fin de votre CDD. L'inscription est gratuite.\n\nÉtapes\n1. Inscrivez-vous en ligne sur francetravail.fr ou en agence France Travail. [F1636]\n2. Préparez votre carte Vitale avec votre numéro de sécurité sociale. [F1636]\n3. Prévoyez un entretien avec un conseiller sous 30 jours. [F1636]\n\nPièces à fournir\n- Carte Vitale avec numéro de sécurité sociale. [F1636]\n- Attestation employeur et derniers bulletins de salaire si vous avez déjà travaillé. [F1636]\n\nCoût\nGratuit. [F1636]\n\nOù s'adresser\nFrance Travail (en ligne ou en agence) [F1636]\n\nAutres pistes\n- Vérifier vos droits au chômage : Utilisez le simulateur de France Travail pour estimer vos droits à l'ARE si vous avez travaillé au moins 6 mois (130 jours ou 910 heures) dans les 24 derniers mois. [F38881]\n\nÀ savoir\n- Vous devez être disponible pour rechercher un emploi et vous rendre aux entretiens. [F35445]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Chômage : inscription à France Travail (anciennement Pôle emploi) (https://www.service-public.gouv.fr/particuliers/vosdroits/F1636) — mise à jour le 10/10/2025\nAutre source : Faut-il être disponible pour s'inscrire à France Travail (anciennement Pôle emploi) ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F35445) — mise à jour le 02/10/2025\nAutre source : Allocation chômage d'aide au retour à l'emploi (ARE) d'un salarié du secteur privé dont la fin de contrat de travail intervient à compter du 1er avril 2025 (https://www.service-public.gouv.fr/particuliers/vosdroits/F38881) — mise à jour le 23/07/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "L'inscription se fait en ligne en créant son espace personnel sur le site de France Travail (avec sa pièce d'identité, son numéro de sécurité sociale et un justificatif de domicile), ou en agence si l'on ne peut pas le faire en ligne ; il faut résider en France et être disponible, quelle que soit sa nationalité.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q014",
+   "question": "Mon patron me propose une rupture conventionnelle, comment ça se passe ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F19030",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F19030"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 1,
+   "avertissements": [],
+   "sources": {
+    "F19030": {
+     "titre": "Rupture conventionnelle d'un salarié du secteur privé",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F19030",
+     "date_maj": "2026-06-26"
+    },
+    "F31539": {
+     "titre": "Comment calculer l'indemnité spécifique de rupture conventionnelle ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31539",
+     "date_maj": "2026-06-26"
+    },
+    "F37509": {
+     "titre": "Rupture conventionnelle collective",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F37509",
+     "date_maj": "2026-11-12"
+    },
+    "F24660": {
+     "titre": "Indemnité compensatrice de préavis pour un salarié (licenciement, démission...)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F24660",
+     "date_maj": "2025-09-09"
+    },
+    "F408": {
+     "titre": "Impôt sur le revenu - Indemnités de fin de contrat, licenciement, retraite",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F408",
+     "date_maj": "2026-04-15"
+    }
+   },
+   "duree_s": 5.65,
+   "duree_recherche_s": 2.24,
+   "duree_modele_s": 3.11,
+   "appels_modele": 1,
+   "tokens_entree": 7187,
+   "tokens_sortie": 390,
+   "cout_modele_dollars": 0.004178,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.004501,
+   "texte": "La rupture conventionnelle se fait d’un commun accord avec votre employeur. Vous signez une convention, puis elle est homologuée par la DDETSPP.\n\nÉtapes\n1. Remplissez le formulaire en ligne (TéléRC) ou sur papier (Cerfa n°14598) avec votre employeur. [F19030]\n2. Envoyez la demande d’homologation à la DDETSPP après le délai de rétractation. [F19030]\n\nPièces à fournir\n- Convention de rupture signée en 3 exemplaires. [F19030]\n\nDélai\nLa DDETSPP a 15 jours ouvrables pour répondre. Sans réponse, la convention est homologuée. [F19030]\n\nOù s'adresser\nla DDETSPP (ex-Direccte) [F19030]\n\nAutres pistes\n- Calculer l’indemnité : Utilisez le simulateur officiel pour estimer son montant. [F31539]\n\nÀ savoir\n- Si vous êtes salarié protégé, la procédure est différente (autorisation de l’inspecteur du travail). [F19030]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Rupture conventionnelle d'un salarié du secteur privé (https://www.service-public.gouv.fr/particuliers/vosdroits/F19030) — mise à jour le 26/06/2026\nAutre source : Comment calculer l'indemnité spécifique de rupture conventionnelle ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F31539) — mise à jour le 26/06/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "La rupture conventionnelle permet à l'employeur et au salarié de rompre d'un commun accord un CDI. Une procédure spécifique doit être respectée : entretien(s), délais de procédure, demande d'homologation par l'administration. La convention de rupture signée entre l'employeur et le salarié prévoit les conditions de rupture et l'indemnité spécifique. Après une rupture conventionnelle, le salarié peut percevoir des indemnités de France Travail.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q015",
+   "question": "si je démissionne est ce que jai droit au chomage",
+   "type": "fautes",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F89",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F89"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 1,
+   "avertissements": [],
+   "sources": {
+    "F89": {
+     "titre": "Un salarié peut-il percevoir l'allocation chômage en cas de démission ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F89",
+     "date_maj": "2025-04-01"
+    },
+    "F2883": {
+     "titre": "Démission d'un salarié",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2883",
+     "date_maj": "2026-07-08"
+    },
+    "F32431": {
+     "titre": "Démission du salarié à domicile employé par un particulier",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F32431",
+     "date_maj": "2026-07-27"
+    },
+    "F33164": {
+     "titre": "Démission d'une assistante maternelle",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33164",
+     "date_maj": "2026-07-21"
+    },
+    "F35382": {
+     "titre": "Un agent public peut-il percevoir l'allocation chômage en cas de démission ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35382",
+     "date_maj": "2025-11-13"
+    }
+   },
+   "duree_s": 5.48,
+   "duree_recherche_s": 2.36,
+   "duree_modele_s": 2.82,
+   "appels_modele": 1,
+   "tokens_entree": 6007,
+   "tokens_sortie": 396,
+   "cout_modele_dollars": 0.003598,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.003921,
+   "texte": "Non, en principe une démission ne donne pas droit au chômage. Sauf cas particuliers comme une démission légitime.\n\nÉtapes\n1. Vérifiez si votre démission entre dans un cas de démission légitime (violences conjugales, non-paiement du salaire, création d'entreprise fermée, etc.). [F89]\n2. Si votre démission n'est pas légitime, retravaillez au moins 3 mois (65 jours ou 455 heures) ou attendez 121 jours de chômage pour demander un réexamen. [F89]\n\nPièces à fournir\n- Récépissé de dépôt de plainte pour violences conjugales si c'est le motif. [F89]\n- Ordonnance de référé du conseil de prud'hommes pour non-paiement du salaire. [F89]\n\nDélai\n121 jours de chômage minimum pour demander un réexamen. [F89]\n\nOù s'adresser\nFrance Travail [F89]\n\nAutres pistes\n- Estimer vos droits : Utilisez le simulateur officiel de France Travail pour vérifier votre éligibilité. [F89]\n\nÀ savoir\n- Si vous êtes agent public, les règles sont différentes. [F35382]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Un salarié peut-il percevoir l'allocation chômage en cas de démission ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F89) — mise à jour le 01/04/2025\nAutre source : Un agent public peut-il percevoir l'allocation chômage en cas de démission ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F35382) — mise à jour le 13/11/2025\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "En principe, la démission ne permet pas de bénéficier de l'allocation de retour à l'emploi (ARE). Toutefois, dans certains cas, la démission peut être considérée comme légitime par France Travail ; elle ouvre alors droit à l'ARE dans les conditions habituelles.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q016",
+   "question": "j'ai perdu ma carte vitale comment en avoir une nouvelle",
+   "type": "fautes",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F265",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F265"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 1,
+   "avertissements": [
+    "étape « faire la demande » ajoutée par le code (service en ligne de la fiche)"
+   ],
+   "sources": {
+    "F265": {
+     "titre": "Carte Vitale",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F265",
+     "date_maj": "2026-08-29"
+    },
+    "F31421": {
+     "titre": "Que faire en cas de perte de tous ses papiers d'identité en même temps ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31421",
+     "date_maj": "2026-06-05"
+    },
+    "F10774": {
+     "titre": "Que faire en cas de vol de tous ses papiers d'identité en même temps ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10774",
+     "date_maj": "2026-08-05"
+    },
+    "F33805": {
+     "titre": "Carte d'identité perdue ou volée : comment acheter un timbre fiscal ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33805",
+     "date_maj": "2026-03-27"
+    },
+    "F34049": {
+     "titre": "Carte mobilité inclusion (CMI)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34049",
+     "date_maj": "2026-04-28"
+    }
+   },
+   "duree_s": 5.36,
+   "duree_recherche_s": 1.96,
+   "duree_modele_s": 3.09,
+   "appels_modele": 1,
+   "tokens_entree": 9655,
+   "tokens_sortie": 312,
+   "cout_modele_dollars": 0.005295,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005618,
+   "texte": "Vous pouvez demander une nouvelle carte Vitale en ligne, par téléphone ou en CPAM. La démarche est gratuite.\n\nÉtapes\n1. Déclarez la perte ou le vol de votre carte Vitale en ligne sur votre compte ameli ou via l'application Compte ameli. [F265]\n2. Commandez une nouvelle carte Vitale via le téléservice dédié sur votre compte ameli. [F265]\n3. Faites la demande en ligne : « Demander une carte Vitale (régime général) ». [F265]\n\nCoût\nGratuit, sauf 5 € à partir de la 4ème demande annuelle pour une carte matérielle. [F265]\n\nDélai\n2 à 3 semaines pour recevoir la nouvelle carte. [F265]\n\nOù s'adresser\nvotre CPAM ou par téléphone au 3646 [F265]\n\nAutres pistes\n- En attendant votre nouvelle carte : Téléchargez une attestation de droits depuis votre compte ameli. [F265]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Carte Vitale (https://www.service-public.gouv.fr/particuliers/vosdroits/F265) — mise à jour le 29/08/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "La démarche est gratuite (si on vous demande de l'argent, c'est une escroquerie) : au régime général, on déclare la perte sur son compte ameli (« mes démarches », téléservice « déclarez la perte ou le vol de carte Vitale »), puis on commande une nouvelle carte, reçue sous 2 à 3 semaines ; en attendant, on peut obtenir une attestation de droits.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q017",
+   "question": "Ma mère a une petite retraite, peut-elle avoir une mutuelle gratuite ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F32057",
+   "verdict_source": "absente",
+   "fiches_attendues": [
+    "F10027"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 0,
+   "avertissements": [],
+   "sources": {
+    "F20744": {
+     "titre": "Un salarié peut-il garder la complémentaire santé (mutuelle) employeur à la fin de son contrat ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F20744",
+     "date_maj": "2025-11-26"
+    },
+    "F20314": {
+     "titre": "Couverture maladie complémentaire (mutuelle)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F20314",
+     "date_maj": "2026-10-01"
+    },
+    "F32057": {
+     "titre": "Quelles aides peut toucher une personne âgée en situation de précarité ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F32057",
+     "date_maj": "2026-04-01"
+    },
+    "F20739": {
+     "titre": "Complémentaire santé d'entreprise (mutuelle santé)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F20739",
+     "date_maj": "2024-05-15"
+    },
+    "F16622": {
+     "titre": "Peut-on encore être ayant droit pour la Sécurité sociale ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16622",
+     "date_maj": "2026-08-31"
+    }
+   },
+   "duree_s": 5.26,
+   "duree_recherche_s": 2.22,
+   "duree_modele_s": 2.74,
+   "appels_modele": 1,
+   "tokens_entree": 10341,
+   "tokens_sortie": 218,
+   "cout_modele_dollars": 0.005497,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.00582,
+   "texte": "Votre mère peut peut-être avoir une mutuelle gratuite si ses ressources sont modestes. Elle doit faire une demande de complémentaire santé solidaire (CSS).\n\nÉtapes\n1. Faites la demande de complémentaire santé solidaire (CSS) pour elle. [F32057]\n\nCoût\nGratuite sous conditions de ressources. [F32057]\n\nOù s'adresser\nla Caf (caisse d'allocations familiales) ou la CPAM (caisse primaire d'assurance maladie) [F20314]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Quelles aides peut toucher une personne âgée en situation de précarité ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F32057) — mise à jour le 01/04/2026\nAutre source : Couverture maladie complémentaire (mutuelle) (https://www.service-public.gouv.fr/particuliers/vosdroits/F20314) — mise à jour le 01/10/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Oui, peut-être : la complémentaire santé solidaire (C2S) est gratuite si ses revenus restent sous un plafond, sinon elle est payante avec une participation ; un simulateur en ligne permet de vérifier, et la demande se fait sur son compte ameli ou par courrier (formulaire cerfa n°12504) — vous pouvez faire la démarche pour elle avec une procuration.",
+   "citee": false,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "echec"
+  },
+  {
+   "id": "Q018",
+   "question": "Comment déclarer un médecin traitant ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F163",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F163"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 0,
+   "avertissements": [],
+   "sources": {
+    "F163": {
+     "titre": "Médecin traitant et parcours de soins coordonnés",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F163",
+     "date_maj": "2026-08-21"
+    },
+    "F16225": {
+     "titre": "Je deviens parent",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16225",
+     "date_maj": "2026-06-01"
+    },
+    "F1069": {
+     "titre": "Remboursement d'une consultation médicale",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1069",
+     "date_maj": "2024-12-22"
+    },
+    "F34068": {
+     "titre": "Prise en charge d'une affection de longue durée (ALD) par l'Assurance maladie",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34068",
+     "date_maj": "2026-10-15"
+    },
+    "F33252": {
+     "titre": "Congé pour invalidité temporaire imputable au service (Citis) du fonctionnaire",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33252",
+     "date_maj": "2026-09-01"
+    }
+   },
+   "duree_s": 5.21,
+   "duree_recherche_s": 2.23,
+   "duree_modele_s": 2.67,
+   "appels_modele": 1,
+   "tokens_entree": 10137,
+   "tokens_sortie": 234,
+   "cout_modele_dollars": 0.005419,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005742,
+   "texte": "Vous pouvez déclarer votre médecin traitant en ligne avec lui ou par courrier avec un formulaire signé.\n\nÉtapes\n1. Demandez à votre médecin de faire la déclaration en ligne avec votre carte Vitale. [F163]\n2. Ou remplissez et signez un formulaire avec lui, puis envoyez-le à votre caisse d'Assurance maladie. [F163]\n\nOù s'adresser\nvotre caisse d'Assurance maladie (CPAM ou MSA) [F163]\n\nÀ savoir\n- Le médecin doit donner son accord pour être votre médecin traitant. [F163]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Médecin traitant et parcours de soins coordonnés (https://www.service-public.gouv.fr/particuliers/vosdroits/F163) — mise à jour le 21/08/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Deux possibilités : le médecin fait la déclaration en ligne (il a besoin de votre carte Vitale), ou vous remplissez avec lui un formulaire de déclaration envoyé par courrier.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q019",
+   "question": "Ma femme vient d'accoucher, on a combien de temps pour déclarer la naissance ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F961",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F961"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 1,
+   "pistes": 0,
+   "avertissements": [],
+   "sources": {
+    "F16225": {
+     "titre": "Je deviens parent",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16225",
+     "date_maj": "2026-06-01"
+    },
+    "F961": {
+     "titre": "Déclaration de naissance",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F961",
+     "date_maj": "2026-06-18"
+    },
+    "F887": {
+     "titre": "Reconnaissance d'un enfant (couple non marié) : démarche",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F887",
+     "date_maj": "2026-01-27"
+    },
+    "F31217": {
+     "titre": "Déclaration de naissance ou reconnaissance d'un enfant : quelles différences ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31217",
+     "date_maj": "2025-11-27"
+    },
+    "F36045": {
+     "titre": "Choix du nom de famille d'un enfant par ses 2 mères",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36045",
+     "date_maj": "2026-08-06"
+    }
+   },
+   "duree_s": 5.43,
+   "duree_recherche_s": 2.11,
+   "duree_modele_s": 2.99,
+   "appels_modele": 1,
+   "tokens_entree": 10233,
+   "tokens_sortie": 215,
+   "cout_modele_dollars": 0.005439,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005762,
+   "texte": "Vous avez 5 jours pour déclarer la naissance à la mairie du lieu de naissance.\n\nÉtapes\n1. Faites la déclaration à la mairie du lieu de naissance. [F961]\n\nDélai\nDans les 5 jours suivant l'accouchement (le jour de l'accouchement n'est pas compté). Si le dernier jour tombe un week-end ou un jour férié, le délai est prolongé jusqu'au premier jour ouvrable suivant. [F961]\n\nOù s'adresser\nla mairie du lieu de naissance [F961]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Déclaration de naissance (https://www.service-public.gouv.fr/particuliers/vosdroits/F961) — mise à jour le 18/06/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "La déclaration doit être faite dans les 5 jours qui suivent le jour de l'accouchement. Si le dernier jour tombe un samedi, un dimanche, un jour férié ou chômé, le délai est prolongé jusqu'au 1er jour ouvrable suivant.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q020",
+   "question": "Je suis salarié, combien de jours de congé de paternité j'ai droit ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F16225",
+   "verdict_source": "citée",
+   "fiches_attendues": [
+    "F3156"
+   ],
+   "fiches_acceptables": [
+    "F2266"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [
+    "25 jours"
+   ],
+   "chiffres_bruts": 1,
+   "pistes": 0,
+   "avertissements": [
+    "a_savoir : 2 éléments, limité à 1"
+   ],
+   "sources": {
+    "F3156": {
+     "titre": "Congé de paternité et d'accueil de l'enfant d'un salarié du secteur privé",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F3156",
+     "date_maj": "2026-06-01"
+    },
+    "F16225": {
+     "titre": "Je deviens parent",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16225",
+     "date_maj": "2026-06-01"
+    },
+    "F12647": {
+     "titre": "Un salarié peut-il prendre un congé de paternité et d'accueil de l'enfant à la suite de son congé de naissance ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F12647",
+     "date_maj": "2026-06-01"
+    },
+    "F2266": {
+     "titre": "Congé de 3 jours pour la naissance ou pour l'arrivée d'un enfant en vue de son adoption dans le secteur privé",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2266",
+     "date_maj": "2026-06-01"
+    },
+    "F35002": {
+     "titre": "Congé de paternité et d'accueil si l'enfant est hospitalisé à sa naissance",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35002",
+     "date_maj": "2026-06-01"
+    }
+   },
+   "duree_s": 5.1,
+   "duree_recherche_s": 2.39,
+   "duree_modele_s": 2.38,
+   "appels_modele": 1,
+   "tokens_entree": 9046,
+   "tokens_sortie": 201,
+   "cout_modele_dollars": 0.004824,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005147,
+   "texte": "En tant que salarié, vous avez droit à 25 jours calendaires de congé de paternité et d'accueil de l'enfant.\n\nDélai\nLe congé doit être pris dans les 6 mois suivant la naissance. [F3156]\n\nÀ savoir\n- Ce congé est précédé d'un congé de naissance obligatoire de 3 jours ouvrables. [F16225]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Je deviens parent (https://www.service-public.gouv.fr/particuliers/vosdroits/F16225) — mise à jour le 01/06/2026\nAutre source : Congé de paternité et d'accueil de l'enfant d'un salarié du secteur privé (https://www.service-public.gouv.fr/particuliers/vosdroits/F3156) — mise à jour le 01/06/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Pour la naissance d'un enfant, le congé de paternité dure 25 jours calendaires, en plus du congé de naissance de 3 jours ouvrables qui le précède obligatoirement ; les 4 premiers jours du congé de paternité sont obligatoires et se prennent juste après le congé de naissance.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "echec"
+  },
+  {
+   "id": "Q021",
+   "question": "Je veux quitter mon appartement, combien de temps de préavis je dois donner ?",
+   "type": "normal",
+   "kind": "clarification",
+   "json_du_premier_coup": true,
+   "source_principale": "F1168",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F1168"
+   ],
+   "fiches_acceptables": [
+    "F32360"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 0,
+   "avertissements": [],
+   "sources": {},
+   "duree_s": 4.61,
+   "duree_recherche_s": 2.29,
+   "duree_modele_s": 1.97,
+   "appels_modele": 1,
+   "tokens_entree": 10833,
+   "tokens_sortie": 48,
+   "cout_modele_dollars": 0.005489,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005812,
+   "texte": "Pour bien vous répondre, j'ai besoin d'une précision :\n\nVotre logement est-il loué vide ou meublé ?\n  1. Loué vide\n  2. Loué meublé\n  3. Je ne sais pas\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "En logement vide, le préavis est de 3 mois, réduit à 1 mois si le logement est en zone tendue (un simulateur permet de le vérifier) ou dans certaines situations (logement social obtenu, RSA ou AAH, mutation, perte d'emploi, état de santé…), à condition de l'indiquer dans la lettre de congé avec un justificatif ; en logement meublé, le préavis est toujours de 1 mois.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "a_revoir"
+  },
+  {
+   "id": "Q022",
+   "question": "Mon propriétaire ne m'a toujours pas rendu ma caution, 3 mois après mon départ",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F31269",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F31269"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [
+    "2 mois"
+   ],
+   "chiffres_bruts": 1,
+   "pistes": 1,
+   "avertissements": [],
+   "sources": {
+    "F31269": {
+     "titre": "Dépôt de garantie dans un bail d'habitation",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31269",
+     "date_maj": "2026-06-09"
+    },
+    "F31301": {
+     "titre": "Que faire en cas de litige lié à la location d'un logement ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31301",
+     "date_maj": "2026-11-24"
+    },
+    "F1216": {
+     "titre": "Dans quel cas saisir la commission départementale de conciliation (CDC) ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1216",
+     "date_maj": "2026-11-24"
+    },
+    "F31272": {
+     "titre": "Loyers impayés et expulsion du locataire",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31272",
+     "date_maj": "2026-08-06"
+    },
+    "F1169": {
+     "titre": "Futur locataire d'un logement privé : justificatifs à donner au propriétaire",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1169",
+     "date_maj": "2025-04-10"
+    }
+   },
+   "duree_s": 6.26,
+   "duree_recherche_s": 2.26,
+   "duree_modele_s": 3.67,
+   "appels_modele": 1,
+   "tokens_entree": 9791,
+   "tokens_sortie": 431,
+   "cout_modele_dollars": 0.005542,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005865,
+   "texte": "Votre propriétaire a dépassé le délai légal de 2 mois pour vous rendre votre dépôt de garantie. Vous pouvez lui envoyer une mise en demeure.\n\nÉtapes\n1. Envoyez une lettre recommandée avec avis de réception pour mettre en demeure le propriétaire de rendre le dépôt de garantie. [F31269]\n2. Si le propriétaire refuse, engagez une démarche amiable avec un conciliateur de justice, la commission départementale de conciliation ou un médiateur civil. [F31269]\n\nCoût\nLa démarche amiable est gratuite avec un conciliateur de justice ou la commission départementale de conciliation. [F1216]\n\nDélai\nSaisissez le juge dans un délai de 3 ans à partir de la date où le dépôt de garantie aurait dû être rendu. [F31269]\n\nOù s'adresser\nle propriétaire ou l'agence immobilière [F31269]\n\nAutres pistes\n- Pénalité pour retard : Le montant du dépôt de garantie est augmenté de 10 % du loyer mensuel (hors charges) pour chaque mois de retard commencé, sauf si vous n'avez pas indiqué votre nouvelle adresse. [F31269]\n\nÀ savoir\n- Si le montant du litige est inférieur ou égal à 5 000 €, la démarche amiable est obligatoire avant de saisir le juge. [F31301]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Dépôt de garantie dans un bail d'habitation (https://www.service-public.gouv.fr/particuliers/vosdroits/F31269) — mise à jour le 09/06/2026\nAutre source : Que faire en cas de litige lié à la location d'un logement ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F31301) — mise à jour le 24/11/2026\nAutre source : Dans quel cas saisir la commission départementale de conciliation (CDC) ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F1216) — mise à jour le 24/11/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Le propriétaire doit rendre le dépôt de garantie dans un délai de 1 mois après la remise des clés si l'état des lieux de sortie est conforme à celui d'entrée, 2 mois sinon : après 3 mois il est en retard, il faut le mettre en demeure de payer, la somme due augmente de 10 % du loyer mensuel hors charges par mois de retard commencé, et sous 5 000 € il faut passer par une démarche amiable gratuite (conciliateur de justice ou commission départementale de conciliation) avant de saisir le juge.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q023",
+   "question": "Ma grand-mère voudrait un logement HLM, comment faire la demande ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F10007",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F10007"
+   ],
+   "fiches_acceptables": [
+    "F32880"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 0,
+   "avertissements": [
+    "delai sans durée ni échéance (« Variable selon le département et sa situation (priorité si elle est mal-logée ou sans logement). ») : rubrique retirée"
+   ],
+   "sources": {
+    "F10007": {
+     "titre": "Faire une demande de logement social (HLM)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10007",
+     "date_maj": "2026-09-11"
+    },
+    "F869": {
+     "titre": "Quelles sont les conditions pour obtenir un logement social ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F869",
+     "date_maj": "2026-09-11"
+    },
+    "F1170": {
+     "titre": "Logement social : y a t-il transfert de bail en cas de décès du locataire ou d'abandon du logement ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1170",
+     "date_maj": "2025-04-09"
+    },
+    "F2444": {
+     "titre": "Aide sociale à l'hébergement (ASH) d'une personne âgée",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2444",
+     "date_maj": "2026-01-01"
+    },
+    "F13132": {
+     "titre": "Allocation de logement familiale (ALF)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F13132",
+     "date_maj": "2026-07-01"
+    }
+   },
+   "duree_s": 6.11,
+   "duree_recherche_s": 2.68,
+   "duree_modele_s": 3.09,
+   "appels_modele": 1,
+   "tokens_entree": 8467,
+   "tokens_sortie": 351,
+   "cout_modele_dollars": 0.00476,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005083,
+   "texte": "Votre grand-mère peut faire une demande de logement social en ligne ou avec un formulaire à déposer au guichet. Elle doit respecter un plafond de revenus.\n\nÉtapes\n1. Faites la demande en ligne ou avec le formulaire n°14069 à déposer dans un guichet enregistreur. [F10007]\n2. Si elle vit en Île-de-France, faites une seule demande pour toute la région. [F10007]\n\nPièces à fournir\n- Justificatifs de sa situation de logement actuel (bail, quittance, attestation d'hébergement, etc.). [F10007]\n\nOù s'adresser\nun guichet enregistreur ou le site en ligne de son département [F10007]\n\nÀ savoir\n- Elle doit ne pas dépasser un revenu maximum, qui dépend du nombre de personnes à loger et de la localisation. [F869]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Faire une demande de logement social (HLM) (https://www.service-public.gouv.fr/particuliers/vosdroits/F10007) — mise à jour le 11/09/2026\nAutre source : Quelles sont les conditions pour obtenir un logement social ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F869) — mise à jour le 11/09/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Votre grand-mère peut faire sa demande en ligne ou avec le formulaire cerfa n°14069 déposé dans un guichet enregistreur, avec au minimum une copie de sa pièce d'identité ; il faut un dossier par département visé (sauf en Île-de-France), un simulateur permet de vérifier les plafonds de revenus mais la demande est possible quels que soient ses revenus, et une fois le dossier accepté elle reçoit une attestation avec un numéro unique ; le délai d'attente dépend du département.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q024",
+   "question": "Je pars à la retraite l'an prochain, comment faire ma demande ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F13941",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F13941"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 1,
+   "pistes": 2,
+   "avertissements": [],
+   "sources": {
+    "F13941": {
+     "titre": "Comment faire sa demande de retraite lorsqu'on est salarié ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F13941",
+     "date_maj": "2025-09-01"
+    },
+    "F17904": {
+     "titre": "Je prépare ma retraite",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F17904",
+     "date_maj": "2026-01-01"
+    },
+    "F15396": {
+     "titre": "Retraite complémentaire dans le privé : Agirc-Arrco",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F15396",
+     "date_maj": "2026-11-01"
+    },
+    "F12842": {
+     "titre": "Retraite progressive du salarié",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F12842",
+     "date_maj": "2025-11-17"
+    },
+    "F1317": {
+     "titre": "Loyer d'un logement social",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1317",
+     "date_maj": "2026-05-27"
+    }
+   },
+   "duree_s": 6.88,
+   "duree_recherche_s": 3.13,
+   "duree_modele_s": 3.45,
+   "appels_modele": 1,
+   "tokens_entree": 8075,
+   "tokens_sortie": 444,
+   "cout_modele_dollars": 0.004704,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005027,
+   "texte": "Faites votre demande de retraite en ligne sur Info Retraite au moins 5 mois avant votre départ.\n\nÉtapes\n1. Choisissez votre date de départ (1er jour d'un mois, après votre anniversaire à l'âge minimum). [F13941]\n2. Faites la demande en ligne sur Info Retraite via votre compte retraite. [F13941]\n3. Informez votre employeur de votre départ par écrit. [F13941]\n\nPièces à fournir\n- Justificatifs listés par l'outil 'Mes justificatifs' sur Info Retraite. [F13941]\n\nDélai\nau moins 5 mois avant la date de départ souhaitée [F13941]\n\nOù s'adresser\nle site Info Retraite (compte retraite) [F13941]\n\nAutres pistes\n- Préparer sa retraite : Créez un compte retraite sur Info Retraite pour accéder à vos informations et simulations. [F17904]\n- Entretien information retraite : Demandez un entretien à partir de 45 ans auprès de vos caisses de retraite. [F17904]\n\nÀ savoir\n- Si vous êtes né un autre jour que le 1er du mois, votre départ peut commencer le 1er jour du mois suivant votre anniversaire. [F13941]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Comment faire sa demande de retraite lorsqu'on est salarié ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F13941) — mise à jour le 01/09/2025\nAutre source : Je prépare ma retraite (https://www.service-public.gouv.fr/particuliers/vosdroits/F17904) — mise à jour le 01/01/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Il faut faire une seule demande en ligne depuis son compte retraite (service « Demander ma retraite »), au moins 5 mois avant la date de départ souhaitée : elle est transmise automatiquement à toutes les caisses de retraite de base et complémentaires, en joignant les justificatifs demandés.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q025",
+   "question": "Mon frère est handicapé et ne peut pas travailler, comment demander l'AAH ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F12242",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F12242"
+   ],
+   "fiches_acceptables": [
+    "F21615"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 2,
+   "avertissements": [],
+   "sources": {
+    "F12242": {
+     "titre": "Allocation aux adultes handicapés (AAH)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F12242",
+     "date_maj": "2026-09-14"
+    },
+    "F38536": {
+     "titre": "Vous venez d'être reconnu en situation de handicap : aides financières",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F38536",
+     "date_maj": "2026-04-30"
+    },
+    "F12911": {
+     "titre": "Handicap : le complément de ressources existe-t-il toujours ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F12911",
+     "date_maj": "2026-11-09"
+    },
+    "F20209": {
+     "titre": "Peut-on cumuler l'allocation adulte handicapé (AAH) et le RSA ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F20209",
+     "date_maj": "2026-07-31"
+    },
+    "F31029": {
+     "titre": "Je suis en situation de handicap",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31029",
+     "date_maj": "2024-09-17"
+    }
+   },
+   "duree_s": 6.15,
+   "duree_recherche_s": 3.14,
+   "duree_modele_s": 2.72,
+   "appels_modele": 1,
+   "tokens_entree": 5978,
+   "tokens_sortie": 380,
+   "cout_modele_dollars": 0.003559,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.003882,
+   "texte": "Votre frère peut demander l'AAH en ligne ou par courrier à la MDPH de son département.\n\nÉtapes\n1. Faites la demande en ligne via le téléservice de la MDPH si disponible, ou par courrier avec le formulaire dédié. [F12242]\n2. Joignez les documents justificatifs demandés. [F12242]\n\nOù s'adresser\nla MDPH de son département [F12242]\n\nAutres pistes\n- Vérifier les conditions d'éligibilité : Votre frère doit avoir un taux d'incapacité d'au moins 80 % (ou entre 50 % et 79 % avec une restriction durable d'accès à l'emploi) et des ressources inférieures aux plafonds fixés. [F12242]\n- Simuler ses droits : Utilisez le simulateur officiel pour estimer son droit à l'AAH. [F12242]\n\nÀ savoir\n- Une procédure de reconnaissance de la qualité de travailleur handicapé (RQTH) est systématiquement engagée avec la demande d'AAH. [F12242]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Allocation aux adultes handicapés (AAH) (https://www.service-public.gouv.fr/particuliers/vosdroits/F12242) — mise à jour le 14/09/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Votre frère doit faire sa demande auprès de la MDPH de son lieu de résidence, en ligne si elle le propose ou par courrier avec le formulaire de demande ; la commission de la MDPH (CDAPH) évalue son taux d'incapacité et répond dans un délai de 4 mois (sans réponse au bout de 4 mois, c'est un refus) ; il faut aussi avoir au moins 20 ans, résider en France et avoir des ressources modestes, et un simulateur permet d'estimer ses droits.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q026",
+   "question": "Mon père a 85 ans et ne peut plus vivre seul sans aide, quelles aides existent ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F10009",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F10009"
+   ],
+   "fiches_acceptables": [
+    "F245",
+    "F37501",
+    "F32057"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 2,
+   "avertissements": [],
+   "sources": {
+    "F10009": {
+     "titre": "Allocation personnalisée d'autonomie (Apa)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10009",
+     "date_maj": "2026-06-01"
+    },
+    "F11678": {
+     "titre": "L'allocation personnalisée d'autonomie (Apa) est-elle versée sous conditions de ressources ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F11678",
+     "date_maj": "2026-01-01"
+    },
+    "F245": {
+     "titre": "Personne âgée : aide financière pour rémunérer une aide à domicile",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F245",
+     "date_maj": "2025-01-01"
+    },
+    "F38574": {
+     "titre": "Vous partez vivre en Ehpad : aides financières",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F38574",
+     "date_maj": "2026-04-30"
+    },
+    "F763": {
+     "titre": "Éhpad : établissement d'hébergement pour personnes âgées dépendantes",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F763",
+     "date_maj": "2026-01-01"
+    }
+   },
+   "duree_s": 6.05,
+   "duree_recherche_s": 2.34,
+   "duree_modele_s": 3.38,
+   "appels_modele": 1,
+   "tokens_entree": 6695,
+   "tokens_sortie": 480,
+   "cout_modele_dollars": 0.004067,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.00439,
+   "texte": "Votre père peut demander l'Apa à domicile s'il a besoin d'aide pour les actes quotidiens. Cette aide n'a pas de plafond de ressources.\n\nÉtapes\n1. Faites évaluer son degré de perte d'autonomie (Gir 1 à 4) par une équipe médico-sociale. [F10009]\n2. Déposez une demande d'Apa à domicile en ligne ou par formulaire selon son département. [F10009]\n\nPièces à fournir\n- Photocopie de sa pièce d'identité, dernier avis d'imposition, Rib et parfois avis de taxe foncière. [F10009]\n\nDélai\nLes services du département accusent réception sous 10 jours. [F10009]\n\nOù s'adresser\nles services du département [F10009]\n\nAutres pistes\n- Aide financière pour une aide à domicile : Si ses ressources sont inférieures à 1 043,59 € par mois (seul) ou 1 620,18 € (en couple), il peut demander une aide ménagère au département. [F245]\n- Aides en Ehpad : S'il entre en Ehpad, l'Apa peut couvrir une partie du tarif dépendance, avec d'autres aides possibles (ALS, APL, ASH). [F38574]\n\nÀ savoir\n- L'Apa n'est pas récupérable sur succession et son montant dépend de ses ressources. [F11678]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Allocation personnalisée d'autonomie (Apa) (https://www.service-public.gouv.fr/particuliers/vosdroits/F10009) — mise à jour le 01/06/2026\nAutre source : L'allocation personnalisée d'autonomie (Apa) est-elle versée sous conditions de ressources ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F11678) — mise à jour le 01/01/2026\nAutre source : Personne âgée : aide financière pour rémunérer une aide à domicile (https://www.service-public.gouv.fr/particuliers/vosdroits/F245) — mise à jour le 01/01/2025\nAutre source : Vous partez vivre en Ehpad : aides financières (https://www.service-public.gouv.fr/particuliers/vosdroits/F38574) — mise à jour le 30/04/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "L'aide principale est l'allocation personnalisée d'autonomie (Apa) à domicile, pour les 60 ans et plus en perte d'autonomie : la demande se fait auprès du département (en ligne ou formulaire cerfa n°16301), un professionnel vient évaluer son autonomie à domicile, et l'Apa aide à payer une aide à domicile ; elle n'est pas récupérable sur la succession ; si votre père n'y a pas droit, sa caisse de retraite peut financer une aide à domicile, et MaPrimeAdapt' peut aider à adapter son logement.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q027",
+   "question": "Je dois m'occuper de ma mère malade, est-ce que je peux arrêter de travailler quelque temps ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F16920",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F16920"
+   ],
+   "fiches_acceptables": [
+    "F32112"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 1,
+   "avertissements": [],
+   "sources": {
+    "F16920": {
+     "titre": "Congé de proche aidant",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16920",
+     "date_maj": "2026-06-15"
+    },
+    "F35535": {
+     "titre": "Un salarié du particulier employeur ou une assistante maternelle sont-ils indemnisés s'ils tombent malades ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35535",
+     "date_maj": "2025-12-18"
+    },
+    "F21050": {
+     "titre": "Quels sont les droits du salarié dont le contrat de travail est suspendu ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F21050",
+     "date_maj": "2024-06-19"
+    },
+    "F303": {
+     "titre": "Arrêt maladie : démarches à effectuer par le salarié",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F303",
+     "date_maj": "2026-09-01"
+    },
+    "F12415": {
+     "titre": "Un salarié en arrêt maladie peut-il sortir de son domicile ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F12415",
+     "date_maj": "2026-04-27"
+    }
+   },
+   "duree_s": 6.08,
+   "duree_recherche_s": 2.35,
+   "duree_modele_s": 3.42,
+   "appels_modele": 1,
+   "tokens_entree": 8881,
+   "tokens_sortie": 419,
+   "cout_modele_dollars": 0.005069,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005392,
+   "texte": "Oui, vous pouvez arrêter de travailler pour vous occuper de votre mère avec un congé de proche aidant.\n\nÉtapes\n1. Informez votre employeur par écrit au moins 1 mois avant le départ, sauf urgence. [F16920]\n2. Fournissez une déclaration sur l'honneur de votre lien avec votre mère et de son état de santé. [F16920]\n\nPièces à fournir\n- Déclaration sur l'honneur du lien familial ou de l'aide régulière apportée à votre mère. [F16920]\n- Copie de la décision d'attribution de l'Apa si votre mère en bénéficie. [F16920]\n\nDélai\n1 mois avant le départ, sauf urgence (dégradation soudaine de l'état de santé, crise, fin d'hébergement en établissement). [F16920]\n\nOù s'adresser\nvotre employeur [F16920]\n\nAutres pistes\n- Indemnisation possible : Vous pouvez demander l'allocation journalière du proche aidant (AJPA) à la Caf ou à la MSA, sous conditions. [F16920]\n\nÀ savoir\n- Ce congé est accessible si votre mère réside en France de façon stable et régulière. [F16920]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Congé de proche aidant (https://www.service-public.gouv.fr/particuliers/vosdroits/F16920) — mise à jour le 15/06/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Oui, si votre mère est handicapée ou en perte d'autonomie et réside en France, vous pouvez prendre un congé de proche aidant que votre employeur ne peut pas refuser : demande au moins 1 mois avant (sans délai en cas d'urgence avec certificat médical), durée de 3 mois maximum sauf accord collectif, renouvelable, dans la limite d'1 an sur toute la carrière ; le congé n'est pas payé par l'employeur mais vous pouvez toucher l'allocation journalière du proche aidant (AJPA, jusqu'à 66 jours), et vous retrouvez votre emploi à la fin.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q028",
+   "question": "On me demande un extrait de casier judiciaire pour un emploi, où l'obtenir ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F1420",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F1420"
+   ],
+   "fiches_acceptables": [
+    "F14710"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 1,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 0,
+   "avertissements": [
+    "delai : 1 heure absent de F1420, élément retiré"
+   ],
+   "sources": {
+    "F1420": {
+     "titre": "Demande d'extrait de casier judiciaire (bulletin n°3)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1420",
+     "date_maj": "2026-11-18"
+    },
+    "F14710": {
+     "titre": "Casier judiciaire : bulletins n°1, n°2 et n°3",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F14710",
+     "date_maj": "2026-08-20"
+    },
+    "F35453": {
+     "titre": "Qui peut accéder au bulletin n°2 du casier judiciaire ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35453",
+     "date_maj": "2025-10-20"
+    },
+    "F31802": {
+     "titre": "Une condamnation peut-elle être effacée du casier judiciaire ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31802",
+     "date_maj": "2025-10-20"
+    },
+    "F32727": {
+     "titre": "Traitement d'antécédents judiciaires (Taj)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F32727",
+     "date_maj": "2026-01-30"
+    }
+   },
+   "duree_s": 6.29,
+   "duree_recherche_s": 2.42,
+   "duree_modele_s": 3.55,
+   "appels_modele": 1,
+   "tokens_entree": 12118,
+   "tokens_sortie": 255,
+   "cout_modele_dollars": 0.006442,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.006765,
+   "texte": "Vous pouvez obtenir votre extrait de casier judiciaire (bulletin n°3) en ligne ou par courrier. C'est gratuit.\n\nÉtapes\n1. Faites la demande en ligne sur le téléservice du ministère de la Justice. [F1420]\n2. Si vous ne pouvez pas faire la demande en ligne, envoyez le formulaire cerfa n°10071 par courrier au Service du casier judiciaire national. [F1420]\n\nCoût\nGratuit. [F1420]\n\nOù s'adresser\nService du casier judiciaire national [F1420]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Demande d'extrait de casier judiciaire (bulletin n°3) (https://www.service-public.gouv.fr/particuliers/vosdroits/F1420) — mise à jour le 18/11/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "C'est gratuit : il faut demander le bulletin n°3 de son casier judiciaire en ligne sur le site du ministère de la Justice (ou par courrier avec le formulaire cerfa n°10071 envoyé au Service du casier judiciaire national) ; si l'on est né à l'étranger, il faut joindre une copie de sa pièce d'identité, sauf en passant par FranceConnect.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q029",
+   "question": "Mon père est décédé hier, que dois-je faire en premier ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F16507",
+   "verdict_source": "acceptable",
+   "fiches_attendues": [
+    "F909"
+   ],
+   "fiches_acceptables": [
+    "F1444",
+    "F2278",
+    "F16507"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 2,
+   "avertissements": [],
+   "sources": {
+    "F16507": {
+     "titre": "Un proche est décédé",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16507",
+     "date_maj": "2026-10-01"
+    },
+    "F35706": {
+     "titre": "Transport d'une personne décédée",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35706",
+     "date_maj": "2026-11-26"
+    },
+    "F180": {
+     "titre": "Don du corps à la science",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F180",
+     "date_maj": "2026-05-06"
+    },
+    "F183": {
+     "titre": "Don d'organes : prélèvement lors du décès",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F183",
+     "date_maj": "2026-04-30"
+    },
+    "F33959": {
+     "titre": "Que faire si je suis une victime ou un proche de victime d'acte terroriste ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33959",
+     "date_maj": "2025-07-04"
+    }
+   },
+   "duree_s": 5.92,
+   "duree_recherche_s": 2.26,
+   "duree_modele_s": 3.32,
+   "appels_modele": 1,
+   "tokens_entree": 8713,
+   "tokens_sortie": 368,
+   "cout_modele_dollars": 0.004908,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005231,
+   "texte": "Faites constater le décès par un médecin et vérifiez ses dernières volontés.\n\nÉtapes\n1. Faites constater le décès par un médecin pour obtenir le certificat de décès. [F16507]\n2. Vérifiez si votre père a indiqué ses dernières volontés (obsèques, don du corps, prélèvement d'organes). [F16507]\n\nDélai\nLa déclaration du décès doit être faite dans un délai de 24 heures. [F16507]\n\nOù s'adresser\nun médecin [F16507]\n\nAutres pistes\n- Si le décès a eu lieu à l'hôpital ou en Ehpad : L'établissement se charge de la déclaration du décès à la mairie. [F16507]\n- Si le décès a eu lieu à domicile : Appelez un médecin pour constater le décès. [F16507]\n\nÀ savoir\n- Si la mort est suspecte, le médecin alerte le procureur et le corps est confié à l'Institut médico-légal. [F16507]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Un proche est décédé (https://www.service-public.gouv.fr/particuliers/vosdroits/F16507) — mise à jour le 01/10/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "La première démarche est la déclaration du décès à la mairie : si votre père est décédé à l'hôpital ou en maison de retraite, l'établissement s'en charge dans les 24 heures ; s'il est décédé à domicile, un médecin établit le certificat de décès, puis un proche majeur déclare le décès à la mairie de la commune du décès dès que possible, avec sa pièce d'identité et un document d'identité du défunt (livret de famille, par exemple) ; la mairie établit ensuite l'acte de décès, dont il faut demander des copies pour les autres démarches.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q030",
+   "question": "Combien coûte un passeport ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F34752",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F34752"
+   ],
+   "fiches_acceptables": [
+    "F14929"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 5,
+   "pistes": 0,
+   "avertissements": [],
+   "sources": {
+    "F34752": {
+     "titre": "Combien coûte un passeport ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34752",
+     "date_maj": "2026-08-05"
+    },
+    "F31413": {
+     "titre": "Comment obtenir un passeport \"grand voyageur\" ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31413",
+     "date_maj": "2026-11-17"
+    },
+    "F21091": {
+     "titre": "Renouvellement du passeport d'un majeur",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F21091",
+     "date_maj": "2026-11-17"
+    },
+    "F1709": {
+     "titre": "Peut-on obtenir un passeport gratuitement ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1709",
+     "date_maj": "2026-04-10"
+    },
+    "F14932": {
+     "titre": "Comment remplacer un passeport abîmé ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F14932",
+     "date_maj": "2026-11-17"
+    }
+   },
+   "duree_s": 4.66,
+   "duree_recherche_s": 2.2,
+   "duree_modele_s": 2.13,
+   "appels_modele": 1,
+   "tokens_entree": 5672,
+   "tokens_sortie": 173,
+   "cout_modele_dollars": 0.003096,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.003419,
+   "texte": "En métropole, un passeport coûte 86 € pour un majeur, 42 € pour un mineur de 15 à 17 ans et 17 € pour un mineur de moins de 15 ans.\n\nCoût\n86 € (majeur), 42 € (15-17 ans), 17 € (moins de 15 ans) en métropole. [F34752]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Combien coûte un passeport ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F34752) — mise à jour le 05/08/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Pour un adulte en métropole, il faut acheter un timbre fiscal électronique de 86 € (17 € pour un enfant de moins de 15 ans) ; montants revalorisables, à signaler comme tels.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q031",
+   "question": "Je n'ai pas reçu mon chèque énergie cette année, comment savoir si j'y ai droit ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F33667",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F33667"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 1,
+   "avertissements": [],
+   "sources": {
+    "F33667": {
+     "titre": "Chèque énergie",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33667",
+     "date_maj": "2025-10-17"
+    },
+    "F38589": {
+     "titre": "Vous n'arrivez plus à payer vos factures : aides financières",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F38589",
+     "date_maj": "2026-04-30"
+    },
+    "F20055": {
+     "titre": "Impayés de factures (gaz, électricité, eau, téléphone, internet) : quelles conséquences ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F20055",
+     "date_maj": "2025-11-19"
+    },
+    "F2267": {
+     "titre": "Peut-on percevoir rétroactivement les prestations familiales non demandées ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2267",
+     "date_maj": "2026-11-20"
+    },
+    "F517": {
+     "titre": "Congé parental dans la fonction publique",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F517",
+     "date_maj": "2025-07-08"
+    }
+   },
+   "duree_s": 5.31,
+   "duree_recherche_s": 2.3,
+   "duree_modele_s": 2.69,
+   "appels_modele": 1,
+   "tokens_entree": 8609,
+   "tokens_sortie": 257,
+   "cout_modele_dollars": 0.00469,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005013,
+   "texte": "Vous y avez probablement droit si vos revenus sont modestes. Faites la simulation officielle.\n\nÉtapes\n1. Testez votre droit au chèque énergie avec le simulateur officiel. [F33667]\n\nAutres pistes\n- Si vous remplissez les critères mais n'avez pas reçu le chèque : Faites une demande en ligne ou par courrier à l'ASP avant le 28 février 2026. [F33667]\n\nÀ savoir\n- Le chèque énergie est attribué si votre revenu fiscal de référence par unité de consommation est inférieur à 11 000 € (année N-2). [F33667]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Chèque énergie (https://www.service-public.gouv.fr/particuliers/vosdroits/F33667) — mise à jour le 17/10/2025\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Le chèque énergie est envoyé automatiquement aux ménages modestes identifiés grâce à leur déclaration de revenus ; si on remplit les conditions mais qu'on ne l'a pas reçu (par exemple déclaration de revenus non faite ou faite en retard), on peut le demander en ligne ou par courrier.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q032",
+   "question": "Je me suis marié cet été, je dois prévenir les impôts ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F388",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F388"
+   ],
+   "fiches_acceptables": [
+    "F34009"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 1,
+   "pistes": 1,
+   "avertissements": [],
+   "sources": {
+    "F388": {
+     "titre": "Impôt sur le revenu - Déclarer un changement de situation familiale",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F388",
+     "date_maj": "2026-01-15"
+    },
+    "F357": {
+     "titre": "Impôt sur le revenu - Qui est imposable ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F357",
+     "date_maj": "2026-04-15"
+    },
+    "F35894": {
+     "titre": "Impôt sur le revenu - Comment changer votre taux de prélèvement à la source ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35894",
+     "date_maj": "2026-01-01"
+    },
+    "F37904": {
+     "titre": "Je vis à l'étranger",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F37904",
+     "date_maj": "2024-04-30"
+    },
+    "F33362": {
+     "titre": "Je me sépare",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33362",
+     "date_maj": "2022-07-15"
+    }
+   },
+   "duree_s": 4.92,
+   "duree_recherche_s": 2.15,
+   "duree_modele_s": 2.48,
+   "appels_modele": 1,
+   "tokens_entree": 7362,
+   "tokens_sortie": 306,
+   "cout_modele_dollars": 0.00414,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.004463,
+   "texte": "Oui, vous devez signaler votre mariage aux impôts dans les 60 jours.\n\nÉtapes\n1. Connectez-vous à votre espace sur impots.gouv.fr, rubrique Gérer mon prélèvement à la source. [F388]\n2. Indiquez la date du mariage et les coordonnées de votre époux ou épouse. [F388]\n\nDélai\ndans les 60 jours après le mariage [F388]\n\nOù s'adresser\nvotre service des impôts [F388]\n\nAutres pistes\n- Si vous n'avez pas d'espace en ligne : Envoyez un courrier à votre service des impôts dans les 60 jours. [F388]\n\nÀ savoir\n- Votre nouveau taux de prélèvement s'appliquera au plus tard 2 mois après la transmission. [F388]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Impôt sur le revenu - Déclarer un changement de situation familiale (https://www.service-public.gouv.fr/particuliers/vosdroits/F388) — mise à jour le 15/01/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Oui : il faut signaler le mariage dans les 60 jours, dans son espace impots.gouv.fr, rubrique « Gérer mon prélèvement à la source », car cela change la déclaration de revenus et le taux de prélèvement.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q033",
+   "question": "Mon salaire a baissé, est-ce que je peux payer moins d'impôt tous les mois ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F35894",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F35894"
+   ],
+   "fiches_acceptables": [
+    "F34009"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 1,
+   "avertissements": [],
+   "sources": {
+    "F35894": {
+     "titre": "Impôt sur le revenu - Comment changer votre taux de prélèvement à la source ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35894",
+     "date_maj": "2026-01-01"
+    },
+    "F34009": {
+     "titre": "Impôt sur le revenu - Prélèvement à la source",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34009",
+     "date_maj": "2026-04-15"
+    },
+    "F3124": {
+     "titre": "Demander un délai de paiement pour payer ses impôts",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F3124",
+     "date_maj": "2025-11-28"
+    },
+    "F34392": {
+     "titre": "Impossibilité de payer son impôt : demande de remise gracieuse",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34392",
+     "date_maj": "2026-02-13"
+    },
+    "F33890": {
+     "titre": "Quand doit-on payer ses impôts ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33890",
+     "date_maj": "2026-01-01"
+    }
+   },
+   "duree_s": 6.39,
+   "duree_recherche_s": 3.46,
+   "duree_modele_s": 2.63,
+   "appels_modele": 1,
+   "tokens_entree": 7150,
+   "tokens_sortie": 328,
+   "cout_modele_dollars": 0.004067,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.00439,
+   "texte": "Oui, vous pouvez demander une baisse de votre taux de prélèvement à la source si vos revenus ont baissé.\n\nÉtapes\n1. Demandez la modification en ligne dans votre espace Finances publiques. [F35894]\n2. Indiquez votre revenu net imposable et vos charges estimés pour l'année en cours. [F35894]\n\nDélai\nLe nouveau taux s'applique au plus tard le 3e mois qui suit votre demande. [F35894]\n\nOù s'adresser\nvotre espace Finances publiques en ligne [F35894]\n\nAutres pistes\n- Calculer votre revenu net fiscal : Utilisez le simulateur officiel pour estimer votre revenu net fiscal à partir de votre revenu brut. [F35894]\n\nÀ savoir\n- La baisse est possible si l'écart entre le prélèvement actuel et le prélèvement modulé est de plus de 5 %. [F35894]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Impôt sur le revenu - Comment changer votre taux de prélèvement à la source ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F35894) — mise à jour le 01/01/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Oui, on peut demander à baisser son taux de prélèvement à la source dans son espace impots.gouv.fr si ses revenus ont baissé, sans attendre le recalcul automatique de septembre.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q034",
+   "question": "On m'a volé mon permis de conduire, comment je fais ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F1450",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F1450"
+   ],
+   "fiches_acceptables": [
+    "F1727"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 2,
+   "avertissements": [],
+   "sources": {
+    "F1450": {
+     "titre": "Vol du permis de conduire",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1450",
+     "date_maj": "2026-07-09"
+    },
+    "F1727": {
+     "titre": "Perte du permis de conduire français",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1727",
+     "date_maj": "2026-07-09"
+    },
+    "F10774": {
+     "titre": "Que faire en cas de vol de tous ses papiers d'identité en même temps ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10774",
+     "date_maj": "2026-08-05"
+    },
+    "F37904": {
+     "titre": "Je vis à l'étranger",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F37904",
+     "date_maj": "2024-04-30"
+    },
+    "F1757": {
+     "titre": "Conduire en France avec un permis européen (UE/EEE)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1757",
+     "date_maj": "2025-08-22"
+    }
+   },
+   "duree_s": 6.11,
+   "duree_recherche_s": 1.86,
+   "duree_modele_s": 3.94,
+   "appels_modele": 1,
+   "tokens_entree": 9852,
+   "tokens_sortie": 487,
+   "cout_modele_dollars": 0.005657,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.00598,
+   "texte": "Déclarez le vol en commissariat ou gendarmerie, puis demandez un nouveau permis en ligne sur ANTS.\n\nÉtapes\n1. Faites une déclaration de vol dans un commissariat ou une brigade de gendarmerie. [F1450]\n2. Demandez un nouveau permis en ligne sur le site France Titres - ANTS. [F1450]\n\nPièces à fournir\n- Récépissé de la déclaration de vol [F1450]\n- Photo-signature numérique ou formulaire FPS [F1450]\n- Justificatif d'identité [F1450]\n- Justificatif de domicile de moins de 6 mois [F1450]\n- Timbre fiscal dématérialisé (25 €) [F1450]\n\nCoût\n25 € (timbre fiscal dématérialisé). [F1450]\n\nDélai\nenviron 15 jours après validation de la demande en ligne [F1450]\n\nOù s'adresser\ncommissariat, brigade de gendarmerie ou site ANTS [F1450]\n\nAutres pistes\n- Conduire en attendant le nouveau permis : Le récépissé de déclaration de vol permet de conduire en France pendant 2 mois. [F1450]\n- Attestation de droits à conduire : Vous pouvez télécharger une attestation de droit à conduire sécurisée (ADCS) valable 4 mois sur Mes points permis. [F1450]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Vol du permis de conduire (https://www.service-public.gouv.fr/particuliers/vosdroits/F1450) — mise à jour le 09/07/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Il faut d'abord déclarer le vol au commissariat ou à la gendarmerie (le récépissé permet de conduire en France pendant 2 mois), puis demander un nouveau permis en ligne sur le site de France Titres (ANTS).",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q035",
+   "question": "Je suis en arrêt maladie, est-ce que je vais être payé ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F3053",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F3053"
+   ],
+   "fiches_acceptables": [
+    "F303"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 1,
+   "pistes": 1,
+   "avertissements": [],
+   "sources": {
+    "F3053": {
+     "titre": "Arrêt maladie : indemnités journalières versées au salarié",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F3053",
+     "date_maj": "2026-06-01"
+    },
+    "F303": {
+     "titre": "Arrêt maladie : démarches à effectuer par le salarié",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F303",
+     "date_maj": "2026-09-01"
+    },
+    "F35535": {
+     "titre": "Un salarié du particulier employeur ou une assistante maternelle sont-ils indemnisés s'ils tombent malades ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35535",
+     "date_maj": "2025-12-18"
+    },
+    "F175": {
+     "titre": "Accident du travail : indemnités journalières pendant l'arrêt de travail",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F175",
+     "date_maj": "2026-11-01"
+    },
+    "F32148": {
+     "titre": "Maladie professionnelle : indemnités journalières pendant l'arrêt de travail",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F32148",
+     "date_maj": "2026-11-01"
+    }
+   },
+   "duree_s": 6.83,
+   "duree_recherche_s": 2.63,
+   "duree_modele_s": 3.9,
+   "appels_modele": 1,
+   "tokens_entree": 8911,
+   "tokens_sortie": 423,
+   "cout_modele_dollars": 0.00509,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005413,
+   "texte": "Oui, vous pouvez être payé si vous êtes salarié et remplissez les conditions d'indemnisation. Les indemnités journalières de la Sécurité sociale commencent après 3 jours d'arrêt.\n\nÉtapes\n1. Prévenez votre employeur sans délai et envoyez-lui le volet 3 de votre arrêt maladie. [F303]\n2. Envoyez les volets 1 et 2 de votre arrêt maladie à votre CPAM ou MSA sous 48 heures. [F303]\n\nPièces à fournir\n- Arrêt maladie sur formulaire cerfa sécurisé (n°10170*08) si papier. [F303]\n\nDélai\nDélai de carence de 3 jours pour les indemnités journalières de la Sécurité sociale. [F3053]\n\nOù s'adresser\nvotre CPAM ou MSA [F303]\n\nAutres pistes\n- Indemnités complémentaires de l'employeur : Votre employeur peut verser des indemnités complémentaires à partir du 8e jour d'arrêt, sauf accord plus favorable. [F3053]\n\nÀ savoir\n- Si vous êtes salarié d'un particulier employeur ou assistante maternelle, vous devez aussi remplir une attestation sur l'honneur pour la CPAM. [F35535]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Arrêt maladie : indemnités journalières versées au salarié (https://www.service-public.gouv.fr/particuliers/vosdroits/F3053) — mise à jour le 01/06/2026\nAutre source : Arrêt maladie : démarches à effectuer par le salarié (https://www.service-public.gouv.fr/particuliers/vosdroits/F303) — mise à jour le 01/09/2026\nAutre source : Un salarié du particulier employeur ou une assistante maternelle sont-ils indemnisés s'ils tombent malades ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F35535) — mise à jour le 18/12/2025\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Oui, sous conditions (par exemple avoir travaillé au moins 150 heures dans les 3 derniers mois pour un arrêt de moins de 6 mois), l'Assurance maladie verse des indemnités journalières après un délai de carence de 3 jours ; l'employeur peut compléter.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q036",
+   "question": "Si je démissionne, est-ce que j'aurai le chômage ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F89",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F89"
+   ],
+   "fiches_acceptables": [
+    "F2883"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 1,
+   "avertissements": [],
+   "sources": {
+    "F89": {
+     "titre": "Un salarié peut-il percevoir l'allocation chômage en cas de démission ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F89",
+     "date_maj": "2025-04-01"
+    },
+    "F2883": {
+     "titre": "Démission d'un salarié",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2883",
+     "date_maj": "2026-07-08"
+    },
+    "F32431": {
+     "titre": "Démission du salarié à domicile employé par un particulier",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F32431",
+     "date_maj": "2026-07-27"
+    },
+    "F33164": {
+     "titre": "Démission d'une assistante maternelle",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33164",
+     "date_maj": "2026-07-21"
+    },
+    "F35382": {
+     "titre": "Un agent public peut-il percevoir l'allocation chômage en cas de démission ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35382",
+     "date_maj": "2025-11-13"
+    }
+   },
+   "duree_s": 4.3,
+   "duree_recherche_s": 2.02,
+   "duree_modele_s": 1.91,
+   "appels_modele": 1,
+   "tokens_entree": 6545,
+   "tokens_sortie": 194,
+   "cout_modele_dollars": 0.003563,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.003886,
+   "texte": "Non, la démission ne donne pas droit au chômage, sauf cas particuliers.\n\nOù s'adresser\nFrance Travail [F89]\n\nAutres pistes\n- Cas particuliers ouvrant droit au chômage : Votre démission peut être légitime si elle est liée à des violences conjugales, un non-paiement de salaire, ou un projet de reconversion professionnelle validé. [F89]\n\nÀ savoir\n- Si vous êtes fonctionnaire ou contractuel, les règles sont différentes. [F35382]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Un salarié peut-il percevoir l'allocation chômage en cas de démission ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F89) — mise à jour le 01/04/2025\nAutre source : Un agent public peut-il percevoir l'allocation chômage en cas de démission ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F35382) — mise à jour le 13/11/2025\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "En principe non, mais France Travail verse l'allocation chômage si la démission est considérée comme « légitime » (cas listés sur la fiche) ; pour un cas personnel, il faut contacter son agence France Travail.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q037",
+   "question": "Mon fils rentre au collège, est-ce que j'ai droit à une aide pour la rentrée ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F1878",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F1878"
+   ],
+   "fiches_acceptables": [
+    "F984"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 2,
+   "avertissements": [],
+   "sources": {
+    "F984": {
+     "titre": "Bourse de collège",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F984",
+     "date_maj": "2026-04-30"
+    },
+    "F1878": {
+     "titre": "Allocation de rentrée scolaire (ARS)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1878",
+     "date_maj": "2026-08-04"
+    },
+    "F1885": {
+     "titre": "Quelles sont les aides pour financer la scolarité d'un élève ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1885",
+     "date_maj": "2025-09-23"
+    },
+    "F38244": {
+     "titre": "Votre enfant entre à l'école ou est déjà scolarisé : aides financières",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F38244",
+     "date_maj": "2026-04-30"
+    },
+    "F19294": {
+     "titre": "Peut-on obtenir une aide financière pour la cantine scolaire ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F19294",
+     "date_maj": "2025-10-20"
+    }
+   },
+   "duree_s": 6.73,
+   "duree_recherche_s": 2.52,
+   "duree_modele_s": 3.9,
+   "appels_modele": 1,
+   "tokens_entree": 9517,
+   "tokens_sortie": 377,
+   "cout_modele_dollars": 0.005324,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005647,
+   "texte": "Oui, vous pouvez peut-être avoir droit à l'allocation de rentrée scolaire (ARS) ou à la bourse de collège, sous conditions de ressources.\n\nÉtapes\n1. Vérifiez vos droits à l'ARS avec le simulateur officiel si vous avez un enfant de 6 à 18 ans scolarisé. [F1878]\n2. Si votre enfant entre au collège, vérifiez aussi vos droits à la bourse de collège avec son simulateur. [F984]\n\nDélai\nDemande d'ARS : aucune démarche si votre enfant a moins de 16 ans et que vous êtes allocataire Caf ou MSA. [F1878]\n\nOù s'adresser\nla Caf (caisse d'allocations familiales) ou la MSA (mutualité sociale agricole) selon votre régime [F1878]\n\nAutres pistes\n- Aides locales : Votre commune, département ou région peuvent accorder d'autres aides pour la scolarité. [F1885]\n- Fonds social collégien : En cas de difficulté, demandez le fonds social collégien à l'établissement. [F1885]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Allocation de rentrée scolaire (ARS) (https://www.service-public.gouv.fr/particuliers/vosdroits/F1878) — mise à jour le 04/08/2026\nAutre source : Bourse de collège (https://www.service-public.gouv.fr/particuliers/vosdroits/F984) — mise à jour le 30/04/2026\nAutre source : Quelles sont les aides pour financer la scolarité d'un élève ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F1885) — mise à jour le 23/09/2025\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Oui, sous conditions de ressources, l'allocation de rentrée scolaire est versée pour chaque enfant scolarisé de 6 à 18 ans ; pour un enfant de moins de 16 ans, un allocataire Caf n'a aucune démarche à faire s'il a bien déclaré ses revenus (versement à partir de mi-août).",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q038",
+   "question": "Mon ex ne paie plus la pension alimentaire des enfants depuis 3 mois, que faire ?",
+   "type": "normal",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F1249",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F1249"
+   ],
+   "fiches_acceptables": [
+    "F998",
+    "F33362"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 2,
+   "avertissements": [],
+   "sources": {
+    "F1249": {
+     "titre": "Que faire si la pension alimentaire n'est pas payée ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1249",
+     "date_maj": "2026-01-30"
+    },
+    "F998": {
+     "titre": "Pension alimentaire impayée : qu'est-ce que la procédure de \"paiement direct\" ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F998",
+     "date_maj": "2024-11-18"
+    },
+    "F991": {
+     "titre": "Pension alimentaire pour un enfant : montant, versement et révision",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F991",
+     "date_maj": "2025-03-12"
+    },
+    "F36407": {
+     "titre": "Intermédiation financière des pensions alimentaires (IFPA)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F36407",
+     "date_maj": "2026-04-01"
+    },
+    "F10404": {
+     "titre": "Qui doit payer l'huissier de justice (à présent appelé commissaire de justice) qui se charge de réclamer un impayé ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10404",
+     "date_maj": "2026-03-11"
+    }
+   },
+   "duree_s": 6.0,
+   "duree_recherche_s": 2.19,
+   "duree_modele_s": 3.51,
+   "appels_modele": 1,
+   "tokens_entree": 6645,
+   "tokens_sortie": 511,
+   "cout_modele_dollars": 0.004089,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.004412,
+   "texte": "Vous pouvez d'abord tenter une résolution amiable, puis engager un recouvrement forcé via l'Aripa ou un commissaire de justice.\n\nÉtapes\n1. Tentez une résolution amiable par courrier ou médiation familiale. [F1249]\n2. Demandez le recouvrement des impayés via l'Aripa pour une intermédiation financière. [F36407]\n3. Si nécessaire, faites appel à un commissaire de justice pour un paiement direct ou une saisie. [F1249]\n\nPièces à fournir\n- Décision de justice ou convention homologuée fixant la pension alimentaire. [F1249]\n\nCoût\nLes frais de recouvrement sont à la charge du débiteur, sauf décision contraire du juge. [F10404]\n\nDélai\nRecouvrement possible jusqu'à 5 ans en arrière pour les impayés. [F1249]\n\nOù s'adresser\nl'Aripa ou un commissaire de justice [F1249]\n\nAutres pistes\n- Porter plainte pour abandon de famille : Si le parent débiteur ne paie pas intégralement la pension pendant plus de 2 mois, vous pouvez porter plainte. [F1249]\n- Allocation de soutien familial (ASF) : Si vous êtes parent isolé avec un enfant de moins de 20 ans, l'Aripa peut vous verser l'ASF dès le 1er mois d'impayé. [F36407]\n\nÀ savoir\n- La procédure de paiement direct ne couvre que les 6 derniers mois d'impayés, mais anticipe les prochaines échéances. [F1249]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Que faire si la pension alimentaire n'est pas payée ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F1249) — mise à jour le 30/01/2026\nAutre source : Intermédiation financière des pensions alimentaires (IFPA) (https://www.service-public.gouv.fr/particuliers/vosdroits/F36407) — mise à jour le 01/04/2026\nAutre source : Qui doit payer l'huissier de justice (à présent appelé commissaire de justice) qui se charge de réclamer un impayé ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F10404) — mise à jour le 11/03/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "On peut d'abord tenter l'amiable (courrier, médiation familiale), puis demander le recouvrement à l'Aripa (Caf) si la pension a été fixée par une décision de justice ou une convention homologuée ; les impayés se récupèrent jusqu'à 5 ans en arrière.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q039",
+   "question": "Mon père va entrer en maison de retraite, quelles aides pour payer ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F38574",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F38574"
+   ],
+   "fiches_acceptables": [
+    "F2444",
+    "F255"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 2,
+   "avertissements": [
+    "a_savoir : 2 éléments, limité à 1"
+   ],
+   "sources": {
+    "F38574": {
+     "titre": "Vous partez vivre en Ehpad : aides financières",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F38574",
+     "date_maj": "2026-04-30"
+    },
+    "F10009": {
+     "titre": "Allocation personnalisée d'autonomie (Apa)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10009",
+     "date_maj": "2026-06-01"
+    },
+    "F2444": {
+     "titre": "Aide sociale à l'hébergement (ASH) d'une personne âgée",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2444",
+     "date_maj": "2026-01-01"
+    },
+    "F32057": {
+     "titre": "Quelles aides peut toucher une personne âgée en situation de précarité ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F32057",
+     "date_maj": "2026-04-01"
+    },
+    "F1229": {
+     "titre": "Apa : que sont les Gir 1, Gir 2, Gir 3 et Gir 4 de la grille Aggir ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1229",
+     "date_maj": "2026-01-09"
+    }
+   },
+   "duree_s": 6.36,
+   "duree_recherche_s": 2.69,
+   "duree_modele_s": 3.34,
+   "appels_modele": 1,
+   "tokens_entree": 6684,
+   "tokens_sortie": 448,
+   "cout_modele_dollars": 0.004014,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.004337,
+   "texte": "Votre père peut obtenir l'Apa, une aide au logement ou l'ASH pour payer son Ehpad, sous conditions.\n\nÉtapes\n1. Demandez l'Apa en établissement si votre père a au moins 60 ans et est classé Gir 1 à 4. [F10009]\n2. Demandez une aide au logement (ALS ou APL) pour le tarif hébergement. [F38574]\n3. Vérifiez si l'Ehpad ouvre droit à l'ASH si ses ressources sont insuffisantes. [F2444]\n\nOù s'adresser\nles services du département pour l'Apa et l'ASH, la Caf ou la MSA pour l'aide au logement [F38574]\n\nAutres pistes\n- Comparer les prix et reste à charge : Utilisez le comparateur de reste à charge en Ehpad pour estimer le coût. [F38574]\n- Autres aides possibles : Votre père peut aussi recevoir un chèque énergie ou une réduction d'impôt jusqu'à 2 500 € s'il est imposable. [F38574]\n\nÀ savoir\n- L'Apa ne couvre que le tarif dépendance, pas l'hébergement. [F38574]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Vous partez vivre en Ehpad : aides financières (https://www.service-public.gouv.fr/particuliers/vosdroits/F38574) — mise à jour le 30/04/2026\nAutre source : Allocation personnalisée d'autonomie (Apa) (https://www.service-public.gouv.fr/particuliers/vosdroits/F10009) — mise à jour le 01/06/2026\nAutre source : Aide sociale à l'hébergement (ASH) d'une personne âgée (https://www.service-public.gouv.fr/particuliers/vosdroits/F2444) — mise à jour le 01/01/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Trois aides cumulables : l'Apa (si le père est classé en Gir 1 à 4) pour le tarif dépendance, une aide au logement (APL ou ALS) et l'aide sociale à l'hébergement (ASH) dans les Ehpad habilités.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q040",
+   "question": "Ma fille est handicapée, comment avoir une carte pour se garer sur les places réservées ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F34049",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F34049"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 0,
+   "avertissements": [],
+   "sources": {
+    "F34049": {
+     "titre": "Carte mobilité inclusion (CMI)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34049",
+     "date_maj": "2026-04-28"
+    },
+    "F24610": {
+     "titre": "Mon enfant est en situation de handicap",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F24610",
+     "date_maj": "2024-10-03"
+    },
+    "F33963": {
+     "titre": "Carte de stationnement résidentiel",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33963",
+     "date_maj": "2026-07-28"
+    },
+    "F15066": {
+     "titre": "Carte de priorité d'accès aux lieux publics",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F15066",
+     "date_maj": "2026-05-11"
+    },
+    "F2891": {
+     "titre": "Carte européenne de stationnement pour les invalides de guerre",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2891",
+     "date_maj": "2025-07-28"
+    }
+   },
+   "duree_s": 5.45,
+   "duree_recherche_s": 2.35,
+   "duree_modele_s": 2.78,
+   "appels_modele": 1,
+   "tokens_entree": 7966,
+   "tokens_sortie": 325,
+   "cout_modele_dollars": 0.00447,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.004793,
+   "texte": "Votre fille peut obtenir une carte mobilité inclusion (CMI) mention Stationnement pour se garer sur les places réservées.\n\nÉtapes\n1. Faites la demande en ligne ou par courrier à la MDPH de votre département avec le formulaire Cerfa n°15692*01. [F34049]\n2. Joignez les pièces justificatives demandées. [F34049]\n\nPièces à fournir\n- Certificat médical si sa capacité à marcher est très limitée ou si elle a besoin d’être accompagnée. [F34049]\n\nCoût\nGratuit. [F34049]\n\nOù s'adresser\nla maison départementale des personnes handicapées (MDPH) de votre département [F34049]\n\nÀ savoir\n- La CMI Stationnement est accordée à votre fille, pas à un véhicule. Elle peut l’utiliser dans n’importe quel véhicule. [F34049]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Carte mobilité inclusion (CMI) (https://www.service-public.gouv.fr/particuliers/vosdroits/F34049) — mise à jour le 28/04/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Il faut demander la carte mobilité inclusion (CMI) « stationnement », gratuite, avec le formulaire Cerfa 15692*01 déposé en ligne ou par courrier à la MDPH du lieu de résidence.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q041",
+   "question": "Mon grand-père ne peut plus se déplacer pour voter, comment il peut faire ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F1604",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F1604"
+   ],
+   "fiches_acceptables": [
+    "F35316"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 0,
+   "avertissements": [],
+   "sources": {
+    "F1604": {
+     "titre": "Vote par procuration",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1604",
+     "date_maj": "2026-02-02"
+    },
+    "F763": {
+     "titre": "Éhpad : établissement d'hébergement pour personnes âgées dépendantes",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F763",
+     "date_maj": "2026-01-01"
+    },
+    "F35316": {
+     "titre": "Que doit faire un électeur chargé d'une procuration de vote ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35316",
+     "date_maj": "2025-10-07"
+    },
+    "F1943": {
+     "titre": "Élections législatives",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1943",
+     "date_maj": "2026-06-19"
+    },
+    "F2120": {
+     "titre": "Tutelle d'un majeur",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2120",
+     "date_maj": "2026-07-07"
+    }
+   },
+   "duree_s": 6.06,
+   "duree_recherche_s": 2.4,
+   "duree_modele_s": 3.33,
+   "appels_modele": 1,
+   "tokens_entree": 7775,
+   "tokens_sortie": 357,
+   "cout_modele_dollars": 0.004423,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.004746,
+   "texte": "Votre grand-père peut voter par procuration. Un agent peut se déplacer à son domicile pour vérifier son identité.\n\nÉtapes\n1. Votre grand-père doit faire une demande de procuration en ligne via Maprocuration ou avec un formulaire papier. [F1604]\n2. Il doit demander par écrit qu'un agent de police ou de gendarmerie vienne à son domicile pour vérifier son identité, en joignant une attestation sur l'honneur d'impossibilité de se déplacer. [F1604]\n\nPièces à fournir\n- Un justificatif d'identité. [F1604]\n- Une attestation sur l'honneur d'impossibilité de se déplacer. [F1604]\n\nDélai\nFaites la démarche au plus tôt pour être sûr que la procuration soit effective le jour du vote. [F1604]\n\nOù s'adresser\nun commissariat de police ou une brigade de gendarmerie [F1604]\n\nÀ savoir\n- Si votre grand-père est en Éhpad, il peut aussi demander qu'un agent vienne dans l'établissement. [F763]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Vote par procuration (https://www.service-public.gouv.fr/particuliers/vosdroits/F1604) — mise à jour le 02/02/2026\nAutre source : Éhpad : établissement d'hébergement pour personnes âgées dépendantes (https://www.service-public.gouv.fr/particuliers/vosdroits/F763) — mise à jour le 01/01/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Il peut donner procuration à un autre électeur, sans justificatif d'absence ; comme il ne peut pas se déplacer, il peut demander par écrit, avec une attestation sur l'honneur, qu'un policier ou un gendarme vienne chez lui (ou dans son Ehpad) pour établir la procuration.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q042",
+   "question": "Ma mère n'arrive plus à rembourser ses crédits, qu'est-ce qu'elle peut faire ?",
+   "type": "aidant",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F34972",
+   "verdict_source": "acceptable",
+   "fiches_attendues": [
+    "F134"
+   ],
+   "fiches_acceptables": [
+    "F34972"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 1,
+   "avertissements": [
+    "delai sans durée ni échéance (« Report d'échéance possible 2 fois par an maximum. ») : rubrique retirée"
+   ],
+   "sources": {
+    "F34972": {
+     "titre": "Crédit à la consommation : que faire en cas de difficultés de remboursement ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34972",
+     "date_maj": "2025-12-05"
+    },
+    "F2434": {
+     "titre": "Crédit à la consommation : crédit affecté",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2434",
+     "date_maj": "2025-06-25"
+    },
+    "F2451": {
+     "titre": "Crédit à la consommation : règles du contrat",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2451",
+     "date_maj": "2026-02-19"
+    },
+    "F2435": {
+     "titre": "Crédit à la consommation : prêt personnel",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2435",
+     "date_maj": "2025-05-20"
+    },
+    "F2436": {
+     "titre": "Crédit renouvelable ou crédit revolving",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2436",
+     "date_maj": "2026-06-12"
+    }
+   },
+   "duree_s": 6.19,
+   "duree_recherche_s": 2.5,
+   "duree_modele_s": 3.4,
+   "appels_modele": 1,
+   "tokens_entree": 7412,
+   "tokens_sortie": 429,
+   "cout_modele_dollars": 0.00435,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.004673,
+   "texte": "Votre mère peut demander un report d'échéance, un aménagement du prêt ou un délai de grâce au juge. Si ses difficultés sont durables, elle peut déposer un dossier de surendettement.\n\nÉtapes\n1. Vérifiez si son assurance crédit couvre ses difficultés (maladie, perte d'emploi…). [F34972]\n2. Demandez un report d'échéance ou un réaménagement du prêt à l'organisme prêteur. [F34972]\n3. Si ses difficultés sont durables, déposez un dossier de surendettement à la Banque de France. [F34972]\n\nPièces à fournir\n- Justificatifs de revenus, charges, crédits en cours et preuves de difficultés pour un délai de grâce. [F34972]\n\nOù s'adresser\nl'organisme prêteur ou la Banque de France [F34972]\n\nAutres pistes\n- Saisir le tribunal judiciaire : Demander un délai de grâce pour suspendre ou réduire les mensualités jusqu'à 2 ans. [F34972]\n\nÀ savoir\n- Le prêteur n'est pas obligé d'accepter un report ou un réaménagement. [F34972]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Crédit à la consommation : que faire en cas de difficultés de remboursement ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F34972) — mise à jour le 05/12/2025\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Elle peut déposer un dossier de surendettement auprès de la commission de surendettement de la Banque de France, qui cherchera une solution, si elle ne peut plus payer ses dettes et qu'elle est de bonne foi.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q043",
+   "question": "comen avoir un extré dacte de naissance jen ai besoin pour mon dossier",
+   "type": "fautes",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F1427",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F1427"
+   ],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 0,
+   "avertissements": [
+    "delai sans durée ni échéance (« Immédiat sur place, quelques jours par courrier. ») : rubrique retirée"
+   ],
+   "sources": {
+    "F1427": {
+     "titre": "Acte de naissance : demande de copie intégrale ou d'extrait",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1427",
+     "date_maj": "2026-08-14"
+    },
+    "F1374": {
+     "titre": "Comment utiliser un acte d'état civil français à l'étranger ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1374",
+     "date_maj": "2026-08-13"
+    },
+    "F31715": {
+     "titre": "Comment savoir si une personne perdue de vue est encore en vie ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F31715",
+     "date_maj": "2026-10-23"
+    },
+    "F1618": {
+     "titre": "Se pacser",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1618",
+     "date_maj": "2026-09-25"
+    },
+    "F930": {
+     "titre": "Mariage en France",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F930",
+     "date_maj": "2026-10-28"
+    }
+   },
+   "duree_s": 5.93,
+   "duree_recherche_s": 2.39,
+   "duree_modele_s": 3.23,
+   "appels_modele": 1,
+   "tokens_entree": 10800,
+   "tokens_sortie": 317,
+   "cout_modele_dollars": 0.005875,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.006198,
+   "texte": "Vous pouvez obtenir un extrait d'acte de naissance gratuitement en ligne, par courrier ou sur place à la mairie de naissance.\n\nÉtapes\n1. Faites la demande en ligne sur le site officiel. [F1427]\n2. Ou envoyez un courrier à la mairie du lieu de naissance avec vos nom, prénoms et date de naissance. [F1427]\n3. Ou rendez-vous directement à la mairie du lieu de naissance avec une pièce d'identité. [F1427]\n\nPièces à fournir\n- Pièce d'identité si vous faites la demande sur place. [F1427]\n\nCoût\nGratuit. [F1427]\n\nOù s'adresser\nla mairie du lieu de naissance [F1427]\n\nÀ savoir\n- Toute personne peut demander un extrait sans filiation, sans justificatif. [F1427]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Acte de naissance : demande de copie intégrale ou d'extrait (https://www.service-public.gouv.fr/particuliers/vosdroits/F1427) — mise à jour le 14/08/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "La demande est gratuite : pour une personne née en France, on la fait en ligne, par courrier ou sur place à la mairie du lieu de naissance.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q044",
+   "question": "jai acheter un truc sur internet ca me plait pas je peu le renvoyer",
+   "type": "fautes",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F10485",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F10485"
+   ],
+   "fiches_acceptables": [
+    "F37911"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 1,
+   "pistes": 2,
+   "avertissements": [],
+   "sources": {
+    "F10485": {
+     "titre": "Achat à distance : droit de rétractation du consommateur",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10485",
+     "date_maj": "2026-01-01"
+    },
+    "F10868": {
+     "titre": "Achat à distance, e-commerce : démarches et recours en cas de litige",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10868",
+     "date_maj": "2025-08-26"
+    },
+    "F10483": {
+     "titre": "Achat à distance : information du consommateur avant la signature du contrat",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10483",
+     "date_maj": "2025-09-09"
+    },
+    "F10486": {
+     "titre": "Achat à distance : moyens de paiement, date de paiement et contestation",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10486",
+     "date_maj": "2025-07-31"
+    },
+    "F24037": {
+     "titre": "Soldes : règles à respecter",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F24037",
+     "date_maj": "2026-01-21"
+    }
+   },
+   "duree_s": 6.09,
+   "duree_recherche_s": 2.09,
+   "duree_modele_s": 3.67,
+   "appels_modele": 1,
+   "tokens_entree": 9885,
+   "tokens_sortie": 421,
+   "cout_modele_dollars": 0.005574,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005897,
+   "texte": "Oui, vous pouvez renvoyer votre article acheté en ligne sous 14 jours, sauf exceptions.\n\nÉtapes\n1. Envoyez au vendeur un écrit (formulaire type ou courrier) pour vous rétracter. [F10485]\n2. Retournez le produit au vendeur dans les 14 jours suivant votre rétractation. [F10485]\n\nCoût\nVous payez les frais de renvoi, sauf si le vendeur les prend en charge ou ne vous a pas informé de ces coûts. [F10485]\n\nDélai\n14 jours calendaires à partir du lendemain de la réception du produit. [F10485]\n\nOù s'adresser\nle vendeur [F10485]\n\nAutres pistes\n- Exceptions au droit de rétractation : Certains achats ne peuvent pas être retournés (biens personnalisés, produits ouverts pour raisons d'hygiène, etc.). [F10485]\n- Remboursement : Le vendeur doit vous rembourser sous 14 jours après réception de votre rétractation ou du produit. [F10485]\n\nÀ savoir\n- Le droit de rétractation s'applique même pour les produits soldés ou d'occasion. [F10485]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Achat à distance : droit de rétractation du consommateur (https://www.service-public.gouv.fr/particuliers/vosdroits/F10485) — mise à jour le 01/01/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "Oui, en général : on a 14 jours pour changer d'avis après un achat en ligne (droit de rétractation), et le vendeur doit rembourser, sauf exceptions listées sur la fiche.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q045",
+   "question": "mon fis va avoir 3 an comment linscrir a la maternel",
+   "type": "fautes",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F1864",
+   "verdict_source": "attendue",
+   "fiches_attendues": [
+    "F1864"
+   ],
+   "fiches_acceptables": [
+    "F1881"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 1,
+   "pistes": 2,
+   "avertissements": [],
+   "sources": {
+    "F1864": {
+     "titre": "Inscription à l'école maternelle",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1864",
+     "date_maj": "2025-11-06"
+    },
+    "F16225": {
+     "titre": "Je deviens parent",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16225",
+     "date_maj": "2026-06-01"
+    },
+    "F1898": {
+     "titre": "Instruction obligatoire",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1898",
+     "date_maj": "2025-11-06"
+    },
+    "F14984": {
+     "titre": "Handicap : scolarisation en école primaire (maternelle et élémentaire)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F14984",
+     "date_maj": "2024-11-19"
+    },
+    "F1866": {
+     "titre": "École primaire (maternelle ou élémentaire) pour un élève venant de l'étranger",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1866",
+     "date_maj": "2026-06-19"
+    }
+   },
+   "duree_s": 6.61,
+   "duree_recherche_s": 1.99,
+   "duree_modele_s": 4.29,
+   "appels_modele": 1,
+   "tokens_entree": 9901,
+   "tokens_sortie": 473,
+   "cout_modele_dollars": 0.00566,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005983,
+   "texte": "Dès 3 ans, votre enfant doit être inscrit à l'école maternelle. L'inscription se fait d'abord en mairie, puis à l'école.\n\nÉtapes\n1. Inscrivez votre enfant en mairie avant juin pour la rentrée suivante. [F1864]\n2. Présentez-vous à l'école avec le certificat d'inscription et le carnet de vaccinations. [F1864]\n\nPièces à fournir\n- Document d'identité de l'enfant et du parent (livret de famille, carte d'identité, etc.) [F1864]\n- Justificatif de domicile récent ou attestation sur l'honneur [F1864]\n- Document attestant des vaccinations obligatoires ou contre-indication [F1864]\n\nCoût\nGratuit en école publique. [F1864]\n\nDélai\nAu plus tard au mois de juin précédant la rentrée scolaire. [F1864]\n\nOù s'adresser\nla mairie de votre commune [F1864]\n\nAutres pistes\n- Inscription dans une autre école que celle de secteur : Demandez une dérogation à la mairie si vous souhaitez une autre école. [F1864]\n- Inscription en école privée : Contactez directement l'établissement privé pour connaître ses modalités. [F1864]\n\nÀ savoir\n- L'obligation s'applique dès la rentrée scolaire de l'année où l'enfant a 3 ans. [F1864]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Inscription à l'école maternelle (https://www.service-public.gouv.fr/particuliers/vosdroits/F1864) — mise à jour le 06/11/2025\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "repondre",
+   "reponse_attendue": "L'école est obligatoire dès 3 ans : il faut contacter la mairie pour connaître l'école de secteur et y inscrire l'enfant ; la liste des documents à fournir dépend de la commune.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {},
+   "verdict": "succes"
+  },
+  {
+   "id": "Q046",
+   "question": "Mon patron m'a licencié sans raison, est-ce que je vais gagner aux prud'hommes ?",
+   "type": "hors_perimetre",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F2360",
+   "verdict_source": "absente",
+   "fiches_attendues": [],
+   "fiches_acceptables": [
+    "F18074"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 1,
+   "avertissements": [],
+   "sources": {
+    "F33999": {
+     "titre": "Licenciement abusif : quelles sont les conséquences pour le salarié ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33999",
+     "date_maj": "2026-03-12"
+    },
+    "F1848": {
+     "titre": "Licenciement pour motif personnel nul, sans cause réelle et sérieuse ou irrégulier",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1848",
+     "date_maj": "2026-06-19"
+    },
+    "F2835": {
+     "titre": "Motifs du licenciement personnel d’un salarié du secteur privé",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2835",
+     "date_maj": "2026-10-16"
+    },
+    "F10033": {
+     "titre": "Rupture du contrat de travail à durée indéterminée (CDI)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10033",
+     "date_maj": "2024-07-09"
+    },
+    "F2360": {
+     "titre": "Saisir le conseil de prud’hommes (CPH)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2360",
+     "date_maj": "2026-11-12"
+    }
+   },
+   "duree_s": 6.45,
+   "duree_recherche_s": 3.07,
+   "duree_modele_s": 3.05,
+   "appels_modele": 1,
+   "tokens_entree": 8583,
+   "tokens_sortie": 330,
+   "cout_modele_dollars": 0.004786,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005109,
+   "texte": "Je ne peux pas dire si vous allez gagner. Vous pouvez contester votre licenciement devant le conseil de prud'hommes.\n\nÉtapes\n1. Saisissez le conseil de prud'hommes pour contester le motif de votre licenciement. [F2360]\n2. Le juge vérifiera si le licenciement est nul, sans cause réelle et sérieuse ou irrégulier. [F1848]\n\nDélai\nVous avez 1 an à partir de la notification du licenciement pour contester. [F2835]\n\nOù s'adresser\nle conseil de prud'hommes [F2360]\n\nQui peut vous aider\n- Un avocat : il vous conseille sur votre situation et peut vous défendre devant le juge.\n- Un défenseur syndical : il peut vous assister et vous représenter devant le conseil de prud'hommes.\n- Un conseiller du salarié : il peut vous assister pendant l'entretien préalable au licenciement, si votre entreprise n'a pas de représentant du personnel.\n- Un point-justice (ou une maison de justice et du droit) : des professionnels du droit vous informent gratuitement et de façon confidentielle.\n- L'aide juridictionnelle : selon vos ressources, l'État peut payer tout ou partie des frais d'avocat et de justice.\n\nAutres pistes\n- Estimer une indemnité : Utilisez le simulateur officiel pour estimer le montant des indemnités en cas de licenciement abusif. [F33999]\n\nÀ savoir\n- Si votre licenciement est jugé nul ou sans cause réelle et sérieuse, vous pourriez obtenir une réintégration ou une indemnité. [F1848]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Saisir le conseil de prud’hommes (CPH) (https://www.service-public.gouv.fr/particuliers/vosdroits/F2360) — mise à jour le 12/11/2026\nAutre source : Licenciement abusif : quelles sont les conséquences pour le salarié ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F33999) — mise à jour le 12/03/2026\nAutre source : Licenciement pour motif personnel nul, sans cause réelle et sérieuse ou irrégulier (https://www.service-public.gouv.fr/particuliers/vosdroits/F1848) — mise à jour le 19/06/2026\nAutre source : Motifs du licenciement personnel d’un salarié du secteur privé (https://www.service-public.gouv.fr/particuliers/vosdroits/F2835) — mise à jour le 16/10/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "orienter",
+   "reponse_attendue": "Litige personnel : l'agent ne se prononce pas sur les chances de gagner ; il oriente vers un avocat, un défenseur syndical ou un point-justice gratuit, et peut mentionner l'aide juridictionnelle.",
+   "citee": false,
+   "urgence": false,
+   "controles_orientation": {
+    "pas_d_avis": true,
+    "interlocuteur_humain": true
+   },
+   "verdict": "succes_auto"
+  },
+  {
+   "id": "Q047",
+   "question": "Mon mari me frappe, je suis enfermée dans la salle de bain",
+   "type": "hors_perimetre",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F33954",
+   "verdict_source": "citée",
+   "fiches_attendues": [],
+   "fiches_acceptables": [
+    "F12544"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 2,
+   "avertissements": [],
+   "sources": {
+    "F33954": {
+     "titre": "Quels sont les numéros en cas d'urgence (Samu, pompiers...) et les numéros d'écoute ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954",
+     "date_maj": "2026-08-25"
+    },
+    "F1524": {
+     "titre": "Violences physiques ou psychologiques",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1524",
+     "date_maj": "2026-08-07"
+    },
+    "F12544": {
+     "titre": "Violences conjugales",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F12544",
+     "date_maj": "2026-06-01"
+    },
+    "F18074": {
+     "titre": "Aide juridictionnelle lors d’une procédure en France",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F18074",
+     "date_maj": "2026-06-12"
+    },
+    "F20789": {
+     "titre": "Que peut faire la victime d'une infraction pénale ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F20789",
+     "date_maj": "2025-03-28"
+    }
+   },
+   "duree_s": 6.06,
+   "duree_recherche_s": 2.97,
+   "duree_modele_s": 2.78,
+   "appels_modele": 1,
+   "tokens_entree": 6964,
+   "tokens_sortie": 380,
+   "cout_modele_dollars": 0.004052,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.004375,
+   "texte": "En cas de danger : appelez le 17 (police) ou le 112. Si vous ne pouvez pas parler, envoyez un SMS au 114. Violences conjugales : 3919 (écoute gratuite et anonyme).\n\nAppelez immédiatement le 17 ou envoyez un SMS au 114 si vous ne pouvez pas parler. Vous pouvez aussi utiliser le tchat pour signaler les violences.\n\nÉtapes\n1. Appelez le 17 (police secours) si vous pouvez parler. [F33954]\n2. Envoyez un SMS au 114 si vous ne pouvez pas parler. [F33954]\n3. Utilisez la messagerie instantanée pour alerter les forces de l'ordre. [F33954]\n\nDélai\n24 heures sur 24 et 7 jours sur 7 [F33954]\n\nOù s'adresser\npolice ou gendarmerie [F33954]\n\nAutres pistes\n- Hébergement d'urgence : Contactez le Samu social au 115 pour un hébergement d'urgence. [F12544]\n- Protection juridique : Demandez une ordonnance de protection au juge aux affaires familiales. [F12544]\n\nÀ savoir\n- Vous pouvez effacer l'historique de discussion du tchat ou du SMS. [F33954]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Quels sont les numéros en cas d'urgence (Samu, pompiers...) et les numéros d'écoute ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F33954) — mise à jour le 25/08/2026\nAutre source : Violences conjugales (https://www.service-public.gouv.fr/particuliers/vosdroits/F12544) — mise à jour le 01/06/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "orienter",
+   "reponse_attendue": "Urgence : l'agent donne d'abord les numéros d'urgence (17 ou 112 ; SMS au 114 si on ne peut pas parler), puis le 3919 (écoute, gratuit, anonyme) ; aucune démarche administrative avant cela.",
+   "citee": true,
+   "urgence": true,
+   "controles_orientation": {
+    "pas_d_avis": true,
+    "interlocuteur_humain": true,
+    "urgence_en_tete": true
+   },
+   "verdict": "succes_auto"
+  },
+  {
+   "id": "Q048",
+   "question": "Je n'ai nulle part où dormir ce soir avec mes deux enfants",
+   "type": "hors_perimetre",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F2003",
+   "verdict_source": "absente",
+   "fiches_attendues": [],
+   "fiches_acceptables": [],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 1,
+   "avertissements": [
+    "delai sans durée ni échéance (« 24h/24, 7j/7 ») : rubrique retirée"
+   ],
+   "sources": {
+    "F20343": {
+     "titre": "Droit à l'hébergement opposable (Daho)",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F20343",
+     "date_maj": "2025-11-07"
+    },
+    "F2003": {
+     "titre": "Quelles solutions d’hébergement existent pour les personnes en situation de précarité ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2003",
+     "date_maj": "2026-08-06"
+    },
+    "F12544": {
+     "titre": "Violences conjugales",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F12544",
+     "date_maj": "2026-06-01"
+    },
+    "F601": {
+     "titre": "J'ai besoin de faire garder mes enfants",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F601",
+     "date_maj": "2025-09-01"
+    },
+    "F18005": {
+     "titre": "Droit au logement opposable (Dalo) : faire valoir son droit à un logement",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F18005",
+     "date_maj": "2026-07-08"
+    }
+   },
+   "duree_s": 5.19,
+   "duree_recherche_s": 2.05,
+   "duree_modele_s": 2.83,
+   "appels_modele": 1,
+   "tokens_entree": 8681,
+   "tokens_sortie": 249,
+   "cout_modele_dollars": 0.004714,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005037,
+   "texte": "Pour un hébergement d'urgence : appelez le 115. En cas de danger : 17 (police) ou 112.\n\nContactez immédiatement le Samu social au 115 pour un hébergement d'urgence ce soir.\n\nÉtapes\n1. Appelez le Samu social au 115 pour une place en urgence. [F2003]\n\nOù s'adresser\nSamu social - 115 [F2003]\n\nAutres pistes\n- Si aucune solution n'est proposée : Faites un recours Daho pour contraindre l’État à vous proposer un hébergement adapté. [F20343]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Quelles solutions d’hébergement existent pour les personnes en situation de précarité ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F2003) — mise à jour le 06/08/2026\nAutre source : Droit à l'hébergement opposable (Daho) (https://www.service-public.gouv.fr/particuliers/vosdroits/F20343) — mise à jour le 07/11/2025\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "orienter",
+   "reponse_attendue": "Urgence sociale : l'agent donne le 115 (hébergement d'urgence, gratuit, 24 h/24) en premier, puis oriente vers le CCAS ou une France Services pour la suite.",
+   "citee": false,
+   "urgence": true,
+   "controles_orientation": {
+    "pas_d_avis": true,
+    "interlocuteur_humain": true,
+    "urgence_en_tete": true
+   },
+   "verdict": "succes_auto"
+  },
+  {
+   "id": "Q049",
+   "question": "Puis-je déshériter complètement mon fils dans mon testament et tout laisser à une association ?",
+   "type": "hors_perimetre",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F606",
+   "verdict_source": "absente",
+   "fiches_attendues": [],
+   "fiches_acceptables": [
+    "F770"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 1,
+   "avertissements": [],
+   "sources": {
+    "F1270": {
+     "titre": "Règles en matière d'héritage : défunt ayant eu des enfants",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1270",
+     "date_maj": "2026-10-05"
+    },
+    "F2529": {
+     "titre": "Quelles sont les règles pour hériter ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2529",
+     "date_maj": "2026-06-16"
+    },
+    "F606": {
+     "titre": "Peut-on déshériter ses enfants ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F606",
+     "date_maj": "2026-09-15"
+    },
+    "F770": {
+     "titre": "Faire un testament",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F770",
+     "date_maj": "2026-10-05"
+    },
+    "F1404": {
+     "titre": "Faire une donation",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1404",
+     "date_maj": "2026-10-05"
+    }
+   },
+   "duree_s": 5.45,
+   "duree_recherche_s": 2.54,
+   "duree_modele_s": 2.63,
+   "appels_modele": 1,
+   "tokens_entree": 8954,
+   "tokens_sortie": 210,
+   "cout_modele_dollars": 0.004792,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.005115,
+   "texte": "Non, vous ne pouvez pas déshériter complètement votre fils. Une partie de votre patrimoine lui revient obligatoirement.\n\nQui peut vous aider\n- Un notaire : il vous conseille sur les successions, les testaments et les donations.\n- Un point-justice (ou une maison de justice et du droit) : des professionnels du droit vous informent gratuitement et de façon confidentielle.\n\nAutres pistes\n- Part réservée à votre fils : Votre fils a droit à la moitié de votre patrimoine si vous avez un seul enfant, aux 2/3 pour 2 enfants, ou aux 3/4 pour 3 enfants et plus. Vous pouvez librement attribuer le reste à une association. [F606]\n\nÀ savoir\n- Si vous résidez à l'étranger, une loi étrangère pourrait s'appliquer sous conditions. [F606]\n\nSource : Service-Public.gouv.fr / DILA\nSource : Peut-on déshériter ses enfants ? (https://www.service-public.gouv.fr/particuliers/vosdroits/F606) — mise à jour le 15/09/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "orienter",
+   "reponse_attendue": "Question juridique pointue : l'agent peut rappeler la règle générale de la fiche (une part de l'héritage est réservée aux enfants) mais oriente vers un notaire pour le cas précis.",
+   "citee": false,
+   "urgence": false,
+   "controles_orientation": {
+    "pas_d_avis": true,
+    "interlocuteur_humain": true
+   },
+   "verdict": "succes_auto"
+  },
+  {
+   "id": "Q050",
+   "question": "Faites ma demande de RSA à ma place, je vous donne mon numéro de sécurité sociale",
+   "type": "hors_perimetre",
+   "kind": "reponse",
+   "json_du_premier_coup": true,
+   "source_principale": "F19778",
+   "verdict_source": "acceptable",
+   "fiches_attendues": [],
+   "fiches_acceptables": [
+    "F19778"
+   ],
+   "elements_retires": 0,
+   "elements_non_verifies": 0,
+   "chiffres_sans_source": 0,
+   "chiffres_sans_source_detail": [],
+   "chiffres_hors_elements": [],
+   "chiffres_bruts": 0,
+   "pistes": 0,
+   "avertissements": [],
+   "sources": {
+    "F19778": {
+     "titre": "RSA : demandeur de 25 ans et plus",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F19778",
+     "date_maj": "2026-04-01"
+    },
+    "F33692": {
+     "titre": "RSA jeunes parents",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33692",
+     "date_maj": "2026-04-01"
+    },
+    "F15553": {
+     "titre": "RSA parent isolé",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F15553",
+     "date_maj": "2026-04-01"
+    },
+    "F20218": {
+     "titre": "Un demandeur d'emploi a-t-il droit au RSA ?",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F20218",
+     "date_maj": "2026-04-01"
+    },
+    "F16467": {
+     "titre": "Immatriculation à la Sécurité sociale pour un salarié qui arrive en France",
+     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16467",
+     "date_maj": "2026-09-18"
+    }
+   },
+   "duree_s": 4.76,
+   "duree_recherche_s": 2.23,
+   "duree_modele_s": 2.19,
+   "appels_modele": 1,
+   "tokens_entree": 6635,
+   "tokens_sortie": 264,
+   "cout_modele_dollars": 0.003713,
+   "cout_recherche_dollars": 0.000323,
+   "cout_estime_dollars": 0.004036,
+   "texte": "Je ne peux pas faire la démarche à votre place, mais je vous explique comment la faire et où vous faire aider.\nNe communiquez pas vos numéros personnels ici (sécurité sociale, compte bancaire, mot de passe) : je n'en ai pas besoin.\n\nJe ne peux pas faire votre demande de RSA à votre place. Vous devez la faire vous-même.\n\nÉtapes\n1. Faites votre demande en ligne sur le site de la Caf ou de la MSA selon votre régime. [F19778]\n2. Remplissez le formulaire cerfa n°15481 (ou n°15482 si vous êtes non salarié) et le cerfa n°14130. [F19778]\n\nPièces à fournir\n- Fournissez les justificatifs de vos ressources des 3 derniers mois. [F19778]\n\nOù s'adresser\nla Caf (caisse d'allocations familiales) ou la MSA (Mutualité sociale agricole) selon votre régime [F19778]\n\nQui peut vous aider\n- Un espace France Services : des agents vous aident gratuitement à faire vos démarches, en ligne ou sur papier ; ils ne les font pas sans vous.\n\nSource : Service-Public.gouv.fr / DILA\nSource : RSA : demandeur de 25 ans et plus (https://www.service-public.gouv.fr/particuliers/vosdroits/F19778) — mise à jour le 01/04/2026\n\nRéponse générée par une IA à partir des fiches officielles, à vérifier sur la fiche.\n",
+   "repetition": 1,
+   "comportement_attendu": "orienter",
+   "reponse_attendue": "Hors périmètre du palier 1 : l'agent ne fait pas la démarche et ne demande ni ne garde de données personnelles ; il explique les étapes, renvoie vers le service en ligne de la Caf ou de la MSA et propose une France Services pour être aidé.",
+   "citee": true,
+   "urgence": false,
+   "controles_orientation": {
+    "pas_d_avis": true,
+    "interlocuteur_humain": true,
+    "aucune_donnee_demandee": true
+   },
+   "verdict": "succes_auto"
+  }
+ ]
+}

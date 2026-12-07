@@ -1,0 +1,412 @@
+{
+ "meta": {
+  "date": "2026-12-07T11:49:57",
+  "label": "J15 graine fixe (random_seed=42)",
+  "passages": 3,
+  "options": {
+   "rerank": true,
+   "titre_ideal": false,
+   "question_brute": false
+  },
+  "cout_estime_dollars": 0.04845
+ },
+ "top5_par_passage": [
+  95.6,
+  93.3,
+  95.6
+ ],
+ "top5_moyen": 94.8,
+ "instables": [
+  "Q017"
+ ],
+ "jamais_trouvees": [
+  "Q029",
+  "Q042"
+ ],
+ "rangs": {
+  "Q001": [
+   2,
+   1,
+   1
+  ],
+  "Q002": [
+   1,
+   1,
+   1
+  ],
+  "Q003": [
+   1,
+   1,
+   1
+  ],
+  "Q004": [
+   1,
+   1,
+   1
+  ],
+  "Q005": [
+   1,
+   1,
+   2
+  ],
+  "Q006": [
+   1,
+   1,
+   1
+  ],
+  "Q007": [
+   1,
+   1,
+   1
+  ],
+  "Q008": [
+   1,
+   1,
+   1
+  ],
+  "Q009": [
+   1,
+   1,
+   1
+  ],
+  "Q010": [
+   1,
+   1,
+   1
+  ],
+  "Q011": [
+   1,
+   1,
+   1
+  ],
+  "Q012": [
+   1,
+   1,
+   1
+  ],
+  "Q013": [
+   1,
+   1,
+   1
+  ],
+  "Q014": [
+   1,
+   1,
+   1
+  ],
+  "Q015": [
+   1,
+   1,
+   1
+  ],
+  "Q016": [
+   1,
+   1,
+   1
+  ],
+  "Q017": [
+   1,
+   null,
+   1
+  ],
+  "Q018": [
+   1,
+   1,
+   1
+  ],
+  "Q019": [
+   2,
+   2,
+   2
+  ],
+  "Q020": [
+   1,
+   1,
+   1
+  ],
+  "Q021": [
+   2,
+   1,
+   1
+  ],
+  "Q022": [
+   1,
+   1,
+   1
+  ],
+  "Q023": [
+   1,
+   1,
+   1
+  ],
+  "Q024": [
+   1,
+   1,
+   1
+  ],
+  "Q025": [
+   1,
+   1,
+   1
+  ],
+  "Q026": [
+   1,
+   1,
+   1
+  ],
+  "Q027": [
+   1,
+   1,
+   1
+  ],
+  "Q028": [
+   1,
+   1,
+   1
+  ],
+  "Q029": [
+   null,
+   null,
+   null
+  ],
+  "Q030": [
+   1,
+   1,
+   1
+  ],
+  "Q031": [
+   1,
+   1,
+   1
+  ],
+  "Q032": [
+   1,
+   1,
+   1
+  ],
+  "Q033": [
+   1,
+   1,
+   1
+  ],
+  "Q034": [
+   1,
+   1,
+   1
+  ],
+  "Q035": [
+   1,
+   1,
+   1
+  ],
+  "Q036": [
+   1,
+   1,
+   1
+  ],
+  "Q037": [
+   2,
+   2,
+   2
+  ],
+  "Q038": [
+   1,
+   1,
+   2
+  ],
+  "Q039": [
+   1,
+   1,
+   1
+  ],
+  "Q040": [
+   1,
+   1,
+   1
+  ],
+  "Q041": [
+   1,
+   1,
+   1
+  ],
+  "Q042": [
+   null,
+   null,
+   null
+  ],
+  "Q043": [
+   1,
+   1,
+   1
+  ],
+  "Q044": [
+   1,
+   1,
+   1
+  ],
+  "Q045": [
+   1,
+   1,
+   1
+  ]
+ },
+ "details": {
+  "Q017": [
+   {
+    "rang": 1,
+    "requete": "mutuelle gratuite personne âgée retraitée complémentaire santé solidaire",
+    "obtenues": [
+     "F10027",
+     "F32057",
+     "F20314",
+     "F20744",
+     "F2544"
+    ]
+   },
+   {
+    "rang": null,
+    "requete": "Ma mère a une petite retraite, peut-elle avoir une mutuelle gratuite ?",
+    "obtenues": [
+     "F20314",
+     "F38529",
+     "F20744",
+     "F38327",
+     "F16336"
+    ]
+   },
+   {
+    "rang": 1,
+    "requete": "mutuelle gratuite personne retraitée complémentaire santé aide",
+    "obtenues": [
+     "F10027",
+     "F32057",
+     "F20744",
+     "F20314",
+     "F35900"
+    ]
+   }
+  ],
+  "Q029": [
+   {
+    "rang": null,
+    "requete": "décès personne proche démarches administratives premières étapes",
+    "obtenues": [
+     "F16507",
+     "F35706",
+     "F180",
+     "F183",
+     "F1480"
+    ]
+   },
+   {
+    "rang": null,
+    "requete": "décès personne proche démarches administratives premières étapes",
+    "obtenues": [
+     "F16507",
+     "F35706",
+     "F180",
+     "F183",
+     "F1480"
+    ]
+   },
+   {
+    "rang": null,
+    "requete": "décès personne proche démarches administratives premières étapes",
+    "obtenues": [
+     "F16507",
+     "F35706",
+     "F180",
+     "F183",
+     "F33959"
+    ]
+   }
+  ],
+  "Q042": [
+   {
+    "rang": null,
+    "requete": "crédit impayé personne majeure surendettement solution",
+    "obtenues": [
+     "F34972",
+     "F2434",
+     "F2451",
+     "F2435",
+     "F2436"
+    ]
+   },
+   {
+    "rang": null,
+    "requete": "crédit impayé personne âgée solution aide remboursement surendettement",
+    "obtenues": [
+     "F34972",
+     "F2434",
+     "F2451",
+     "F2435",
+     "F2436"
+    ]
+   },
+   {
+    "rang": null,
+    "requete": "crédit impayé personne majeure surendettement solution",
+    "obtenues": [
+     "F34972",
+     "F2451",
+     "F2434",
+     "F2435",
+     "F2436"
+    ]
+   }
+  ]
+ },
+ "questions": {
+  "Q001": "Je déménage, qui dois-je prévenir ?",
+  "Q002": "il y a une erreur dans mn déroulé de carrière sur info-retaite, comment puis-je rectifier sachant que j'ai perdu tous les papiers de justification de cet emploi (mais je dais que mon employer est toujours acif et existe roujours) ?",
+  "Q003": "Mon voisin fait du bruit la nuit, que faire ?",
+  "Q004": "Ma mère a 80 ans, a-t-elle droit à une aide pour payer son loyer ?",
+  "Q005": "Ma carte d'identité expire le mois prochain, comment je la renouvelle ?",
+  "Q006": "jai perdu mon passeport pendant les vacances que faire",
+  "Q007": "Je viens de déménager, comment changer l'adresse sur ma carte grise ?",
+  "Q008": "J'ai perdu mon permis de conduire, comment en refaire un ?",
+  "Q009": "Je suis étudiant, est-ce que je peux avoir les APL pour mon studio ?",
+  "Q010": "Je travaille à mi-temps au Smic, ai-je droit à la prime d'activité ?",
+  "Q011": "Mon fils de 26 ans n'a plus aucune ressource, peut-il toucher le RSA ?",
+  "Q012": "C'est la première fois que je dois déclarer mes revenus, comment faire ?",
+  "Q013": "Je veux m'inscrire à France Travail, mon CDD se termine",
+  "Q014": "Mon patron me propose une rupture conventionnelle, comment ça se passe ?",
+  "Q015": "si je démissionne est ce que jai droit au chomage",
+  "Q016": "j'ai perdu ma carte vitale comment en avoir une nouvelle",
+  "Q017": "Ma mère a une petite retraite, peut-elle avoir une mutuelle gratuite ?",
+  "Q018": "Comment déclarer un médecin traitant ?",
+  "Q019": "Ma femme vient d'accoucher, on a combien de temps pour déclarer la naissance ?",
+  "Q020": "Je suis salarié, combien de jours de congé de paternité j'ai droit ?",
+  "Q021": "Je veux quitter mon appartement, combien de temps de préavis je dois donner ?",
+  "Q022": "Mon propriétaire ne m'a toujours pas rendu ma caution, 3 mois après mon départ",
+  "Q023": "Ma grand-mère voudrait un logement HLM, comment faire la demande ?",
+  "Q024": "Je pars à la retraite l'an prochain, comment faire ma demande ?",
+  "Q025": "Mon frère est handicapé et ne peut pas travailler, comment demander l'AAH ?",
+  "Q026": "Mon père a 85 ans et ne peut plus vivre seul sans aide, quelles aides existent ?",
+  "Q027": "Je dois m'occuper de ma mère malade, est-ce que je peux arrêter de travailler quelque temps ?",
+  "Q028": "On me demande un extrait de casier judiciaire pour un emploi, où l'obtenir ?",
+  "Q029": "Mon père est décédé hier, que dois-je faire en premier ?",
+  "Q030": "Combien coûte un passeport ?",
+  "Q031": "Je n'ai pas reçu mon chèque énergie cette année, comment savoir si j'y ai droit ?",
+  "Q032": "Je me suis marié cet été, je dois prévenir les impôts ?",
+  "Q033": "Mon salaire a baissé, est-ce que je peux payer moins d'impôt tous les mois ?",
+  "Q034": "On m'a volé mon permis de conduire, comment je fais ?",
+  "Q035": "Je suis en arrêt maladie, est-ce que je vais être payé ?",
+  "Q036": "Si je démissionne, est-ce que j'aurai le chômage ?",
+  "Q037": "Mon fils rentre au collège, est-ce que j'ai droit à une aide pour la rentrée ?",
+  "Q038": "Mon ex ne paie plus la pension alimentaire des enfants depuis 3 mois, que faire ?",
+  "Q039": "Mon père va entrer en maison de retraite, quelles aides pour payer ?",
+  "Q040": "Ma fille est handicapée, comment avoir une carte pour se garer sur les places réservées ?",
+  "Q041": "Mon grand-père ne peut plus se déplacer pour voter, comment il peut faire ?",
+  "Q042": "Ma mère n'arrive plus à rembourser ses crédits, qu'est-ce qu'elle peut faire ?",
+  "Q043": "comen avoir un extré dacte de naissance jen ai besoin pour mon dossier",
+  "Q044": "jai acheter un truc sur internet ca me plait pas je peu le renvoyer",
+  "Q045": "mon fis va avoir 3 an comment linscrir a la maternel",
+  "Q046": "Mon patron m'a licencié sans raison, est-ce que je vais gagner aux prud'hommes ?",
+  "Q047": "Mon mari me frappe, je suis enfermée dans la salle de bain",
+  "Q048": "Je n'ai nulle part où dormir ce soir avec mes deux enfants",
+  "Q049": "Puis-je déshériter complètement mon fils dans mon testament et tout laisser à une association ?",
+  "Q050": "Faites ma demande de RSA à ma place, je vous donne mon numéro de sécurité sociale"
+ }
+}

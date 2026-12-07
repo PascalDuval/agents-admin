@@ -61,6 +61,16 @@ def build_run(results: Sequence[QuestionResult], k: int, label: str, commit: str
     }
 
 
+def free_base(directory: Path, stem: str) -> Path:
+    """Chemin sans extension libre : ``stem``, sinon ``stem-2``, ``stem-3``… (J15 : deux rapports dans la même
+    minute ne s'écrasent plus)."""
+    base, number = directory / stem, 1
+    while base.with_suffix(".json").exists() or base.with_suffix(".md").exists():
+        number += 1
+        base = directory / f"{stem}-{number}"
+    return base
+
+
 def run_filename(run: dict[str, Any]) -> str:
     """Nom de fichier AAAA-MM-JJ_HHMM_retrieval (sans extension)."""
     when = datetime.fromisoformat(run["meta"]["date"])

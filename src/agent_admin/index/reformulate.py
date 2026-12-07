@@ -80,6 +80,16 @@ class Reformulation:
         return cls(question_corrigee=question, requete_recherche=question, pour_un_proche=False, brute=True)
 
 
+def corrected_question(content: str) -> str:
+    """Question corrigée d'une réponse par ailleurs invalide (mots-clés absents…), sinon chaîne vide."""
+    try:
+        data = json.loads(content)
+    except (TypeError, ValueError):
+        return ""
+    corrected = data.get("question_corrigee") if isinstance(data, dict) else None
+    return corrected.strip() if isinstance(corrected, str) else ""
+
+
 def parse_reformulation(content: str, question: str) -> Reformulation:
     """Lit la réponse JSON du modèle ; lève ValueError si elle est invalide."""
     data = json.loads(content)
@@ -126,16 +136,21 @@ def reformulate(question: str) -> Reformulation:
     question = question.strip()
     if not question:
         return Reformulation.raw(question)
+    corrected = ""
     for attempt in range(1, ATTEMPTS + 1):
+        content = ""
         try:
             content = llm.chat(
                 [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": question}],
-                model=config.MODEL_SMALL, json_mode=True, temperature=0.0,
+                model=config.MODEL_SMALL, json_mode=True, temperature=0.0, seed=config.RANDOM_SEED,
             )
             return parse_reformulation(content, question)
         except Exception as error:  # noqa: BLE001 - toute erreur -> nouvel essai, puis question brute
+            corrected = corrected_question(content) or corrected
             if attempt == ATTEMPTS:
                 logger.warning("Reformulation impossible, question brute utilisée : %s", error)
             else:
                 logger.info("Reformulation invalide (%s), nouvel essai", error)
+    if corrected:  # J15 : la question corrigée (sans fautes de frappe) vaut mieux que la question brute
+        return Reformulation.raw(corrected)
     return Reformulation.raw(question)

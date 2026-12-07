@@ -32,11 +32,12 @@ class ChatResult:
 
 def chat_result(messages: Sequence[dict[str, Any]], model: str = config.MODEL_LARGE, json_mode: bool = False,
                 temperature: float | None = None, timeout: float | None = None, max_tokens: int | None = None,
-                reasoning_effort: str | None = None) -> ChatResult:
+                reasoning_effort: str | None = None, seed: int | None = None) -> ChatResult:
     """Comme ``chat``, avec l'usage (tokens en entrée et en sortie) renvoyé par l'API.
 
     ``max_tokens`` plafonne la sortie (réflexion comprise pour les modèles de raisonnement) ;
     ``reasoning_effort`` règle la réflexion cachée (« none », « low », « medium », « high »), si le modèle l'accepte.
+    ``seed`` fixe la graine d'échantillonnage (``random_seed`` de l'API) pour des réponses reproductibles.
     """
     options: dict[str, Any] = {}
     if json_mode:
@@ -49,6 +50,8 @@ def chat_result(messages: Sequence[dict[str, Any]], model: str = config.MODEL_LA
         options["max_tokens"] = max_tokens
     if reasoning_effort is not None:
         options["reasoning_effort"] = reasoning_effort
+    if seed is not None:
+        options["random_seed"] = seed
     response = get_client().chat.complete(model=model, messages=list(messages), **options)
     content = response.choices[0].message.content
     if not isinstance(content, str):
@@ -61,7 +64,8 @@ def chat_result(messages: Sequence[dict[str, Any]], model: str = config.MODEL_LA
 
 
 def chat(messages: Sequence[dict[str, Any]], model: str = config.MODEL_LARGE, json_mode: bool = False,
-         temperature: float | None = None, timeout: float | None = None, max_tokens: int | None = None) -> str:
+         temperature: float | None = None, timeout: float | None = None, max_tokens: int | None = None,
+         seed: int | None = None) -> str:
     """Envoie une conversation au modèle et renvoie le texte de la réponse.
 
     ``messages`` suit le format de l'API : ``[{"role": "user", "content": "..."}]``.
@@ -69,7 +73,7 @@ def chat(messages: Sequence[dict[str, Any]], model: str = config.MODEL_LARGE, js
     ``timeout`` (secondes) borne la durée de l'appel.
     """
     return chat_result(messages, model=model, json_mode=json_mode, temperature=temperature,
-                       timeout=timeout, max_tokens=max_tokens).text
+                       timeout=timeout, max_tokens=max_tokens, seed=seed).text
 
 
 def embed(texts: Sequence[str]) -> list[list[float]]:

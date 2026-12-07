@@ -71,3 +71,32 @@ def test_other_fiches_show_description_and_at_most_three_extracts():
 def test_no_material_gives_empty_context():
     ctx = build_context([])
     assert ctx.text == "" and ctx.fiche_ids == []
+
+
+# --- J15 : fiche « Comment faire si » dans l'ordre, fiche n° 2 développée -------------------
+
+def test_long_guide_fiche_keeps_first_steps_in_order_instead_of_key_headings():
+    summary = chunk("F16507", 1, "resume", "Un proche est décédé", 200)
+    first_steps = [chunk("F16507", i, "chapitre", f"Faire constater le décès {i}", 600) for i in (2, 3)]
+    later = [chunk("F16507", i, "chapitre", "Démarche auprès de la banque", 1200) for i in (4, 5)]
+    chunks = [summary, *first_steps, *later]
+    guide = FicheMaterial(result("F16507", []), "", chunks, fiche_type="Fiche Comment faire si conditionné")
+    assert [c.ordre for c in main_fiche_chunks(guide)] == [1, 2, 3]  # 200 + 600 + 600, puis plafond
+    other = FicheMaterial(result("F16507", []), "", chunks, fiche_type="Fiche d'information")
+    assert [c.ordre for c in main_fiche_chunks(other)] == [1, 4]  # chapitres clés (« Démarche »), plafond
+
+
+def test_second_fiche_is_developed_when_budget_allows_otherwise_summarized():
+    from agent_admin.agent.context import SECOND_FICHE_WORDS
+    first = FicheMaterial(result("F1", []), "", [chunk("F1", 1, "resume", "Résumé", 300)])
+    second_chunks = [chunk("F2", 1, "resume", "Résumé F2", 100), chunk("F2", 2, "chapitre", "Délai", 200)]
+    second = FicheMaterial(result("F2", [second_chunks[0]]), "chapô", second_chunks)
+    third = FicheMaterial(result("F3", [chunk("F3", 1, "resume", "Résumé F3", 50)]), "", [])
+    context = build_context([first, second, third])
+    assert "mot2 mot2" in context.blocks["F2"] and "Description" not in context.blocks["F2"]
+    assert context.fiche_ids == ["F1", "F2", "F3"]
+
+    tight = build_context([first, second, third], budget=500)  # pas la place : fiche n° 2 résumée
+    assert "Description : chapô" in tight.blocks["F2"] and "mot2" not in tight.blocks["F2"]
+    big = FicheMaterial(result("F2", []), "", [chunk("F2", i, "chapitre", "Délai", 500) for i in range(1, 6)])
+    assert len(build_context([first, big]).blocks["F2"].split()) <= SECOND_FICHE_WORDS + 20

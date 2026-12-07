@@ -14,13 +14,14 @@ from agent_admin.index.reformulate import Reformulation
 def fake_llm_chat(monkeypatch, reply=None, error=None):
     calls = []
 
-    def fake(messages, model=None, json_mode=False, temperature=None, timeout=None):
+    def fake(messages, model=None, json_mode=False, temperature=None, timeout=None, seed=None):
         calls.append({
             "messages": messages,
             "model": model,
             "json_mode": json_mode,
             "temperature": temperature,
             "timeout": timeout,
+            "seed": seed,
         })
         if error:
             raise error

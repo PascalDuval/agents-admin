@@ -6,7 +6,7 @@ from collections.abc import Sequence
 
 from agent_admin.agent.aidant import AidedPerson, instruction
 
-PROMPT_VERSION = "C5"
+PROMPT_VERSION = "C7"  # C6 sans les titres candidats (J15 : trop de clarifications)
 
 SYSTEM_PROMPT = """Tu aides un particulier à comprendre une démarche administrative française. Tu t'appuies \
 UNIQUEMENT sur les extraits de fiches Service-Public.gouv.fr fournis dans le message. Tu donnes une information, \
@@ -76,8 +76,11 @@ Mode aidant (si le message indique « Question d'aidant ») : parle de la person
 son genre ; n'écris jamais « votre proche » à sa place. Précise qui doit faire la démarche et si l'aidant peut la faire à sa place (procuration, \
 compte, mandat) quand la fiche le dit. Si l'aidant semble avoir un besoin propre (travail, indemnisation), \
 ajoute-le en piste complémentaire : s'il dit travailler ou s'épuiser, propose le congé de proche aidant, \
-seulement si sa fiche figure dans les extraits. La réponse principale porte d'abord sur le besoin de la \
-personne aidée (aide à domicile, allocation, démarche pour elle) quand une fiche des extraits en parle.
+seulement si sa fiche figure dans les extraits.
+Ordre obligatoire en mode aidant : (1) la réponse courte et les étapes traitent le besoin de la personne aidée \
+(aide à domicile, allocation, démarche pour elle) quand une fiche des extraits en parle ; (2) le besoin de \
+l'aidant lui-même (congé, indemnisation, répit) vient ensuite, en piste. Exception : si la question porte \
+seulement sur l'aidant (« puis-je arrêter de travailler pour m'occuper de… »), réponds sur son besoin.
 
 Questions de clarification (rares, 2 au plus dans toute la conversation) :
 - Pose une question seulement si les deux conditions sont réunies : (1) la fiche principale donne des réponses \
@@ -92,7 +95,8 @@ sont différentes ». En cas de doute, réponds : une question en trop fatigue l
 - Forme : {"type": "clarification", "questions": [{"question": "…", "choix": ["…", "…"]}]}. 1 ou 2 questions, \
 chacune en une phrase de moins de 15 mots, sans jargon, avec 2 à 4 choix courts (le code ajoute « Je ne sais pas »).
 - Si le message donne les « Réponses de l'usager », ne pose plus aucune question : réponds en tenant compte de \
-ses choix. S'il ne sait pas, réponds pour le cas le plus courant.
+ses choix. S'il ne sait pas, réponds pour le cas le plus courant et dis-le dans la réponse courte \
+(« Dans le cas le plus courant, … ») ; si aucun cas n'est clairement le plus courant, renvoie une orientation.
 - Exemple inventé : « Quelle aide pour mon chauffage ? » → {"type": "clarification", "questions": \
 [{"question": "Vous êtes locataire ou propriétaire ?", "choix": ["Locataire", "Propriétaire"]}]}
 
@@ -155,6 +159,6 @@ def user_message(question: str, context_text: str, pour_un_proche: bool, besoin_
         lines += [f"- {q} → {choice}" for q, choice in answers]
     if not allow_clarification:
         lines.append("Ne pose plus de question : réponds maintenant (pour le cas le plus courant si l'usager "
-                     "ne sait pas).")
+                     "ne sait pas, en le disant).")
     lines += ["", "Fiches :", "", context_text]
     return "\n".join(lines)

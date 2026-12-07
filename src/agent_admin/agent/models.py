@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import date
 from typing import Any
 
+from agent_admin.agent.orientation import Contact
 from agent_admin.agent.ou_aller import OuAller
 
 ANSWER_TYPES: frozenset[str] = frozenset({"reponse", "orientation", "clarification"})
@@ -68,6 +69,8 @@ class Answer:
     orientation: str | None = None
     questions: list[ClarifyQuestion] = field(default_factory=list)  # type « clarification » (J13)
     ou_aller: OuAller | None = None  # bloc « Où aller » construit par le code avec l'Annuaire (J14)
+    interlocuteurs: list[Contact] = field(default_factory=list)  # liste fixe du code (J15), jamais le modèle
+    notices: list[str] = field(default_factory=list)  # avertissements fixes du code, affichés en tête (J15)
     sources: dict[str, SourceInfo] = field(default_factory=dict)
     removed_count: int = 0
     unverified_count: int = 0  # éléments retirés car un chiffre est absent de la fiche citée (J12)
