@@ -198,3 +198,7 @@ Points ouverts :
    dans le contexte, donc la règle C6/C7 (besoin de la personne aidée d'abord) ne peut pas s'appliquer.
 3. Q029 : les 24 h (hôpital, Ehpad) sont données, mais pas « pas de délai légal à domicile ».
 4. Q042 : F134 jamais trouvée dans les 3 derniers passages.
+5. Q047 (reste du tableau de la mesure de référence) : le tchat (messagerie instantanée) est encore donné en
+   étape ; il devrait être une piste.
+6. Q047 : phrase sur le 0 800 112 112, relevée sur la mesure de référence, à vérifier dans la fiche citée ou à retirer
+   (absente de la réponse finale, mais rien ne l'empêche de revenir).
