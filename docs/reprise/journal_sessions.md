@@ -378,6 +378,6 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
   4. Mode avion : réponse rouverte depuis l'historique, Oui / Non désactivés avec le message.
   5. « Mes dernières réponses » : bouton 🗑 à droite, titre sur presque toute la largeur.
   6. Chrome PC, navigation privée, Slow 4G + CPU 4x, sans cache : Load 1,64 s (82 Ko) ; panneau Performance, CPU 4x :
-     LCP 0,15 s, CLS 0 ; Lighthouse Accessibilité 100 (score Lighthouse Performance non relevé : mesures locales
-     à la place). Pas de vieux téléphone Android disponible.
+     LCP 0,15 s, CLS 0 ; Lighthouse Performance 93 et Accessibilité 100 (mobile, navigation privée ; mesures locales en plus
+     ci-dessus). Pas de vieux téléphone Android disponible.
 - Coût de la séance ≈ 0,29 $ (évaluation C8 0,27 $, 2 questions CLI et 2 questions sur la vraie appli ≈ 0,02 $).

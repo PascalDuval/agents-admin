@@ -6,5 +6,6 @@
   82 Ko transférés.
 - `essai6_lcp_cls_cpu4x.png` : panneau Performance, CPU 4x : LCP 0,15 s, CLS 0.
 - `essai6_lighthouse_accessibilite.png` : Lighthouse Accessibilité 100 (navigation privée, `localhost`).
+- `essai6_lighthouse_performance.png` : Lighthouse mobile : Performance 93, Accessibilité 100.
 
 Essais 1, 3, 4 et 5 sans capture (vérifiés à l'écran et dans le journal ou la ligne de commande, voir le journal).
