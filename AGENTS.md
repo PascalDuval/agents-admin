@@ -100,6 +100,9 @@ docs/          # notes de conception et specs des modules
   question, la réponse, la commune ni l'adresse IP ; en cas d'erreur, seulement le type de l'exception.
 - Limites : 10 questions/min et 100/jour par IP (429) ; garde-fou `BUDGET_JOUR_DOLLARS` (réponse fixe sans Mistral).
 - Les réponses sont du texte brut (aucun HTML) ; aucun secret dans `/api/health` ni dans les erreurs.
+- Retours (J20, `web/retours.py`) : `POST /api/retour` (« Utile ? » ou signalement), table Neon `retours` sans
+  colonne question / réponse / IP / session ; commentaire ≤ 300 caractères nettoyé (`clean_comment`) avant
+  écriture ; 20 retours/jour par IP ; lecture : `uv run python -m agent_admin.web.retours`.
 - Tests : `tests/web/` (TestClient, agent simulé, aucun appel réseau).
 
 ## Commandes
@@ -129,6 +132,7 @@ uv run python -m agent_admin.evals retrieval --options rerank,titre_ideal  # opt
 uv run python -m agent_admin.evals retrieval --repetitions 3 --label "…"  # stabilité : 3 passages sans cache (payant, ~0,05 $)
 uv run python -m agent_admin.evals e2e --no-cache --label "…"   # agent complet sur les 50 questions (payant, ~0,25 $)
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple (gratuit, sans Mistral)
+uv run python -m agent_admin.web.retours --depuis 01/12/2026  # avis et signalements des usagers (J20)
 uv run uvicorn agent_admin.web.app:app --reload   # API web locale (http://127.0.0.1:8000/api/health) ; exemples curl dans le README
 ```
 
@@ -138,7 +142,7 @@ Accents dans le terminal : chaque ligne de commande appelle `console.use_utf8_ou
 
 ## Agent (module C) : règles en place
 
-- Prompt versionné dans `agent/prompts.py` (`PROMPT_VERSION`, C7 au J15) ; toute modification du prompt change la version et se mesure avec `evals answers` sur les 10 questions du J11.
+- Prompt versionné dans `agent/prompts.py` (`PROMPT_VERSION`, C8 au J20) ; toute modification du prompt change la version et se mesure avec `evals answers` sur les 10 questions du J11.
 - Les chiffres (montants, %, durées) de chaque élément sont vérifiés contre la fiche citée (`agent/verify.py`) ; les titres, URL et dates des sources viennent de la base, jamais du modèle.
 - Mode aidant : la désignation de la personne aidée vient de la question (`agent/aidant.py`), pas du modèle.
 - Clarification (J13) : au plus 2 questions dans toute la conversation, une seule fois ; choix courts + « Je ne sais pas » (ajouté par le code). Questions ambiguës de test dans `evals/questions_J13_clarification.md`, jamais dans `questions.jsonl`.

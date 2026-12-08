@@ -341,3 +341,31 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
 - Remarque d'affichage : sur le Honor, le bouton « Supprimer » prend environ un tiers de la largeur de chaque ligne
   (titres longs sur 4 lignes) ; à revoir au J20 si les testeurs le trouvent gênant.
 - Coût de la séance ≈ 0,01 $ (1 question sur la vraie appli).
+
+## J20 – 08/12 – Retours des usagers, rattrapage, revue de code
+
+- Spec `docs/spec-J20.md` commitée en premier (avec `planning.md` et `REPRISE.md`).
+- Retours : sous chaque réponse ou orientation, « Cette réponse vous a aidé ? Oui / Non » (un vote, gardé dans
+  l'historique local) et « Signaler une erreur » (5 choix, commentaire de 300 caractères avec compteur, rappel de ne
+  pas écrire de donnée personnelle ; « Non » ouvre le formulaire) ; désactivés hors connexion. `POST /api/retour`
+  (`web/retours.py`) : corps validé, champs inconnus refusés, commentaire nettoyé (e-mails, numéros, liens hors
+  service-public.gouv.fr), 20 retours/jour par IP (compteur séparé), 503 si la base est injoignable ; table Neon
+  `retours` (`web/retours.sql`) sans question, réponse, IP, session ni heure ; démo : accepté, non enregistré ;
+  lecture `uv run python -m agent_admin.web.retours [--depuis JJ/MM/AAAA]`. Conditions d'utilisation complétées.
+- Rattrapage : bouton « Supprimer » de l'historique → icône 🗑 48 × 48 avec `aria-label="Supprimer : [titre]"`.
+- Prompt C8 : possessifs du mode aidant (« son département », « sa caisse », jamais « votre » pour la personne
+  aidée) ; si la fiche a deux façons de faire selon le cas, la réponse courte et les étapes donnent la même, avec sa
+  condition (cas F21246 : déclaration de perte en mairie si l'on refait le passeport tout de suite, sinon police ou
+  gendarmerie). Q047 : 0 800 112 112 présent dans F1524 et F33954 (numéro de rappel des secours) ; pas de changement.
+  Évaluation [e2e « J20 C8 »](../../evals/rapports/2026-12-08_1351_e2e.md) : **96 %** (48/50, C7 : 94 %), hors
+  périmètre 5/5, aidant 12/12, 0 chiffre sans source, 6,6 s en moyenne → **C8 gardé**. Seul échec : Q002
+  (retraite), connu depuis le J10. Vérifié aussi en ligne de commande : passeport perdu et aidant (« son département »).
+- Revue de code ([docs/revue-J20.md](../revue-J20.md)) : défaut corrigé – le filtre des numéros laissait passer
+  « 06  12  34  56  78 » (deux espaces), qui aurait été enregistré en clair après réduction des espaces ; reportés
+  au J25 : IP derrière le proxy de l'hébergeur, durée de conservation des retours. ruff lancé une fois avec `uvx`
+  (66 remarques de style, aucune correction de fond) ; aucun secret, aucun 0x08.
+- Voxtral : pas de testeur encore → non fait, reporté au J28.
+- Tests : pytest vert (484 réussis, 2 ignorés ; 43 nouveaux, dont un test d'intégration Neon sur `retours`, passé) ;
+  143 tests JavaScript OK (25 nouveaux). Poids 84,7 Ko hors icônes.
+- Coût : évaluation C8 0,27 $ + 2 questions ≈ 0,01 $.
+

@@ -23,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 
 from agent_admin.web import sse
 from agent_admin.web.app import CONTENT_SECURITY_POLICY, STATIC_DIR, add_cache_headers
+from agent_admin.web.retours import RetourRequest
 
 FIXTURES_DIR = Path(__file__).parents[3] / "tests" / "fixtures" / "web"
 DEMO_SESSION = "00000000-0000-4000-8000-000000000000"
@@ -74,6 +75,12 @@ def create_demo_app(fixtures_dir: Path = FIXTURES_DIR, delay: float = 0.6) -> Fa
 
     @app.delete("/api/session/{session_id}", status_code=204)
     async def delete_session(session_id: str) -> Response:
+        return Response(status_code=204)
+
+    @app.post("/api/retour", status_code=204, response_model=None)
+    async def retour(body: RetourRequest) -> Response:
+        """Avis accepté (même validation que la vraie API) mais jamais enregistré."""
+        print(f"retour reçu (démo) : type={body.type}, non enregistré", flush=True)
         return Response(status_code=204)
 
     @app.post("/api/chat", response_model=None)

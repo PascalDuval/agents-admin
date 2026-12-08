@@ -12,10 +12,10 @@ Voir [AGENTS.md](AGENTS.md) pour les règles, la stack, la structure et les conv
 |---|---|---|
 | A – `ingestion/` | Flux XML DILA → `fiches.jsonl` normalisé | ✅ fait (J3) |
 | B – `index/` | Découpage, embeddings `mistral-embed`, recherche hybride | ✅ base Neon (J4), découpage + embeddings (J5), recherche hybride (J6) |
-| C – `agent/` | Orchestration Mistral, format de réponse, citations | 🟡 première réponse sourcée (J11), citations vérifiées et mode aidant (J12), clarification et conversation (J13), orientation (J15) |
+| C – `agent/` | Orchestration Mistral, format de réponse, citations | 🟡 première réponse sourcée (J11), citations vérifiées et mode aidant (J12), clarification et conversation (J13), orientation (J15), prompt C8 (J20) |
 | D – `tools/` | Outil Annuaire de l'administration | ✅ guichet compétent par commune, bloc « Où aller » (J14), France Services quand l'agent oriente (J15) |
-| E – `web/` | API FastAPI + PWA | 🟡 API (flux SSE, sessions en mémoire, limites) (J16) ; PWA écrans accueil et réponse, voix (J17) ; checklist, partage, PDF (J18) ; installation, hors-ligne, historique local (J19) |
-| F – `evals/` | Jeu de questions et évaluation | 50 questions (J8), recherche : 94,4 % en top 5 avec reclassement (J10) ; stabilité et bout en bout : 94 % (J15) |
+| E – `web/` | API FastAPI + PWA | 🟡 API (flux SSE, sessions en mémoire, limites) (J16) ; PWA écrans accueil et réponse, voix (J17) ; checklist, partage, PDF (J18) ; installation, hors-ligne, historique local (J19) ; retours des usagers, revue de code (J20) |
+| F – `evals/` | Jeu de questions et évaluation | 50 questions (J8), recherche : 94,4 % en top 5 avec reclassement (J10) ; stabilité et bout en bout : 94 % (J15), 96 % avec C8 (J20) |
 
 ## Installation
 
@@ -392,6 +392,23 @@ quelqu'un »** (masqués pour une clarification, une orientation ou une erreur).
   changé… » ; « Supprimer » par entrée ; « Effacer mon historique » avec confirmation dans la page.
 - Aperçu : `http://localhost:8001/tests/web/apercu.html?ecran=historique`. Vérifier le service worker dans Chrome
   PC : DevTools → Application (Manifest, Service workers, Cache storage) ; Network → « Offline », puis recharger.
+
+### Retours des usagers (J20)
+
+- Sous chaque réponse ou orientation : **« Cette réponse vous a aidé ? Oui / Non »** (un seul vote, gardé dans
+  l'historique local pour ne pas revoter) et **« Signaler une erreur »** (aussi ouvert par « Non ») : 5 choix
+  (« Information fausse », « Ce n'est pas ma démarche », « Pas clair », « Lien ou téléphone qui ne marche pas »,
+  « Autre »), commentaire facultatif de 300 caractères avec compteur, rappel « N'écrivez ni nom, ni adresse, ni
+  numéro… ». Hors connexion, les boutons sont désactivés. Rien n'est envoyé sans clic.
+- `POST /api/retour` (`web/retours.py`) : corps validé (champs inconnus refusés) ; **jamais la question, la
+  réponse, la commune, la session ni l'IP** ; le serveur ajoute le jour, `PROMPT_VERSION` et le commit. Commentaire
+  nettoyé avant écriture : e-mails → `[e-mail]`, 6 chiffres ou plus → `[numéro]`, liens hors
+  service-public.gouv.fr → `[lien]`. 20 retours par jour et par IP (compteur séparé) ; base injoignable → 503 et
+  message simple. Table Neon `retours` (`web/retours.sql`, créée au premier retour). La démo accepte les retours
+  sans les enregistrer.
+- Lecture : `uv run python -m agent_admin.web.retours [--depuis JJ/MM/AAAA]` → « Oui » / « Non » par fiche, puis les
+  signalements (jour, fiche, problème, commentaire).
+- Revue de code avant la mise en ligne : [docs/revue-J20.md](docs/revue-J20.md).
 
 Sécurité : texte de l'API inséré avec `textContent` (jamais `innerHTML`, vérifié par un test) ; politique CSP
 `default-src 'self'` (aucun script ni style en ligne, aucun domaine tiers) ; la session du serveur

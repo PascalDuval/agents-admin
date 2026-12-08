@@ -20,6 +20,7 @@ import subprocess
 import time
 import uuid
 from collections.abc import AsyncIterator, Callable
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -34,10 +35,13 @@ from pydantic import BaseModel, Field, field_validator
 from agent_admin import config, db
 from agent_admin.agent.answer import answer_question
 from agent_admin.agent.models import UNKNOWN_CHOICE, Answer, Tour
+from agent_admin.agent.prompts import PROMPT_VERSION
 from agent_admin.agent.render import LICENCE, MENTION_IA, render_speech
 from agent_admin.tools.annuaire import LICENCE_ANNUAIRE
 from agent_admin.web import sse
 from agent_admin.web.limits import BUDGET_MESSAGE, BudgetGuard, RateLimiter
+from agent_admin.web.retours import (COMMENT_ERROR, RETOUR_ERROR, RETOUR_LIMIT, NeonRetourStore, RetourRequest,
+                                     RetourStore, build_retour)
 from agent_admin.web.sessions import SessionStore
 
 logger = logging.getLogger("agent_admin.web")
@@ -143,7 +147,9 @@ def estimated_cost(answer: Answer) -> float:
 def create_app(answer_fn: AnswerFn = answer_question, store: SessionStore | None = None,
                limiter: RateLimiter | None = None, budget: BudgetGuard | None = None,
                health_db: Callable[[], bool] = check_database, max_tours: int = config.SESSION_MAX_TOURS,
-               cors_origins: list[str] | None = None, max_body: int = config.WEB_MAX_BODY_BYTES) -> FastAPI:
+               cors_origins: list[str] | None = None, max_body: int = config.WEB_MAX_BODY_BYTES,
+               retours: RetourStore | None = None, retour_limiter: RateLimiter | None = None,
+               today: Callable[[], date] = date.today) -> FastAPI:
     """Application FastAPI ; chaque dépendance est injectable (tests sans réseau)."""
     app = FastAPI(title="Agent administratif", docs_url=None, redoc_url=None, openapi_url=None)
     # Le journal d'accès d'uvicorn écrit l'adresse IP du client : désactivé (spec J16, § 4).
@@ -156,6 +162,9 @@ def create_app(answer_fn: AnswerFn = answer_question, store: SessionStore | None
     store = SessionStore() if store is None else store  # (un store vide est « faux » : pas de « or »)
     limiter = RateLimiter() if limiter is None else limiter
     budget = BudgetGuard() if budget is None else budget
+    retours = NeonRetourStore() if retours is None else retours
+    # Retours : compteur séparé des questions, 20 par jour et par IP (l'IP reste en mémoire seulement).
+    retour_limiter = RateLimiter(per_minute=10, per_day=20) if retour_limiter is None else retour_limiter
     version = short_commit()
     mentions = source_mentions()
     origins = config.WEB_CORS_ORIGINS if cors_origins is None else cors_origins
@@ -183,7 +192,13 @@ def create_app(answer_fn: AnswerFn = answer_question, store: SessionStore | None
     @app.exception_handler(RequestValidationError)
     async def invalid(request: Request, error: RequestValidationError) -> JSONResponse:
         fields = {str(part) for e in error.errors() for part in e.get("loc", ())}
-        message = QUESTION_ERROR if "question" in fields else "Requête invalide : vérifiez les champs envoyés."
+        retour = request.url.path == "/api/retour"
+        if "question" in fields and not retour:
+            message = QUESTION_ERROR
+        elif "commentaire" in fields and retour:
+            message = COMMENT_ERROR
+        else:
+            message = "Requête invalide : vérifiez les champs envoyés."
         return JSONResponse({"erreur": message}, status_code=422)
 
     @app.get("/api/health")
@@ -289,6 +304,22 @@ def create_app(answer_fn: AnswerFn = answer_question, store: SessionStore | None
 
         return StreamingResponse(events(), media_type="text/event-stream",
                                  headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+    @app.post("/api/retour", status_code=204, response_model=None)
+    async def retour(body: RetourRequest, request: Request) -> Response:
+        """Avis « Utile ? » ou signalement : jamais la question, la réponse, l'IP ni la session."""
+        request_id = uuid.uuid4().hex[:8]
+        if retour_limiter.check(request.client.host if request.client else "inconnu"):
+            logger.info("retour=%s type=%s http=429", request_id, body.type)
+            return JSONResponse({"erreur": RETOUR_LIMIT}, status_code=429)
+        record = build_retour(body, today=today(), prompt_version=PROMPT_VERSION, commit=version)
+        try:
+            await run_in_threadpool(retours.save, record)
+        except Exception as error:  # noqa: BLE001 - type seulement : le message pourrait citer le commentaire
+            logger.error("retour=%s erreur d'enregistrement : %s", request_id, type(error).__name__)
+            return JSONResponse({"erreur": RETOUR_ERROR}, status_code=503)
+        logger.info("retour=%s type=%s fiche=%s http=204", request_id, body.type, body.fiche or "-")
+        return Response(status_code=204)
 
     if STATIC_DIR.is_dir():
         app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")

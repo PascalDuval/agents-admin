@@ -52,8 +52,8 @@ def test_print_stylesheet_and_share_without_server():
     js = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
     assert "navigator.share" in js and "window.print()" in js and "afterprint" in js
     assert "history.pushState" in js and "popstate" in js
-    # Seules routes appelées : la question et la suppression de session ; le partage n'appelle aucun serveur.
-    assert sorted(set(re.findall(r'"(/api/[a-z/]*)', js))) == ["/api/chat", "/api/session/"]
+    # Seules routes appelées : question, suppression de session et retours (J20) ; le partage n'appelle aucun serveur.
+    assert sorted(set(re.findall(r'"(/api/[a-z/]*)', js))) == ["/api/chat", "/api/retour", "/api/session/"]
     assert "XMLHttpRequest" not in js and "sendBeacon" not in js
 
 
@@ -187,7 +187,7 @@ def test_demo_serves_the_service_worker_and_the_manifest():
 def test_conditions_mention_the_local_history():
     html = (STATIC_DIR / "conditions.html").read_text(encoding="utf-8")
     assert "seulement sur ce téléphone" in html and "30 jours" in html and "Effacer mon historique" in html
-
+    assert "« Utile ? »" in html and "jamais votre question ni la réponse" in html  # J20 : retours
 
 def test_home_page_has_history_and_offline_zones(client):
     html = client.get("/").text

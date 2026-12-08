@@ -586,6 +586,14 @@
         entry.checked = normalizeChecks(entry.answer, checked);
         return write(entries);
       },
+      /** Avis « Utile ? » donné pour cette réponse (un seul vote par réponse). */
+      saveVote: function (id, value) {
+        const entries = read();
+        const entry = entries.find(function (item) { return item.id === id; });
+        if (!entry) return false;
+        entry.vote = Boolean(value);
+        return write(entries);
+      },
       remove: function (id) { return write(read().filter(function (entry) { return entry.id !== id; })); },
       clear: function () { return write([]); },
     };
@@ -604,9 +612,9 @@
           el("span", { class: "entree-titre", text: title }),
           el("span", { class: "entree-infos", text: date + (count ? " · " + count : "") }),
         ]),
-        el("button", { type: "button", class: "bouton lien-supprimer", text: "Supprimer",
-          "aria-label": "Supprimer la réponse « " + title + " » du " + date,
-          onclick: function () { if (on.onRemove) on.onRemove(entry); } }),
+        el("button", { type: "button", class: "bouton-icone", "aria-label": "Supprimer : " + title,
+          onclick: function () { if (on.onRemove) on.onRemove(entry); } },
+        el("span", { "aria-hidden": "true", text: "🗑" })),
       ]);
     });
   }
@@ -616,6 +624,178 @@
     zone.textContent = "";
     if (offline) zone.append(el("span", { "aria-hidden": "true", text: "📵 " }), OFFLINE_MESSAGE);
     zone.hidden = !offline;
+  }
+
+  // --- Retours des usagers : « Utile ? » et « Signaler une erreur » (J20) ------------------------
+  // Jamais la question, la réponse ni la session : seulement le type de retour, la fiche et le contexte.
+
+  const COMMENT_MAX = 300;
+  const REPORT_CATEGORIES = [
+    ["fausse", "Information fausse"], ["pas_ma_demarche", "Ce n'est pas ma démarche"], ["pas_clair", "Pas clair"],
+    ["lien_telephone", "Lien ou téléphone qui ne marche pas"], ["autre", "Autre"],
+  ];
+  const FEEDBACK = {
+    question: "Cette réponse vous a-t-elle aidé ?",
+    thanks: "Merci pour votre avis.",
+    already: "Vous avez déjà donné votre avis sur cette réponse.",
+    offline: "Votre avis pourra être envoyé une fois connecté.",
+    reportSent: "Merci, votre signalement a été envoyé. Il sera relu par une personne.",
+    chooseProblem: "Choisissez le problème, puis appuyez sur Envoyer.",
+    privacy: "N'écrivez ni nom, ni adresse, ni numéro de téléphone ou de dossier.",
+    failed: "Votre avis n'a pas pu être envoyé. Réessayez plus tard.",
+  };
+
+  /** « Utile ? » sous les réponses et les orientations, jamais sous une clarification ou une erreur. */
+  function canGiveFeedback(answer) {
+    return Boolean(answer) && (answer.kind === "reponse" || answer.kind === "orientation");
+  }
+
+  /** Corps de POST /api/retour. fields : { utile } ou { categorie, commentaire } ; context : { aidant, historique }. */
+  function feedbackPayload(answer, fields, context) {
+    const ctx = context || {};
+    const payload = fields.categorie
+      ? { type: "signalement", categorie: fields.categorie }
+      : { type: "utile", utile: Boolean(fields.utile) };
+    const comment = (fields.commentaire || "").trim().slice(0, COMMENT_MAX);
+    if (fields.categorie && comment) payload.commentaire = comment;
+    if (/^[FN]\d{1,7}$/.test(answer.main_source || "")) payload.fiche = answer.main_source;
+    payload.kind = answer.kind;
+    payload.aidant = Boolean(ctx.aidant);
+    payload.historique = Boolean(ctx.historique);
+    return payload;
+  }
+
+  /** Envoie un retour ; lève une UserError dont le message est prêt à afficher. */
+  async function postFeedback(payload, fetchFn) {
+    let response;
+    try {
+      response = await (fetchFn || fetch)("/api/retour", { method: "POST",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    } catch (error) {
+      throw new UserError(MESSAGES.network);
+    }
+    if (response.status === 204 || response.ok) return true;
+    let message = FEEDBACK.failed;
+    try {
+      const data = await response.json();
+      if (data && typeof data.erreur === "string") message = data.erreur;
+    } catch (error) { /* message par défaut */ }
+    throw new UserError(message);
+  }
+
+  /** Formulaire « Signaler une erreur », dans la page. onSend(categorie, commentaire) → Promise. */
+  function renderReportForm(onSend, onCancel) {
+    const id = newId("signalement");
+    const error = el("p", { class: "erreur-champ", role: "alert" });
+    const counter = el("p", { id: id + "-compteur", class: "compteur-texte", text: "0 / " + COMMENT_MAX + " caractères" });
+    const help = el("p", { id: id + "-aide", class: "aide", text: FEEDBACK.privacy });
+    const textarea = el("textarea", { id: id + "-texte", rows: "3", maxlength: String(COMMENT_MAX),
+      "aria-describedby": id + "-aide " + id + "-compteur" });
+    textarea.addEventListener("input", function () {
+      counter.textContent = textarea.value.length + " / " + COMMENT_MAX + " caractères";
+    });
+    const choices = REPORT_CATEGORIES.map(function (entry) {
+      const radioId = id + "-" + entry[0];
+      return el("div", { class: "choix-radio" }, [
+        el("input", { type: "radio", name: id + "-categorie", id: radioId, value: entry[0] }),
+        el("label", { for: radioId, text: entry[1] }),
+      ]);
+    });
+    const send = el("button", { type: "submit", class: "bouton principal", text: "Envoyer" });
+    const cancel = el("button", { type: "button", class: "bouton secondaire", text: "Annuler",
+      onclick: function () { if (onCancel) onCancel(); } });
+    const form = el("form", { class: "signalement", novalidate: true }, [
+      el("fieldset", null, [el("legend", { text: "Quel est le problème ?" })].concat(choices)),
+      el("label", { for: id + "-texte", class: "libelle", text: "Précisez si vous voulez (facultatif)" }),
+      help, textarea, counter, error, send, cancel,
+    ]);
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const picked = form.querySelector("input[type=radio]:checked");
+      if (!picked) {
+        error.textContent = FEEDBACK.chooseProblem;
+        form.querySelector("input[type=radio]").focus();
+        return;
+      }
+      error.textContent = "";
+      send.disabled = true;
+      Promise.resolve(onSend(picked.value, textarea.value)).catch(function (failure) {
+        error.textContent = failure instanceof UserError ? failure.message : FEEDBACK.failed;
+        send.disabled = false;
+      });
+    });
+    return form;
+  }
+
+  /** Bloc « Cette réponse vous a-t-elle aidé ? » + « Signaler une erreur ».
+      options : send(payload) → Promise, onVote(bool), vote (déjà donné : true/false), context, offline. */
+  function renderFeedback(answer, options) {
+    const opts = options || {};
+    const send = opts.send || postFeedback;
+    const id = newId("avis");
+    const status = el("p", { class: "avis-statut", role: "status" });
+    const note = el("p", { class: "avis-note" });
+    let voted = opts.vote === true || opts.vote === false;
+    let online = !opts.offline;
+    const buttons = [true, false].map(function (value) {
+      return el("button", { type: "button", class: "bouton secondaire avis-bouton", "aria-pressed": "false",
+        "data-utile": String(value) }, [el("span", { "aria-hidden": "true", text: value ? "👍 " : "👎 " }),
+        value ? "Oui" : "Non"]);
+    });
+    const zone = el("div", { class: "signalement-zone" });
+    const reportButton = el("button", { type: "button", class: "lien-bouton", text: "Signaler une erreur" });
+    const box = el("section", { class: "avis", "aria-labelledby": id }, [
+      el("p", { id: id, class: "avis-question", text: FEEDBACK.question }),
+      el("div", { class: "avis-choix", role: "group", "aria-labelledby": id }, buttons),
+      status, note, reportButton, zone,
+    ]);
+
+    function refresh() {
+      for (const button of buttons) button.disabled = voted || !online;
+      note.textContent = !voted && !online ? FEEDBACK.offline : "";
+    }
+    function openReport() {
+      zone.textContent = "";
+      reportButton.hidden = true;
+      const form = renderReportForm(function (categorie, commentaire) {
+        return send(feedbackPayload(answer, { categorie: categorie, commentaire: commentaire }, opts.context))
+          .then(function () {
+            zone.textContent = "";
+            zone.append(el("p", { class: "avis-statut", role: "status", text: FEEDBACK.reportSent }));
+          });
+      }, function () {
+        zone.textContent = "";
+        reportButton.hidden = false;
+        reportButton.focus();
+      });
+      zone.append(form);
+      form.querySelector("input[type=radio]").focus();
+    }
+    buttons.forEach(function (button, index) {
+      const value = index === 0;
+      if (opts.vote === value) button.setAttribute("aria-pressed", "true");
+      button.addEventListener("click", function () {
+        if (voted) return;
+        voted = true;
+        refresh();
+        button.setAttribute("aria-pressed", "true");
+        send(feedbackPayload(answer, { utile: value }, opts.context)).then(function () {
+          status.textContent = FEEDBACK.thanks;
+          if (opts.onVote) opts.onVote(value);
+          if (!value) openReport();  // « Non » : proposer tout de suite de dire ce qui ne va pas
+        }, function (failure) {
+          voted = false;
+          button.setAttribute("aria-pressed", "false");
+          refresh();
+          status.textContent = failure instanceof UserError ? failure.message : FEEDBACK.failed;
+        });
+      });
+    });
+    reportButton.addEventListener("click", openReport);
+    if (voted) status.textContent = FEEDBACK.already;
+    box.majConnexion = function (isOnline) { online = isOnline; refresh(); };
+    refresh();
+    return box;
   }
 
   // --- Échanges avec l'API --------------------------------------------------------------------
@@ -871,6 +1051,7 @@
         state.checked = emptyChecks(answer);
         const entry = saved.add(answer, state.question, state.aidant, state.checked);
         state.entryId = entry ? entry.id : null;
+        appendFeedback(answer, { aidant: state.aidant, historique: false }, undefined, state.entryId);
         setAnswerActions(answer);
         article.focus();
       } catch (error) {
@@ -951,8 +1132,16 @@
         onListen: speech.supported() ? function (text, button) { speech.toggle(text, button); } : null,
       });
       thread.append(article);
+      appendFeedback(entry.answer, { aidant: entry.aidant, historique: true }, entry.vote, entry.id);
       setAnswerActions(entry.answer);
       article.focus();
+    }
+
+    // « Utile ? » et « Signaler une erreur » sous la réponse (rien n'est envoyé sans clic)
+    function appendFeedback(answer, context, vote, entryId) {
+      if (!canGiveFeedback(answer)) return;
+      thread.append(renderFeedback(answer, { context: context, vote: vote, offline: navigator.onLine === false,
+        onVote: function (value) { if (entryId) saved.saveVote(entryId, value); } }));
     }
 
     function removeEntry(entry) {
@@ -985,6 +1174,7 @@
       if (offline) stopListening();
       $("micro-zone").hidden = offline || !Recognition;
       document.body.classList.toggle("sans-micro", offline || !Recognition);
+      for (const box of document.querySelectorAll(".avis")) if (box.majConnexion) box.majConnexion(!offline);
     }
 
     // Thèmes (tuiles)
@@ -1100,7 +1290,9 @@
     checklistText: checklistText, itineraryHref: itineraryHref, shareLinks: shareLinks,
     renderChecklist: renderChecklist, SHARE_MAX: SHARE_MAX, createHistory: createHistory, isStorable: isStorable,
     renderHistoryList: renderHistoryList, historyNotice: historyNotice, renderOffline: renderOffline,
-    HISTORY_KEY: HISTORY_KEY, OFFLINE_MESSAGE: OFFLINE_MESSAGE };
+    HISTORY_KEY: HISTORY_KEY, OFFLINE_MESSAGE: OFFLINE_MESSAGE, canGiveFeedback: canGiveFeedback,
+    feedbackPayload: feedbackPayload, postFeedback: postFeedback, renderFeedback: renderFeedback,
+    FEEDBACK: FEEDBACK, COMMENT_MAX: COMMENT_MAX };
 
   if (document.getElementById("app")) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

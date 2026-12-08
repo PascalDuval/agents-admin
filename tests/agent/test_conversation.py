@@ -243,10 +243,11 @@ def test_delay_without_duration_becomes_null():
     assert answer.delay is None and any("delai sans durée" in w for w in answer.warnings)
 
 
-def test_prompt_c7_rules():
+def test_prompt_c8_rules():
     from agent_admin.agent.prompts import PROMPT_VERSION, SYSTEM_PROMPT
-    assert PROMPT_VERSION == "C7"
-    for rule in ('"type": "clarification"', "2 au plus dans toute la conversation", "En cas de doute, réponds",
+    assert PROMPT_VERSION == "C8"
+    for rule in ("« son département »", "jamais « votre »", "elles ne se contredisent jamais",
+                 '"type": "clarification"', "2 au plus dans toute la conversation", "En cas de doute, réponds",
                  "« À l'étranger »", "congé de proche aidant", "« Immédiat »", "n'est jamais une étape répétée",
                  "probablement", "Ordre obligatoire en mode aidant",
                  "« Dans le cas le plus courant, … »"):

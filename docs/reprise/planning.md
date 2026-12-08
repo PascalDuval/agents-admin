@@ -1,4 +1,4 @@
-# Planning du palier 1 (état au 08/12/2026, fin de J19, spec J20 écrite)
+# Planning du palier 1 (état au 08/12/2026, fin de J20)
 
 Rythme : séances de 3 h, du lundi au vendredi, créneau par défaut 9 h 30 – 12 h 30. Le planning a été avancé plusieurs fois (le travail va plus vite que prévu) : J1 à J7 ont été faits du 30/11 au 02/12.
 Agenda Google : événements titrés « [Agent admin] Jn – … » dans le calendrier lacsaplavud@gmail.com (identifiants en bas de page).
@@ -24,19 +24,19 @@ Agenda Google : événements titrés « [Agent admin] Jn – … » dans le cale
 | J17 | 07/12 | ✅ fait | PWA : écrans accueil et réponse, voix (Web Speech API), interrupteur aidant, démo sans Mistral, tests JS | 8/8 essais sur Android (Honor 200), Lighthouse 100 |
 | J18 | 08/12 | ✅ fait | PWA : écran 3 « Agir » (checklist à cocher, Appeler · Itinéraire), « Envoyer à quelqu'un » (Web Share API), PDF (impression du navigateur) | 8/8 essais sur Android, Lighthouse 100 |
 | J19 | 08/12 | ✅ fait | PWA : manifeste et icônes, service worker, hors-ligne, historique local (10 réponses, 30 jours, effaçable), mention IA | Appli installée, 8/8 essais (mode avion), Lighthouse 100 |
-| J20 | prochaine séance (au plus tard mer. 16/12) | à faire (spec écrite : docs/spec-J20.md) | Boutons de retour (« Utile ? », « Signaler une erreur », table Neon `retours` sans donnée personnelle), rattrapage (bouton Supprimer, prompt C8), revue de code, test vieux Android 4G ; Voxtral reporté au J28 | Retours enregistrés |
-| J21 | jeu. 17/12 | à faire | Mise à jour quotidienne des fiches, alerte si score baisse, surveiller taille Neon (halfvec si besoin) | MAJ automatique |
-| J22 | ven. 18/12 | à faire | Jeu de test vers 200 questions (1/2) | 125 questions |
-| J23 | sam. 19/12 | à faire | Jeu de test 200 questions (2/2) + score | ≥ 90 % bonne fiche citée |
-| J24 | dim. 20/12 | à faire | Mentions légales (licence DILA), CGU, RGAA, question usage commercial DILA | Pages légales |
-| J25 | lun. 21/12 | à faire | Mise en ligne chez un hébergeur UE (Scaleway, OVH, Clever Cloud…) | URL publique de test |
-| J26 | mar. 22/12 | à faire | Recruter 10-20 testeurs (France Services, association d'aide au numérique, aidants) | Testeurs confirmés |
+| J20 | 08/12 | 🟡 code fait, essais sur téléphone à faire | Boutons de retour (« Utile ? », « Signaler une erreur », table Neon `retours` sans donnée personnelle), rattrapage (bouton 🗑, prompt C8 : 96 %), revue de code (`docs/revue-J20.md`), test vieux Android 4G ; Voxtral reporté au J28 | Retours enregistrés |
+| J21 | ven. 11/12 | à faire | Mise à jour quotidienne des fiches, alerte si score baisse, surveiller taille Neon (halfvec si besoin) | MAJ automatique |
+| J22 | sam. 12/12 | à faire | Jeu de test vers 200 questions (1/2) | 125 questions |
+| J23 | dim. 13/12 | à faire | Jeu de test 200 questions (2/2) + score | ≥ 90 % bonne fiche citée |
+| J24 | lun. 14/12 | à faire | Mentions légales (licence DILA), CGU, RGAA, question usage commercial DILA | Pages légales |
+| J25 | mar. 15/12 | à faire | Mise en ligne chez un hébergeur UE (Scaleway, OVH, Clever Cloud…) | URL publique de test |
+| J26 | mer. 16/12 | à faire | Recruter 10-20 testeurs (France Services, association d'aide au numérique, aidants) | Testeurs confirmés |
 | J27 | lun. 04/01 | à faire | Sessions de test (1) | Notes |
 | J28 | mar. 05/01 | à faire | Sessions de test (2) + tri des retours | Corrections priorisées |
 | J29 | mer. 06/01 | à faire | Corrections prioritaires, redéploiement | Version corrigée |
 | J30 | jeu. 07/01 | à faire | Bilan et décision palier 2 | Bilan d'une page |
 
-Pas de séance les mer. 09/12 et jeu. 10/12. Week-ends travaillés à partir du 06/12. Pause / marge du 23/12 au 03/01 (fêtes : peu de testeurs disponibles) ; les tests utilisateurs reprennent le 04/01.
+Agenda réorganisé le 08/12 (J18, J19 et J20 faits le même jour) : une séance par jour, week-ends compris, de J21 à J26. Pas de séance les mer. 09/12 et jeu. 10/12. **Marge du 17/12 au 22/12** : rattrapage, ou premières sessions de test si des testeurs sont déjà disponibles (J27 avancé). Pause du 23/12 au 03/01 (fêtes : peu de testeurs disponibles) ; J27 à J30 restent du 04/01 au 07/01. Le recrutement des testeurs (J26) peut commencer dès maintenant, en parallèle.
 
 ## Identifiants des événements Google Agenda (compte lacsaplavud@gmail.com)
 

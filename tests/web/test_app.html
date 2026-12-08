@@ -348,8 +348,8 @@ async function run() {
   check("liste : la question n'est pas affichée", !ul.textContent.includes("Carte grise") && !ul.textContent.includes("Recette"));
   second.click();
   check("liste : ouvrir une réponse", opened && opened.id === e1.id);
-  const del = items[1].querySelector(".lien-supprimer");
-  check("liste : « Supprimer » avec libellé explicite", del.getAttribute("aria-label").startsWith("Supprimer la réponse « " + apresChoix.sources.F1050.title + " » du "));
+  const del = items[1].querySelector(".bouton-icone");
+  check("liste : bouton 🗑 avec libellé explicite", del.getAttribute("aria-label") === "Supprimer : " + apresChoix.sources.F1050.title && del.textContent === "🗑");
   del.click();
   check("liste : supprimer renvoie l'entrée", removed && removed.id === e1.id);
   check("bandeau « Réponse du … »", UI.historyNotice("2026-12-08T10:00:00.000Z") ===
@@ -370,6 +370,95 @@ async function run() {
   bac.append(node);
   node.querySelector("input").click();
   check("checklist : chaque clic est signalé pour l'enregistrement", changed && changed.steps[0] === true);
+
+  // --- J20 : retours des usagers -------------------------------------------------------------------
+  check("avis : sous les réponses et les orientations seulement", UI.canGiveFeedback(reponse) && UI.canGiveFeedback(orientation)
+    && !UI.canGiveFeedback(clarification) && !UI.canGiveFeedback(null));
+  const vote = UI.feedbackPayload(reponse, { utile: true }, { aidant: true, historique: false });
+  check("avis : JSON du vote", JSON.stringify(vote) === JSON.stringify({ type: "utile", utile: true, fiche: reponse.main_source,
+    kind: "reponse", aidant: true, historique: false }), JSON.stringify(vote));
+  const signal = UI.feedbackPayload(apresChoix, { categorie: "pas_clair", commentaire: "  " + "é".repeat(400) }, { historique: true });
+  check("avis : JSON du signalement, commentaire coupé à 300", signal.type === "signalement" && signal.categorie === "pas_clair"
+    && signal.commentaire.length === 300 && signal.historique === true && signal.aidant === false && signal.fiche === "F1050");
+  const texte = JSON.stringify([vote, signal]);
+  check("avis : ni question, ni réponse, ni session", !("question" in vote) && !("session" in signal)
+    && !texte.includes(reponse.short_answer) && !texte.includes(reponse.session) && !texte.includes(reponse.steps[0].text));
+  check("avis : orientation sans fiche → pas de champ fiche", !("fiche" in UI.feedbackPayload(orientation, { utile: false })));
+  check("avis : commentaire vide non envoyé", !("commentaire" in UI.feedbackPayload(apresChoix, { categorie: "autre", commentaire: "  " })));
+
+  let sent = [];
+  const okSend = (payload) => { sent.push(payload); return Promise.resolve(true); };
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+  let voted = null;
+  let avis = UI.renderFeedback(reponse, { send: okSend, context: { aidant: false }, onVote: (v) => { voted = v; } });
+  bac.append(avis);
+  const [oui, non] = avis.querySelectorAll(".avis-bouton");
+  check("avis : question et boutons Oui / Non avec texte", avis.querySelector(".avis-question").textContent === UI.FEEDBACK.question
+    && oui.textContent.includes("Oui") && non.textContent.includes("Non") && !oui.disabled);
+  oui.click();
+  await tick();
+  check("avis : « Oui » envoie un vote et remercie", sent.length === 1 && sent[0].utile === true && voted === true
+    && avis.querySelector(".avis-statut").textContent === UI.FEEDBACK.thanks && avis.querySelector(".avis-statut").getAttribute("role") === "status");
+  check("avis : un seul vote, boutons désactivés", oui.disabled && non.disabled && oui.getAttribute("aria-pressed") === "true");
+  non.click();
+  await tick();
+  check("avis : pas de second envoi", sent.length === 1);
+
+  sent = [];
+  avis = UI.renderFeedback(reponse, { send: okSend });
+  bac.append(avis);
+  avis.querySelectorAll(".avis-bouton")[1].click();
+  await tick();
+  const formulaire = avis.querySelector("form.signalement");
+  check("avis : « Non » ouvre le formulaire de signalement", sent[0].utile === false && formulaire
+    && formulaire.querySelectorAll("input[type=radio]").length === 5 && formulaire.querySelector("legend").textContent === "Quel est le problème ?");
+  check("signalement : aide sur les données personnelles et compteur", formulaire.textContent.includes(UI.FEEDBACK.privacy)
+    && formulaire.querySelector(".compteur-texte").textContent === "0 / 300 caractères"
+    && formulaire.querySelector("textarea").getAttribute("maxlength") === "300");
+  formulaire.requestSubmit();
+  await tick();
+  check("signalement : choix obligatoire", sent.length === 1 && formulaire.querySelector(".erreur-champ").textContent === UI.FEEDBACK.chooseProblem);
+  formulaire.querySelector("input[value=lien_telephone]").click();
+  const zoneTexte = formulaire.querySelector("textarea");
+  zoneTexte.value = "Le numéro ne répond pas";
+  zoneTexte.dispatchEvent(new Event("input"));
+  check("signalement : compteur mis à jour", formulaire.querySelector(".compteur-texte").textContent === "23 / 300 caractères");
+  formulaire.requestSubmit();
+  await tick(); await tick();
+  check("signalement : bon JSON envoyé", sent.length === 2 && sent[1].type === "signalement" && sent[1].categorie === "lien_telephone"
+    && sent[1].commentaire === "Le numéro ne répond pas" && !("question" in sent[1]));
+  check("signalement : confirmation", avis.textContent.includes(UI.FEEDBACK.reportSent) && !avis.querySelector("form"));
+
+  avis = UI.renderFeedback(reponse, { send: () => Promise.reject(new UI.UserError("Attendez demain.")) });
+  bac.append(avis);
+  avis.querySelector(".avis-bouton").click();
+  await tick(); await tick();
+  check("avis : échec → message et boutons réactivés", avis.querySelector(".avis-statut").textContent === "Attendez demain."
+    && !avis.querySelector(".avis-bouton").disabled);
+
+  avis = UI.renderFeedback(reponse, { send: okSend, offline: true });
+  bac.append(avis);
+  check("avis : hors ligne → boutons désactivés et message", [...avis.querySelectorAll(".avis-bouton")].every(b => b.disabled)
+    && avis.querySelector(".avis-note").textContent === UI.FEEDBACK.offline);
+  avis.majConnexion(true);
+  check("avis : reconnecté → boutons actifs", !avis.querySelector(".avis-bouton").disabled && avis.querySelector(".avis-note").textContent === "");
+  avis = UI.renderFeedback(reponse, { send: okSend, vote: false });
+  check("avis : vote déjà donné (historique) → désactivé", avis.querySelectorAll(".avis-bouton")[1].getAttribute("aria-pressed") === "true"
+    && avis.querySelector(".avis-bouton").disabled && avis.querySelector(".avis-statut").textContent === UI.FEEDBACK.already);
+  const histVote = UI.createHistory(fakeStorage(), () => clock);
+  const ev = histVote.add(reponse, "q", false);
+  check("historique : le vote est gardé", histVote.saveVote(ev.id, false) && histVote.get(ev.id).vote === false);
+
+  let appel = null;
+  await UI.postFeedback({ type: "utile" }, async (url, init) => { appel = { url, init }; return new Response(null, { status: 204 }); });
+  check("postFeedback : POST /api/retour en JSON", appel.url === "/api/retour" && appel.init.method === "POST"
+    && appel.init.headers["Content-Type"] === "application/json");
+  error = await rejects(UI.postFeedback({}, async () => new Response(JSON.stringify({ erreur: "Trop d'avis." }), { status: 429 })));
+  check("postFeedback : message du serveur", error instanceof UI.UserError && error.message === "Trop d'avis.");
+  error = await rejects(UI.postFeedback({}, async () => { throw new TypeError("Failed to fetch"); }));
+  check("postFeedback : pas de réseau → message", error.message === UI.MESSAGES.network);
+  error = await rejects(UI.postFeedback({}, async () => new Response("Internal", { status: 500 })));
+  check("postFeedback : 500 → message simple", error.message === UI.FEEDBACK.failed);
 
   check("6 thèmes de 3 ou 4 questions", Object.keys(UI.THEMES).length === 6
     && Object.values(UI.THEMES).every(t => t.questions.length >= 3 && t.questions.length <= 4));
