@@ -2,7 +2,7 @@
 
 Point d'entrée pour reprendre le projet « Agent administratif » (palier 1) dans une nouvelle conversation Claude,
 sous un **nouveau compte Anthropic** ou avec un autre assistant. Ce fichier se suffit à lui-même : rien d'utile ne
-reste dans l'ancien compte. État au **08/12/2026, fin de J18**. Prochaine séance : **J19**.
+reste dans l'ancien compte. État au **08/12/2026, fin de J19**. Prochaine séance : **J20**.
 
 ## 1. Le projet en 5 lignes
 
@@ -12,7 +12,7 @@ numérique et leurs aidants. Palier 1 = MVP « l'agent qui répond » : PWA mobi
 conservée, IA 100 % Mistral. Porteur : Pascal, solo, 3 h par jour, Windows, VS Code + Claude Code. Budget : aucune
 dépense hors crédits Mistral (pay-as-you-go, plafond 11 €/mois).
 
-## 2. Démarrer la prochaine séance (J19) sans heurt
+## 2. Démarrer la prochaine séance (J20) sans heurt
 
 ### 2.1 Changement de compte Claude
 1. Dans VS Code, extension Claude Code : se déconnecter, puis se connecter avec le nouveau compte. Le code, `.env`,
@@ -20,33 +20,36 @@ dépense hors crédits Mistral (pay-as-you-go, plafond 11 €/mois).
 2. La mémoire locale de Claude Code (`C:\Users\karap\.claude\projects\…\memory\`) reste sur le PC, mais **elle n'est
    pas indispensable** : son contenu est recopié au § 7 ci-dessous.
 3. Dans claude.ai (pilotage, rédaction des specs) : créer un projet, y déposer ce fichier, `docs/specifications.md`,
-   `docs/reprise/*.md`, `AGENTS.md` et les dernières specs (`docs/spec-J16.md` à `docs/spec-J18.md` comme modèles).
+   `docs/reprise/*.md`, `AGENTS.md` et les dernières specs (`docs/spec-J17.md` à `docs/spec-J19.md` comme modèles).
    Reconnecter Google Agenda si l'on veut tenir le planning à jour.
 
 ### 2.2 Vérifier que tout marche (2 minutes, gratuit)
 ```
 git pull
 uv sync
-uv run pytest                                  # attendu : 430 réussis, 2 ignorés
+uv run pytest                                  # attendu : 441 réussis, 2 ignorés
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple, sans Mistral : http://127.0.0.1:8000
 ```
 
-### 2.3 Spec J19 écrite (08/12) : `docs/spec-J19.md`
-Les specs sont écrites par Claude (claude.ai) puis données à Claude Code, sur le modèle de `docs/spec-J18.md`.
-**J19 = PWA : manifeste, service worker, hors-ligne, historique local, icônes** – voir `docs/reprise/planning.md`.
-Points d'entrée pour le J19 : l'état des cases de la checklist est en mémoire JavaScript (`state.checked` dans
-`web/static/app.js`), à conserver localement au J19 ; le test `test_client_side_timeout_and_no_local_storage_at_j17`
-(`tests/web/test_pwa.py`) interdit encore `localStorage` et devra être revu.
+### 2.3 Spec J20 à écrire : `docs/spec-J20.md`
+Les specs sont écrites par Claude (claude.ai) puis données à Claude Code, sur le modèle de `docs/spec-J19.md`.
+**J20 = boutons de retour (« Utile ? », « Signaler une erreur »), rattrapage, revue de code, test vieux Android
+4G** ; secours vocal Voxtral seulement si besoin – voir `docs/reprise/planning.md`.
+Points d'entrée pour le J20 : les emplacements « Utile ? » et « Signaler une erreur » sont déjà dans
+`web/static/index.html`, masqués et désactivés ; aucune route serveur n'existe encore pour les recevoir (le
+journal ne doit jamais contenir la question ni la réponse) ; si des fichiers de l'appli sont ajoutés, les inscrire
+dans `sw.js` et passer `CACHE` à `mes-demarches-v2`. Remarque du J19 : le bouton « Supprimer » de l'historique
+prend un tiers de la largeur sur le téléphone.
 
 ### 2.4 Premier message conseillé
 - **À Claude (claude.ai)** :
   > Je reprends un projet en cours. Lis docs/REPRISE.md, puis docs/reprise/planning.md et
   > docs/reprise/journal_sessions.md. Tu me guides pas à pas (je travaille seul, 3 h par jour, sous Windows, avec
   > Claude Code dans VS Code) et tu écris les specs de séance que je donne à Claude Code, sur le modèle de
-  > docs/spec-J18.md. Contraintes : IA uniquement Mistral, aucune dépense, jamais de secret dans les fichiers ou la
-  > conversation. On en est au J19 : écris docs/spec-J19.md.
+  > docs/spec-J19.md. Contraintes : IA uniquement Mistral, aucune dépense, jamais de secret dans les fichiers ou la
+  > conversation. On en est au J20 : écris docs/spec-J20.md.
 - **À Claude Code (VS Code)**, une fois la spec déposée :
-  > Lis AGENTS.md, docs/REPRISE.md et docs/spec-J19.md, puis fais le J19. Commite d'abord la spec.
+  > Lis AGENTS.md, docs/REPRISE.md et docs/spec-J20.md, puis fais le J20. Commite d'abord la spec avec planning.md et REPRISE.md.
 
 ## 3. Où est quoi
 
@@ -59,15 +62,15 @@ Points d'entrée pour le J19 : l'état des cases de la checklist est en mémoire
 | `docs/reprise/journal_sessions.md` | Historique détaillé séance par séance : décisions, erreurs, mesures, coûts, points ouverts. |
 | `docs/reprise/conventions.md` | Annotation du jeu de test et comportements attendus de l'agent. |
 | `docs/reprise/maquette_pwa.md` | Les 3 écrans de la PWA. |
-| `docs/spec-*.md` | Specs des modules et des séances (J16, J17, J18 = format le plus récent). |
+| `docs/spec-*.md` | Specs des modules et des séances (J17, J18, J19 = format le plus récent). |
 | `docs/orientation.md` | Règles d'orientation (interlocuteurs humains, urgences). |
 | `docs/donnees.md` | Flux DILA v3.5 et champs des API Annuaire. |
-| `docs/captures/J17/`, `docs/captures/J18/` | Captures des essais sur Android. |
+| `docs/captures/J17/` à `docs/captures/J19/` | Captures des essais sur Android. |
 | `evals/questions.jsonl` | Jeu de référence : 50 questions (Q001-Q050). **Ne jamais le modifier sans demande explicite.** |
 | `evals/rapports/` | Rapports de mesure ; `evals/relecture_J11.md` : bilan et points ouverts de l'agent. |
 | `tests/fixtures/web/` | 7 vraies réponses JSON de l'API (pour la démo et les tests de l'interface). |
 
-## 4. Avancement (fin de J18)
+## 4. Avancement (fin de J19)
 
 | Module | État |
 |---|---|
@@ -77,7 +80,7 @@ Points d'entrée pour le J19 : l'état des cases de la checklist est en mémoire
 | D – Annuaire | ✅ guichet compétent (adresse, horaires, téléphone), cache 7 j |
 | F – évaluation | ✅ 94 % de bout en bout sur 50 questions, hors périmètre 5/5 |
 | E – API web | ✅ FastAPI : `/api/chat` (flux SSE), `/api/health`, `DELETE /api/session/{id}` ; sessions en mémoire ; 10/min, 100/jour ; budget du jour |
-| E – PWA | 🟡 J17 fait : écrans accueil et réponse, voix, aidant ; 8/8 essais sur Android, Lighthouse 100. J18 fait : écran 3 checklist, partage (SMS, WhatsApp), PDF ; 8/8 essais sur Android, Lighthouse 100. **Reste : J19 manifeste/service worker/hors-ligne/historique local, J20 boutons de retour** |
+| E – PWA | 🟡 J17 fait : écrans accueil et réponse, voix, aidant ; 8/8 essais sur Android, Lighthouse 100. J18 fait : écran 3 checklist, partage (SMS, WhatsApp), PDF ; 8/8 essais sur Android, Lighthouse 100. J19 fait : appli installée sur le Honor, hors-ligne (mode avion), historique local effaçable ; 8/8 essais, Lighthouse 100. **Reste : J20 boutons de retour, revue de code ; J25 mise en ligne HTTPS** |
 
 ## 5. Commandes utiles
 
@@ -141,9 +144,9 @@ Environnement Python hors OneDrive : variable utilisateur Windows `UV_PROJECT_EN
 
 ## 8. Choses en suspens
 
-**À faire par Pascal (après l'essai du J18)**
+**À faire par Pascal (après l'essai du J19)**
 - [ ] Retirer la règle du pare-feu (§ 5, étape 5), remettre l'option `chrome://flags` sur Disabled et rallumer les
-      données mobiles du téléphone, sauf si l'on refait des essais au J19 (on peut alors les laisser jusque-là).
+      données mobiles du téléphone, sauf si l'on refait des essais au J20 (on peut alors les laisser jusque-là). Désinstaller l'appli « Mes démarches » du téléphone n'est pas nécessaire.
 - [ ] Désactiver le débogage USB / les options pour les développeurs du Honor (facultatif).
 - [ ] Vérifier que le mot de passe Neon a bien été réinitialisé (il avait été exposé dans une conversation).
 - [ ] Contacter des testeurs (France Services, associations, aidants) avant les fêtes.
@@ -157,7 +160,8 @@ Environnement Python hors OneDrive : variable utilisateur Windows `UV_PROJECT_EN
 
 **Décisions reportées**
 - Taille Neon : passage éventuel à `halfvec(1024)` décidé au **J21**, pas avant (429 Mo / 1 Go).
-- Pas de favicon ni d'icônes : prévus au **J19** (manifeste).
+- Captures d'écran dans le manifeste (fenêtre d'installation plus riche, facultatif) et installation en HTTPS :
+  **J25** (mise en ligne).
 - Secours vocal Voxtral : reporté au **J20**, seulement si les testeurs en ont besoin.
 - J24 : demander à donnees-dila@dila.gouv.fr si l'usage commercial des fiches est possible.
 - Reliquats anciens : contrôle manuel de F1341, F12006, F265 ; exports `.docx`/`.pdf` des specs à archiver ou supprimer.

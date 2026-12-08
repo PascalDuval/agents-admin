@@ -1,4 +1,4 @@
-# Planning du palier 1 (état au 08/12/2026, fin de J18, spec J19 écrite)
+# Planning du palier 1 (état au 08/12/2026, fin de J19)
 
 Rythme : séances de 3 h, du lundi au vendredi, créneau par défaut 9 h 30 – 12 h 30. Le planning a été avancé plusieurs fois (le travail va plus vite que prévu) : J1 à J7 ont été faits du 30/11 au 02/12.
 Agenda Google : événements titrés « [Agent admin] Jn – … » dans le calendrier lacsaplavud@gmail.com (identifiants en bas de page).
@@ -23,7 +23,7 @@ Agenda Google : événements titrés « [Agent admin] Jn – … » dans le cale
 | J16 | 07/12 | ✅ fait | Module E : FastAPI (POST /api/chat en flux SSE, GET /api/health, DELETE session), sessions en mémoire, limites, budget du jour | 5 scénarios curl conformes |
 | J17 | 07/12 | ✅ fait | PWA : écrans accueil et réponse, voix (Web Speech API), interrupteur aidant, démo sans Mistral, tests JS | 8/8 essais sur Android (Honor 200), Lighthouse 100 |
 | J18 | 08/12 | ✅ fait | PWA : écran 3 « Agir » (checklist à cocher, Appeler · Itinéraire), « Envoyer à quelqu'un » (Web Share API), PDF (impression du navigateur) | 8/8 essais sur Android, Lighthouse 100 |
-| J19 | 08/12 | 🟡 code et tests faits ; essais sur Android à faire | PWA : manifeste et icônes, service worker, hors-ligne, historique local (10 réponses, 30 jours, effaçable), mention IA | Appli installée, ouverte en mode avion |
+| J19 | 08/12 | ✅ fait | PWA : manifeste et icônes, service worker, hors-ligne, historique local (10 réponses, 30 jours, effaçable), mention IA | Appli installée, 8/8 essais (mode avion), Lighthouse 100 |
 | J20 | mer. 16/12 | à faire | Boutons de retour, rattrapage, revue de code, test vieux Android 4G | Retours enregistrés |
 | J21 | jeu. 17/12 | à faire | Mise à jour quotidienne des fiches, alerte si score baisse, surveiller taille Neon (halfvec si besoin) | MAJ automatique |
 | J22 | ven. 18/12 | à faire | Jeu de test vers 200 questions (1/2) | 125 questions |

@@ -433,6 +433,13 @@ Itinéraire vers Maps, partage par SMS et WhatsApp sans la question, PDF « Enre
 Android, Lighthouse Accessibilité 100 sur l'écran 3, TalkBack « cochée / non cochée ») ; captures dans
 [docs/captures/J18/](docs/captures/J18/) ; coût ≈ 0,01 $.
 
+Mesure J19 (PC + Honor 200, Wi-Fi local) : 8/8 essais du § 8 conformes (manifeste sans erreur et service worker
+actif ; **installation complète** proposée par Chrome, appli sans barre d'adresse ; réponse et case cochée
+retrouvées après fermeture ; mode avion : accueil, bandeau, micro masqué, réponse et checklist ; partage SMS et PDF
+hors ligne ; question hors ligne → message + « Voir mes dernières réponses » ; effacement confirmé dans la page ;
+Lighthouse Accessibilité 100, 4G lente : Load 1,8 s, TalkBack lit la liste) ; captures dans
+[docs/captures/J19/](docs/captures/J19/) ; coût ≈ 0,01 $.
+
 ## Documentation
 
 - [docs/donnees.md](docs/donnees.md) : format du flux DILA, champs utiles, pièges, découpage recommandé, contrôle manuel

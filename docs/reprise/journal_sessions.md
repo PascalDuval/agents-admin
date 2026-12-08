@@ -325,3 +325,19 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
   HTTPS de l'antivirus) ; résolu par `--system-certs`.
 - Tests : pytest vert (441 réussis, 2 ignorés ; 11 nouveaux) ; 118 tests JavaScript OK (28 nouveaux) ; aperçu
   `tests/web/apercu.html?ecran=historique`. Poids 74 Ko hors icônes (33 Ko d'icônes).
+- Mesure (§ 8, PC et téléphone de Pascal) : 8/8 conformes, captures dans `docs/captures/J19/` :
+  1. DevTools → Application : manifeste lu (2 avertissements non bloquants : captures d'écran facultatives pour une
+     fenêtre d'installation plus riche, à voir au J25) ; service worker « activated and is running » ;
+  2. Chrome Android propose **« Installer l'application »** (installation complète, pas un raccourci) même en
+     `http://` grâce à l'option `chrome://flags` ; l'appli s'ouvre sans barre d'adresse ;
+  3. vraie appli (F21089) : case 1 cochée, appli fermée puis rouverte → « 1 sur 3 faits », bandeau « Réponse du
+     08/12/2026… », case toujours cochée (Chrome et l'appli installée partagent l'historique) ;
+  4. mode avion : accueil affiché, bandeau « Pas de connexion », micro masqué, réponse et checklist rouvertes ;
+  5. mode avion : SMS préparé, PDF enregistré ;
+  6. mode avion : question → « Pas de connexion internet… » + « Voir mes dernières réponses » → retour à la liste ;
+  7. « Effacer mon historique » → confirmation dans la page → liste vide, toujours vide après réouverture ;
+  8. Lighthouse Accessibilité 100 sur l'accueil avec historique (navigation privée), 4G lente : Load 1,8 s ;
+     TalkBack lit la liste.
+- Remarque d'affichage : sur le Honor, le bouton « Supprimer » prend environ un tiers de la largeur de chaque ligne
+  (titres longs sur 4 lignes) ; à revoir au J20 si les testeurs le trouvent gênant.
+- Coût de la séance ≈ 0,01 $ (1 question sur la vraie appli).
