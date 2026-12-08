@@ -31,8 +31,8 @@ uv run pytest                                  # attendu : 427 réussis, 2 ignor
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple, sans Mistral : http://127.0.0.1:8000
 ```
 
-### 2.3 La spec J18 n'existe pas encore
-Les specs sont écrites par Claude (claude.ai) puis données à Claude Code. **J18 = PWA : checklist (écran 3),
+### 2.3 La spec J18 est écrite (08/12) : `docs/spec-J18.md`
+Les specs sont écrites par Claude (claude.ai) puis données à Claude Code. La spec J18 a été rédigée le 08/12. **J18 = PWA : checklist (écran 3),
 « Envoyer à quelqu'un » (Web Share API), PDF** – voir `docs/reprise/planning.md` et `docs/reprise/maquette_pwa.md`
 (écran 3 « Agir »). Les emplacements des boutons « Ma checklist » et « Envoyer à quelqu'un » sont déjà dans
 `web/static/index.html`, masqués et désactivés.
