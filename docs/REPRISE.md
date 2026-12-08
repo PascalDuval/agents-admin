@@ -31,7 +31,7 @@ uv run pytest                                  # attendu : 484 réussis, 2 ignor
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple, sans Mistral : http://127.0.0.1:8000
 ```
 
-### 2.3 Spec J21 à écrire : `docs/spec-J21.md`
+### 2.3 Spec J21 écrite (08/12) : `docs/spec-J21.md`
 Les specs sont écrites par Claude (claude.ai) puis données à Claude Code, sur le modèle de `docs/spec-J20.md`.
 **J21 = mise à jour quotidienne des fiches, alerte si le score baisse, surveiller la taille Neon (`halfvec` si
 besoin)** – voir `docs/reprise/planning.md`.
