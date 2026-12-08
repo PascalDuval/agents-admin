@@ -367,5 +367,17 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
 - Voxtral : pas de testeur encore → non fait, reporté au J28.
 - Tests : pytest vert (484 réussis, 2 ignorés ; 43 nouveaux, dont un test d'intégration Neon sur `retours`, passé) ;
   143 tests JavaScript OK (25 nouveaux). Poids 84,7 Ko hors icônes.
-- Coût : évaluation C8 0,27 $ + 2 questions ≈ 0,01 $.
-
+- Essais sur le Honor (Wi-Fi, données mobiles coupées) et sur le PC, 6/6 conformes :
+  1. Démo : « Oui » → « Merci pour votre avis », boutons désactivés ; la démo journalise « retour reçu (démo) ».
+  2. Démo : « Non » → formulaire ; « Envoyer » sans choix → message ; « Pas clair » + commentaire, compteur →
+     « Merci, votre signalement a été envoyé… » (capture).
+  3. Vraie appli : « Oui » sur le passeport perdu (F21246, réponse C8 avec la condition) et signalement « Lien ou
+     téléphone… » avec « appelez-moi au 06 12 34 56 78 » → `python -m agent_admin.web.retours` affiche 1 Oui pour
+     F21246 et le signalement F2882 « Appelez moi au [numéro] » ; ni question ni réponse ; journal : identifiant,
+     type, fiche, 204.
+  4. Mode avion : réponse rouverte depuis l'historique, Oui / Non désactivés avec le message.
+  5. « Mes dernières réponses » : bouton 🗑 à droite, titre sur presque toute la largeur.
+  6. Chrome PC, navigation privée, Slow 4G + CPU 4x, sans cache : Load 1,64 s (82 Ko) ; panneau Performance, CPU 4x :
+     LCP 0,15 s, CLS 0 ; Lighthouse Accessibilité 100 (score Lighthouse Performance non relevé : mesures locales
+     à la place). Pas de vieux téléphone Android disponible.
+- Coût de la séance ≈ 0,29 $ (évaluation C8 0,27 $, 2 questions CLI et 2 questions sur la vraie appli ≈ 0,02 $).

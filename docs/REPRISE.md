@@ -81,7 +81,7 @@ des retours).
 | D – Annuaire | ✅ guichet compétent (adresse, horaires, téléphone), cache 7 j |
 | F – évaluation | ✅ 96 % de bout en bout sur 50 questions avec C8 (94 % avec C7), hors périmètre 5/5, aidant 12/12 |
 | E – API web | ✅ FastAPI : `/api/chat` (flux SSE), `/api/health`, `DELETE /api/session/{id}`, `/api/retour` (J20, table Neon `retours` sans donnée personnelle) ; sessions en mémoire ; 10/min, 100/jour ; budget du jour |
-| E – PWA | 🟡 J17 fait : écrans accueil et réponse, voix, aidant ; 8/8 essais sur Android, Lighthouse 100. J18 fait : écran 3 checklist, partage (SMS, WhatsApp), PDF ; 8/8 essais sur Android, Lighthouse 100. J19 fait : appli installée sur le Honor, hors-ligne (mode avion), historique local effaçable ; 8/8 essais, Lighthouse 100. J20 fait : « Utile ? Oui / Non », « Signaler une erreur », bouton 🗑, revue de code. **Reste : J25 mise en ligne HTTPS** |
+| E – PWA | 🟡 J17 fait : écrans accueil et réponse, voix, aidant ; 8/8 essais sur Android, Lighthouse 100. J18 fait : écran 3 checklist, partage (SMS, WhatsApp), PDF ; 8/8 essais sur Android, Lighthouse 100. J19 fait : appli installée sur le Honor, hors-ligne (mode avion), historique local effaçable ; 8/8 essais, Lighthouse 100. J20 fait : « Utile ? Oui / Non », « Signaler une erreur », bouton 🗑, revue de code ; 6/6 essais, 4G lente + CPU 4x : 1,6 s. **Reste : J25 mise en ligne HTTPS** |
 
 ## 5. Commandes utiles
 
