@@ -31,7 +31,7 @@ uv run pytest                                  # attendu : 430 réussis, 2 ignor
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple, sans Mistral : http://127.0.0.1:8000
 ```
 
-### 2.3 Spec J19 à écrire : `docs/spec-J19.md`
+### 2.3 Spec J19 écrite (08/12) : `docs/spec-J19.md`
 Les specs sont écrites par Claude (claude.ai) puis données à Claude Code, sur le modèle de `docs/spec-J18.md`.
 **J19 = PWA : manifeste, service worker, hors-ligne, historique local, icônes** – voir `docs/reprise/planning.md`.
 Points d'entrée pour le J19 : l'état des cases de la checklist est en mémoire JavaScript (`state.checked` dans
