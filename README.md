@@ -14,7 +14,7 @@ Voir [AGENTS.md](AGENTS.md) pour les règles, la stack, la structure et les conv
 | B – `index/` | Découpage, embeddings `mistral-embed`, recherche hybride | ✅ base Neon (J4), découpage + embeddings (J5), recherche hybride (J6) |
 | C – `agent/` | Orchestration Mistral, format de réponse, citations | 🟡 première réponse sourcée (J11), citations vérifiées et mode aidant (J12), clarification et conversation (J13), orientation (J15) |
 | D – `tools/` | Outil Annuaire de l'administration | ✅ guichet compétent par commune, bloc « Où aller » (J14), France Services quand l'agent oriente (J15) |
-| E – `web/` | API FastAPI + PWA | 🟡 API (flux SSE, sessions en mémoire, limites) (J16) ; PWA écrans accueil et réponse, voix (J17) ; checklist, installation : J18-J19 |
+| E – `web/` | API FastAPI + PWA | 🟡 API (flux SSE, sessions en mémoire, limites) (J16) ; PWA écrans accueil et réponse, voix (J17) ; checklist, partage, PDF (J18) ; installation : J19 |
 | F – `evals/` | Jeu de questions et évaluation | 50 questions (J8), recherche : 94,4 % en top 5 avec reclassement (J10) ; stabilité et bout en bout : 94 % (J15) |
 
 ## Installation
@@ -321,7 +321,8 @@ en 3,9 à 6,8 s ; mêmes sources et même structure que la CLI (formulation vari
 ## Interface PWA (module E, J17)
 
 HTML, CSS et JavaScript simples (`web/static/` : `index.html`, `app.css`, `app.js`, `conditions.html`), servis
-par FastAPI, sans compilation ni Node ; ≈ 40 Ko au total (limite 100 Ko). Deux écrans :
+par FastAPI, sans compilation ni Node ; ≈ 57 Ko au total (limite 100 Ko). Trois écrans (le 3e, « Agir », est décrit
+plus bas) :
 - **Choisir** : interrupteur « J'aide quelqu'un » (Oui/Non), gros bouton micro, 6 tuiles (3 ou 4 questions
   proposées chacune ; « Je m'occupe d'un proche » active le mode aidant), champ « Écrire ma question » ;
 - **Comprendre** : bulle de la question, statuts du flux, bandeau d'urgence (numéros cliquables, 114 en SMS),
@@ -348,6 +349,27 @@ Voix (Web Speech API, gratuite, dans Chrome) :
   partirait sinon sans contrôle, et chaque question est payante) ; micro refusé : explication simple ;
   navigateur sans reconnaissance : bouton micro masqué, champ texte mis en avant ;
 - lecture : `texte_a_lire`, voix française, débit 0,9, une phrase par énoncé ; « Écouter » devient « Arrêter ».
+
+### Écran 3 « Agir » : checklist, partage, PDF (J18)
+
+Sous une réponse qui a au moins une étape ou une pièce : boutons **« Ma checklist »** et **« Envoyer à
+quelqu'un »** (masqués pour une clarification, une orientation ou une erreur). Tout est fabriqué dans le navigateur :
+**aucune nouvelle route serveur, aucun appel Mistral**, rien n'est envoyé à notre API.
+- **Ma checklist** : rappel de la question (à l'écran seulement), titre de la fiche, compteur « 1 sur 5 faits »
+  (annoncé par les lecteurs d'écran), cases à cocher « Les étapes » (numérotées) et « Les pièces à préparer »
+  (case cochée : coche, texte barré et « (fait) »), « Bon à savoir » (coût, délai), « Où aller » avec
+  **« Appeler »** (`tel:`) et **« Itinéraire »** (`geo:latitude,longitude`, appli de cartes Android ; l'Annuaire
+  donne `position` = [longitude, latitude] ; sans position : recherche OpenStreetMap sur l'adresse), source et
+  mentions. État des cases en mémoire JavaScript (pas de `localStorage` avant le J19). Le bouton retour d'Android
+  (`history.pushState` / `popstate`) et « Retour à la réponse » reviennent à la réponse.
+- **Envoyer à quelqu'un** : texte brut court (< 1 000 caractères : sinon les pièces sont remplacées par « Détails
+  sur la fiche ») avec le **titre de la fiche, jamais la question posée** (elle peut contenir des éléments
+  personnels), étapes ☐/☑, où aller, URL de la fiche et date, mention IA ; menu de partage Android
+  (`navigator.share`) ; sans ce menu (PC) : « Copier le texte », « Par SMS », « Par e-mail ».
+- **Télécharger en PDF** : `window.print()` + feuille `@media print` (seulement la checklist, noir sur blanc,
+  ☐/☑, URL des sources en clair, date du jour ; la question n'est pas imprimée) ; titre de page « Checklist –
+  [fiche] » pendant l'impression pour un nom de fichier parlant. Dans la fenêtre : « Enregistrer au format PDF ».
+- Aperçu : `http://localhost:8001/tests/web/apercu.html?ecran=checklist` (écran 3 et texte partagé des exemples).
 
 Sécurité : texte de l'API inséré avec `textContent` (jamais `innerHTML`, vérifié par un test) ; politique CSP
 `default-src 'self'` (aucun script ni style en ligne, aucun domaine tiers) ; pas de `localStorage` au J17 (la

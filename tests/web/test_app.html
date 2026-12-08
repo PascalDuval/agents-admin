@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <title>Tests de l'interface (J17)</title>
+  <title>Tests de l'interface (J17-J18)</title>
   <!-- Ouvrir via un petit serveur lancé à la racine du dépôt :
          uv run python -m http.server 8001
        puis http://localhost:8001/tests/web/test_app.html (aucun appel à l'API ni à Mistral). -->
@@ -187,6 +187,91 @@ async function run() {
   check("flux : délai dépassé → « La réponse tarde »", error.message === UI.MESSAGES.slow);
   error = await rejects(UI.postChat({ question: "x" }, null, async () => streamResponse([sse("fin")])));
   check("flux : fin sans réponse → message", error.message === UI.MESSAGES.unavailable);
+
+  // --- J18 : checklist, partage, itinéraire -----------------------------------------------------
+  const apresChoix = await fixture("reponse_apres_choix");
+  check("checklist : disponible pour une réponse avec étapes", UI.hasChecklist(reponse) && UI.hasChecklist(apresChoix) && UI.hasChecklist(ouAller));
+  check("checklist : absente pour clarification, orientation et budget",
+    !UI.hasChecklist(clarification) && !UI.hasChecklist(orientation) && !UI.hasChecklist(budget));
+  check("checklist : absente pour une réponse sans étape ni pièce",
+    !UI.hasChecklist(Object.assign({}, reponse, { steps: [], documents: [] })));
+
+  // Texte à partager
+  const question = "Ma carte d'identité expire, j'ai 82 ans et j'habite à Nantua";
+  let text = UI.checklistText(ouAller);
+  check("partage : titre de la fiche, pas la question", text.startsWith("Ma démarche : " + ouAller.sources.F21089.title)
+    && !text.includes("82 ans") && !text.includes(question));
+  check("partage : étapes non cochées ☐ et numérotées", text.includes("☐ 1. " + ouAller.steps[0].text) && text.includes("☐ 2. "));
+  check("partage : où aller (nom, adresse, téléphone)",
+    text.includes("Où aller : Mairie - Nantua, 17 rue de l'Hôtel-de-Ville, 01130 Nantua – 04 74 75 20 55"));
+  check("partage : source avec URL et date", text.includes("Source : https://www.service-public.gouv.fr/particuliers/vosdroits/F21089 (mise à jour le 13/11/2026)"));
+  check("partage : mention IA en dernière ligne", text.endsWith("Réponse d'une IA, à vérifier sur la fiche officielle."));
+  check("partage : sans pièces → pas de section « Pièces »", !text.includes("Pièces :"));
+  text = UI.checklistText(apresChoix, { steps: [false, true], documents: [true] });
+  check("partage : cases cochées ☑", text.includes("☐ 1. ") && text.includes("☑ 2. ") && text.includes("Pièces :\n☑ " + apresChoix.documents[0].text));
+  check("partage : où s'adresser sans guichet", text.includes("Où s'adresser : " + apresChoix.where.text));
+  check("partage : texte court (< 1 000 caractères)", text.length < UI.SHARE_MAX, String(text.length));
+  const long = Object.assign({}, apresChoix, {
+    steps: Array.from({ length: 6 }, (_, i) => ({ text: "Étape assez longue numéro " + i + " ".repeat(5) + "x".repeat(60), source: "F1050" })),
+    documents: Array.from({ length: 12 }, (_, i) => ({ text: "Pièce justificative numéro " + i + " " + "y".repeat(60), source: "F1050" })) });
+  text = UI.checklistText(long);
+  check("partage : trop long → pièces coupées, « Détails sur la fiche »", text.length <= UI.SHARE_MAX
+    && !text.includes("Pièces :") && text.includes("Détails sur la fiche.") && text.includes("☐ 6. "), String(text.length));
+  const tresLong = Object.assign({}, long, { steps: Array.from({ length: 12 }, (_, i) => ({ text: "z".repeat(150) + i, source: "F1050" })) });
+  text = UI.checklistText(tresLong);
+  check("partage : étapes très longues → coupé sous 1 000, source gardée", text.length <= UI.SHARE_MAX
+    && text.includes("Source : ") && text.includes("☐ 1. "), String(text.length));
+  const links = UI.shareLinks("Ma démarche : test", "Ligne 1\nÉtape & fin");
+  check("partage : lien SMS encodé", links.sms === "sms:?body=Ligne%201%0A%C3%89tape%20%26%20fin");
+  check("partage : lien e-mail avec objet", links.mail.startsWith("mailto:?subject=Ma%20d%C3%A9marche%20%3A%20test&body=Ligne%201"));
+
+  // Itinéraire
+  const guichet = ouAller.ou_aller.guichets[0];
+  check("itinéraire : geo:latitude,longitude (ordre inversé)", UI.itineraryHref(guichet) ===
+    "geo:46.154849,5.605902?q=46.154849,5.605902(Mairie%20-%20Nantua)", UI.itineraryHref(guichet));
+  check("itinéraire : nom encodé", UI.itineraryHref(Object.assign({}, guichet, { nom: "Mairie d'Œ & Cie (annexe)" }))
+    .endsWith("(Mairie%20d'%C5%92%20%26%20Cie%20%28annexe%29)"));
+  check("itinéraire : sans position → recherche OpenStreetMap sur l'adresse",
+    UI.itineraryHref(Object.assign({}, guichet, { position: null })) ===
+    "https://www.openstreetmap.org/search?query=Mairie%20-%20Nantua%2C%2017%20rue%20de%20l'H%C3%B4tel-de-Ville%2C%2001130%20Nantua");
+
+  // Rendu de l'écran 3
+  let checked = UI.emptyChecks(reponse);
+  node = UI.renderChecklist(reponse, checked, { question: question, today: new Date(2026, 11, 8) });
+  document.getElementById("bac").append(node);
+  const boxes = node.querySelectorAll("input[type=checkbox]");
+  check("écran 3 : une case par étape, avec libellé", boxes.length === reponse.steps.length
+    && [...boxes].every(b => node.querySelector("label[for='" + b.id + "']")));
+  check("écran 3 : étapes numérotées", node.querySelector(".cases label").textContent === "1. " + reponse.steps[0].text);
+  check("écran 3 : compteur « 0 sur N faits » (aria-live)", node.querySelector(".compteur").textContent === "0 sur " + reponse.steps.length + " faits"
+    && node.querySelector(".compteur").getAttribute("aria-live") === "polite");
+  boxes[0].click();
+  check("écran 3 : cocher met à jour le compteur et l'état", node.querySelector(".compteur").textContent === "1 sur " + reponse.steps.length + " faits"
+    && checked.steps[0] === true);
+  check("écran 3 : rappel de la question et titre de la fiche", node.querySelector(".rappel-question").textContent.includes(question)
+    && node.querySelector(".fiche-titre").textContent === reponse.sources[reponse.main_source].title);
+  check("écran 3 : titres de sections en h2, aucun h1", node.querySelectorAll("h1").length === 0 && node.querySelector("h2").textContent === "Les étapes");
+  check("écran 3 : pas de section pièces si la liste est vide", !node.textContent.includes("Les pièces à préparer"));
+  check("écran 3 : source et mentions", node.querySelector(".source a") && node.textContent.includes("Service-Public.gouv.fr / DILA"));
+  check("écran 3 : date du jour pour l'impression", node.querySelector(".entete-impression").textContent.endsWith("le 08/12/2026"));
+  checked = { steps: [true, false], documents: [false] };
+  node = UI.renderChecklist(apresChoix, checked);
+  document.getElementById("bac").append(node);
+  check("écran 3 : état des cases conservé au réaffichage", node.querySelectorAll("input")[0].checked && !node.querySelectorAll("input")[1].checked);
+  check("écran 3 : section « Les pièces à préparer »", [...node.querySelectorAll("h2")].some(h => h.textContent === "Les pièces à préparer"));
+  check("écran 3 : bon à savoir (coût, délai)", node.textContent.includes("Coût : " + apresChoix.cost.text) && node.textContent.includes("Délai : " + apresChoix.delay.text));
+  check("écran 3 : où s'adresser sans bouton", node.querySelector(".ou-sadresser") && !node.querySelector(".boutons-lieu"));
+  node = UI.renderChecklist(ouAller, UI.emptyChecks(ouAller));
+  document.getElementById("bac").append(node);
+  const call = node.querySelector(".boutons-lieu a[href^='tel:']");
+  const route = node.querySelector(".boutons-lieu a[href^='geo:']");
+  check("écran 3 : bouton Appeler (tel:, libellé complet)", call && call.getAttribute("href") === "tel:0474752055"
+    && call.getAttribute("aria-label") === "Appeler Mairie - Nantua");
+  check("écran 3 : bouton Itinéraire (geo:, libellé complet)", route && route.getAttribute("aria-label") === "Itinéraire vers Mairie - Nantua" && !route.target);
+  check("écran 3 : horaires du guichet", node.querySelectorAll(".guichet li").length === 3);
+  const piegeCl = Object.assign({}, apresChoix, { steps: [{ text: "<img src=x onerror=alert(1)>", source: "F1050" }] });
+  node = UI.renderChecklist(piegeCl, UI.emptyChecks(piegeCl), { question: "<b>q</b>" });
+  check("écran 3 : le texte de l'API et la question restent du texte", !node.querySelector("img") && !node.querySelector(".rappel-question b"));
 
   check("6 thèmes de 3 ou 4 questions", Object.keys(UI.THEMES).length === 6
     && Object.values(UI.THEMES).every(t => t.questions.length >= 3 && t.questions.length <= 4));

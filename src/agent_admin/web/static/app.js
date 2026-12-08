@@ -1,4 +1,5 @@
-/* Mes démarches – interface (J17) : écrans « Choisir » et « Comprendre », flux SSE, voix.
+/* Mes démarches – interface (J17-J18) : écrans « Choisir », « Comprendre » et « Agir » (checklist, partage, PDF),
+   flux SSE, voix.
    Aucun framework. Tout texte venant de l'API est inséré avec textContent (jamais innerHTML). */
 "use strict";
 
@@ -319,6 +320,173 @@
     return article;
   }
 
+  // --- Écran 3 : checklist, partage, itinéraire (J18) -------------------------------------------
+
+  const SHARE_MAX = 1000;
+  const IA_LINE = "Réponse d'une IA, à vérifier sur la fiche officielle.";
+
+  /** Vrai si la réponse a de quoi faire une checklist (au moins une étape ou une pièce). */
+  function hasChecklist(answer) {
+    return Boolean(answer) && answer.kind === "reponse" &&
+      ((answer.steps || []).length > 0 || (answer.documents || []).length > 0);
+  }
+
+  /** État des cases : { steps: [false…], documents: [false…] } (en mémoire seulement). */
+  function emptyChecks(answer) {
+    const none = function () { return false; };
+    return { steps: (answer.steps || []).map(none), documents: (answer.documents || []).map(none) };
+  }
+
+  function mainSource(answer) {
+    return (answer.sources || {})[answer.main_source] || null;
+  }
+
+  /** Lien « Itinéraire » : geo: (appli de cartes Android) ; position = [longitude, latitude].
+      Sans position : recherche OpenStreetMap sur l'adresse. */
+  function itineraryHref(guichet) {
+    const pos = guichet.position;
+    if (Array.isArray(pos) && pos.length === 2 && isFinite(pos[0]) && isFinite(pos[1])) {
+      const point = pos[1] + "," + pos[0];
+      const label = encodeURIComponent(guichet.nom || "").replace(/\(/g, "%28").replace(/\)/g, "%29");
+      return "geo:" + point + "?q=" + point + "(" + label + ")";
+    }
+    const address = [guichet.nom].concat(guichet.adresse || []).filter(Boolean).join(", ");
+    return "https://www.openstreetmap.org/search?query=" + encodeURIComponent(address);
+  }
+
+  /** « Où aller » en une ligne : nom, adresse – téléphone (premier guichet). */
+  function whereLine(answer) {
+    const guichet = answer.ou_aller && (answer.ou_aller.guichets || [])[0];
+    if (guichet) {
+      const phone = (guichet.telephones || [])[0];
+      return "Où aller : " + [guichet.nom].concat(guichet.adresse || []).filter(Boolean).join(", ") +
+        (phone ? " – " + phone : "");
+    }
+    return answer.where && answer.where.text ? "Où s'adresser : " + answer.where.text : null;
+  }
+
+  /** Texte brut à partager (SMS, WhatsApp, mail). Jamais la question posée : seulement le titre de la fiche.
+      checked : état des cases (facultatif). Au-delà de 1 000 caractères, les pièces sont remplacées par
+      « Détails sur la fiche », puis les dernières étapes sont retirées. */
+  function checklistText(answer, checked) {
+    const state = checked || emptyChecks(answer);
+    const box = function (list, index) { return list && list[index] ? "☑ " : "☐ "; };
+    const source = mainSource(answer);
+    const head = ["Ma démarche : " + (source ? source.title : answer.short_answer || "")];
+    let steps = (answer.steps || []).map(function (step, index) {
+      return box(state.steps, index) + (index + 1) + ". " + step.text;
+    });
+    const docs = (answer.documents || []).map(function (doc, index) { return box(state.documents, index) + doc.text; });
+    const where = whereLine(answer);
+    const tail = [where,
+      source ? "Source : " + source.url + (source.date_maj ? " (mise à jour le " + formatDate(source.date_maj) + ")" : "")
+        : null,
+      IA_LINE].filter(Boolean);
+    const assemble = function (withDocs, cut) {
+      return head.concat(steps.length ? ["À faire :"].concat(steps) : [],
+        withDocs && docs.length ? ["Pièces :"].concat(docs) : [], cut ? ["Détails sur la fiche."] : [], tail).join("\n");
+    };
+    let text = assemble(true, false);
+    if (text.length <= SHARE_MAX) return text;
+    text = assemble(false, true);
+    while (text.length > SHARE_MAX && steps.length > 1) {
+      steps = steps.slice(0, -1);
+      text = assemble(false, true);
+    }
+    return text;
+  }
+
+  /** Liens de repli quand le menu de partage n'existe pas (PC, vieux navigateur). */
+  function shareLinks(title, text) {
+    return { sms: "sms:?body=" + encodeURIComponent(text),
+      mail: "mailto:?subject=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(text) };
+  }
+
+  function shareTitle(answer) {
+    const source = mainSource(answer);
+    return "Ma démarche : " + (source ? source.title : "Mes démarches");
+  }
+
+  function countLine(checked) {
+    const all = checked.steps.concat(checked.documents);
+    return all.filter(Boolean).length + " sur " + all.length + " faits";
+  }
+
+  function checkList(items, list, prefix, numbered, onChange) {
+    return el("ul", { class: "cases" }, items.map(function (item, index) {
+      const id = newId(prefix);
+      const input = el("input", { type: "checkbox", id: id, checked: list[index] || false, onchange: function () {
+        list[index] = input.checked;
+        onChange();
+      } });
+      return el("li", null, [input, el("label", { for: id, text: (numbered ? index + 1 + ". " : "") + item.text })]);
+    }));
+  }
+
+  function section(title, children, className) {
+    const id = newId("section");
+    return el("section", { class: className || "bloc-checklist", "aria-labelledby": id },
+      [el("h2", { id: id, text: title })].concat(children));
+  }
+
+  function renderPlaces(answer) {
+    const guichets = (answer.ou_aller && answer.ou_aller.guichets) || [];
+    if (!guichets.length) {
+      return answer.where && answer.where.text
+        ? el("p", { class: "ou-sadresser", text: "Où s'adresser : " + answer.where.text }) : null;
+    }
+    return section("Où aller", guichets.map(function (guichet) {
+      const phone = (guichet.telephones || [])[0];
+      const href = itineraryHref(guichet);
+      const external = !href.startsWith("geo:");
+      return el("div", { class: "guichet" }, [
+        el("h3", { text: guichet.nom }),
+        el("p", { class: "adresse" }, (guichet.adresse || []).map(function (line) {
+          return el("span", { class: "ligne", text: line });
+        })),
+        guichet.horaires && guichet.horaires.length ? listSection("Horaires", guichet.horaires, "h4") : null,
+        phone ? el("p", { class: "imprime-seulement", text: "Téléphone : " + phone }) : null,
+        el("div", { class: "boutons-lieu" }, [
+          phone ? el("a", { class: "bouton principal", href: phoneHref(phone), "aria-label": "Appeler " + guichet.nom },
+            [el("span", { "aria-hidden": "true", text: "📞 " }), "Appeler"]) : null,
+          el("a", { class: "bouton secondaire", href: href, target: external ? "_blank" : null,
+            rel: external ? "noopener" : null, "aria-label": "Itinéraire vers " + guichet.nom },
+          [el("span", { "aria-hidden": "true", text: "🗺️ " }), "Itinéraire"]),
+        ]),
+      ]);
+    }), "bloc-checklist ou-aller");
+  }
+
+  /** Contenu de l'écran 3 (le titre h1 et les boutons sont dans index.html).
+      checked est modifié à chaque case cochée ; options : question (rappel affiché, jamais imprimé), today (Date). */
+  function renderChecklist(answer, checked, options) {
+    const opts = options || {};
+    const source = mainSource(answer);
+    const counter = el("p", { class: "compteur", "aria-live": "polite", text: countLine(checked) });
+    const update = function () { counter.textContent = countLine(checked); };
+    const today = opts.today || new Date();
+    const pad = function (n) { return String(n).padStart(2, "0"); };
+    const facts = [answer.cost ? "Coût : " + answer.cost.text : null,
+      answer.delay ? "Délai : " + answer.delay.text : null].filter(Boolean);
+    return el("div", { class: "checklist" }, [
+      el("p", { class: "imprime-seulement entete-impression", text: "Mes démarches – ma checklist, le " +
+        pad(today.getDate()) + "/" + pad(today.getMonth() + 1) + "/" + today.getFullYear() }),
+      opts.question ? el("p", { class: "rappel-question" }, [el("span", { class: "visuellement-cache",
+        text: "Votre question : " }), opts.question]) : null,
+      source ? el("p", { class: "fiche-titre" }, el("strong", { text: source.title })) : null,
+      counter,
+      (answer.steps || []).length ? section("Les étapes",
+        checkList(answer.steps, checked.steps, "etape", true, update)) : null,
+      (answer.documents || []).length ? section("Les pièces à préparer",
+        checkList(answer.documents, checked.documents, "piece", false, update)) : null,
+      facts.length ? section("Bon à savoir", el("ul", null, facts.map(function (fact) {
+        return el("li", { text: fact });
+      }))) : null,
+      renderPlaces(answer),
+      renderSources(answer),
+    ]);
+  }
+
   // --- Échanges avec l'API --------------------------------------------------------------------
 
   class UserError extends Error {}
@@ -415,17 +583,97 @@
 
   function start() {
     const $ = function (id) { return document.getElementById(id); };
-    const state = { session: null, aidant: false, request: 0, lastBody: null, listening: false, recognition: null };
-    const screens = { home: $("ecran-accueil"), answer: $("ecran-reponse") };
+    const state = { session: null, aidant: false, request: 0, lastBody: null, listening: false, recognition: null,
+      answer: null, checked: null, question: "", scroll: 0, printTitle: null };
+    const screens = { home: $("ecran-accueil"), answer: $("ecran-reponse"), checklist: $("ecran-checklist") };
     const field = $("question");
     const status = $("statut");
     const thread = $("fil");
 
-    function show(name) {
-      screens.home.hidden = name !== "home";
-      screens.answer.hidden = name !== "answer";
-      window.scrollTo(0, 0);
+    function show(name, scroll) {
+      for (const key of Object.keys(screens)) screens[key].hidden = key !== name;
+      window.scrollTo(0, scroll || 0);
     }
+
+    // Écran 3 : checklist (état des cases en mémoire JavaScript seulement)
+    function setAnswerActions(answer) {
+      const available = hasChecklist(answer);
+      $("ouvrir-checklist").hidden = !available;
+      $("partager").hidden = !available;
+      clearShareFallback();
+    }
+
+    function openChecklist() {
+      if (!hasChecklist(state.answer)) return;
+      speech.stop();
+      state.scroll = window.scrollY;
+      const box = $("checklist-contenu");
+      box.textContent = "";
+      box.append(renderChecklist(state.answer, state.checked, { question: state.question }));
+      clearShareFallback();
+      history.pushState({ ecran: "checklist" }, "");
+      show("checklist");
+      $("titre-checklist").focus();
+    }
+
+    function closeChecklist() {
+      show("answer", state.scroll);
+      $("ouvrir-checklist").focus({ preventScroll: true });
+    }
+
+    window.addEventListener("popstate", function () {
+      if (!screens.checklist.hidden) closeChecklist();
+    });
+
+    // « Envoyer à quelqu'un » : menu de partage du téléphone, sinon copier / SMS / e-mail
+    function clearShareFallback() {
+      for (const zone of document.querySelectorAll(".partage-repli")) { zone.textContent = ""; zone.hidden = true; }
+    }
+
+    function showShareFallback(zone, title, text) {
+      const links = shareLinks(title, text);
+      const message = el("p", { class: "message", "aria-live": "polite" });
+      zone.textContent = "";
+      zone.append(
+        el("p", { text: "Choisissez comment envoyer votre checklist :" }),
+        el("button", { type: "button", class: "bouton secondaire", text: "Copier le texte", onclick: function () {
+          const done = function () { message.textContent = "Texte copié. Collez-le dans un message."; };
+          const fail = function () { message.textContent = "La copie n'a pas marché. Essayez « Par SMS » ou « Par e-mail »."; };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fail);
+          else fail();
+        } }),
+        el("a", { class: "bouton secondaire", href: links.sms, text: "Par SMS" }),
+        el("a", { class: "bouton secondaire", href: links.mail, text: "Par e-mail" }),
+        message);
+      zone.hidden = false;
+      zone.querySelector("button").focus();
+    }
+
+    async function share(zone) {
+      if (!state.answer) return;
+      const title = shareTitle(state.answer);
+      const text = checklistText(state.answer, state.checked);
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: title, text: text });
+          return;
+        } catch (error) {
+          if (error && error.name === "AbortError") return;  // l'usager a fermé le menu : pas d'erreur
+        }
+      }
+      showShareFallback(zone, title, text);
+    }
+
+    // « Télécharger en PDF » : impression du navigateur (feuille @media print), nom de fichier parlant
+    function printChecklist() {
+      const source = state.answer && mainSource(state.answer);
+      state.printTitle = document.title;
+      document.title = "Checklist – " + (source ? source.title : "Mes démarches");
+      window.print();
+    }
+    window.addEventListener("afterprint", function () {
+      if (state.printTitle !== null) { document.title = state.printTitle; state.printTitle = null; }
+    });
 
     function setAidant(value) {
       state.aidant = value;
@@ -458,6 +706,7 @@
     async function send(body) {
       const request = ++state.request;
       state.lastBody = body;
+      setAnswerActions(null);
       setStatus("Je cherche dans les fiches officielles…");
       try {
         const answer = await postChat(body, function (message) { if (request === state.request) setStatus(message); });
@@ -472,6 +721,9 @@
           onListen: speech.supported() ? function (text, button) { speech.toggle(text, button); } : null,
         });
         thread.append(article);
+        state.answer = answer;
+        state.checked = emptyChecks(answer);
+        setAnswerActions(answer);
         article.focus();
       } catch (error) {
         if (request !== state.request) return;
@@ -489,6 +741,7 @@
       $("envoyer").classList.remove("a-envoyer");
       homeMessage("");
       thread.textContent = "";
+      state.question = text;
       show("answer");
       bubble(text);
       send({ question: text, session: state.session, aidant: state.aidant });
@@ -502,6 +755,11 @@
         fetch("/api/session/" + encodeURIComponent(state.session), { method: "DELETE" }).catch(function () {});
       }
       state.session = null;
+      state.answer = null;
+      state.checked = null;
+      state.question = "";
+      $("checklist-contenu").textContent = "";
+      setAnswerActions(null);
       thread.textContent = "";
       closeTheme();
       show("home");
@@ -590,11 +848,18 @@
       if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); ask(field.value); }
     });
     $("nouvelle").addEventListener("click", newQuestion);
+    $("ouvrir-checklist").addEventListener("click", openChecklist);
+    $("partager").addEventListener("click", function () { share($("partage-repli-reponse")); });
+    $("partager-checklist").addEventListener("click", function () { share($("partage-repli-checklist")); });
+    $("telecharger-pdf").addEventListener("click", printChecklist);
+    $("retour-reponse").addEventListener("click", function () { history.back(); });
   }
 
   window.AgentUI = { splitEvents: splitEvents, linkifyPhones: linkifyPhones, linkifyUrls: linkifyUrls,
     formatDate: formatDate, citedSources: citedSources, renderAnswer: renderAnswer, postChat: postChat,
-    UserError: UserError, MESSAGES: MESSAGES, THEMES: THEMES };
+    UserError: UserError, MESSAGES: MESSAGES, THEMES: THEMES, hasChecklist: hasChecklist, emptyChecks: emptyChecks,
+    checklistText: checklistText, itineraryHref: itineraryHref, shareLinks: shareLinks,
+    renderChecklist: renderChecklist, SHARE_MAX: SHARE_MAX };
 
   if (document.getElementById("app")) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

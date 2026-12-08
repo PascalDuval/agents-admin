@@ -36,6 +36,33 @@ def test_home_page_is_served_with_required_elements(client):
     assert 'aria-live="polite"' in html
 
 
+def test_checklist_screen_and_buttons_are_enabled_at_j18(client):
+    html = client.get("/").text
+    assert 'id="ecran-checklist"' in html and '<h1 id="titre-checklist" tabindex="-1">Ma checklist</h1>' in html
+    for button_id in ("ouvrir-checklist", "partager", "partager-checklist", "telecharger-pdf", "retour-reponse"):
+        tag = re.search(rf'<button[^>]*id="{button_id}"[^>]*>', html)
+        assert tag and "disabled" not in tag.group(0), button_id
+    assert "Enregistrer au format PDF" in html
+    assert len(re.findall(r"<h1\b", html)) == 3  # un h1 par écran
+
+
+def test_print_stylesheet_and_share_without_server():
+    css = (STATIC_DIR / "app.css").read_text(encoding="utf-8")
+    assert "@media print" in css and "☑" in css and "☐" in css
+    js = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
+    assert "navigator.share" in js and "window.print()" in js and "afterprint" in js
+    assert "history.pushState" in js and "popstate" in js
+    # Seules routes appelées : la question et la suppression de session ; le partage n'appelle aucun serveur.
+    assert sorted(set(re.findall(r'"(/api/[a-z/]*)', js))) == ["/api/chat", "/api/session/"]
+    assert "XMLHttpRequest" not in js and "sendBeacon" not in js
+
+
+def test_content_security_policy_is_unchanged_at_j18(client):
+    assert client.get("/").headers["content-security-policy"] == (
+        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+        "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+
+
 @pytest.mark.parametrize("path, mime", [
     ("/app.js", "text/javascript"),
     ("/app.css", "text/css"),

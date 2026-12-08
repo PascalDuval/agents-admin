@@ -154,6 +154,48 @@ textarea, .champ {
 
 .actions { margin: 16px 0 24px; }
 
+/* Écran 3 : checklist (J18) */
+.imprime-seulement { display: none; }
+.rappel-question { margin: 0 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--texte); }
+.fiche-titre { margin-top: 0; }
+.compteur { font-weight: 700; padding: 8px 12px; background: var(--fond-doux); border-left: 6px solid var(--bleu); }
+.bloc-checklist { margin: 16px 0; }
+.cases { list-style: none; padding: 0; margin: 0; }
+.cases li { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; padding: 8px 0;
+  border-bottom: 1px solid var(--bordure); }
+.cases input { flex: none; width: 32px; height: 32px; margin: 2px 0 0; accent-color: var(--bleu); cursor: pointer; }
+.cases label { flex: 1; cursor: pointer; padding: 2px 0; }
+.cases input:checked + label { text-decoration: line-through; text-decoration-thickness: 2px; }
+.cases input:checked + label::after { content: "(fait)"; margin-left: 0.4em; font-weight: 700; display: inline-block; }
+.boutons-lieu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.boutons-lieu .bouton { display: flex; align-items: center; justify-content: center; text-align: center;
+  text-decoration: none; margin: 6px 0; }
+.ou-sadresser { margin: 16px 0; font-weight: 600; }
+.partage-repli { margin: 4px 0 12px; padding: 4px 14px; border: 2px solid var(--bordure); border-radius: 10px; }
+a.bouton { text-decoration: none; text-align: center; }
+
 /* Pied de page (sur chaque écran) */
 .pied { border-top: 2px solid var(--bordure); padding: 8px 0 16px; font-size: 18px; }
 .pied a { display: inline-block; min-height: 48px; line-height: 48px; }
+
+/* Impression (« Télécharger en PDF ») : seulement la checklist, noir sur blanc */
+@media print {
+  body { max-width: none; padding: 0; font-size: 12pt; color: #000; background: #fff; }
+  .entete, .pied, #ecran-accueil, #ecran-reponse, .actions, .boutons-lieu, .rappel-question, .compteur,
+  .visuellement-cache { display: none !important; }
+  .imprime-seulement { display: block; }
+  .entete-impression { font-weight: 700; font-size: 14pt; border-bottom: 1pt solid #000; padding-bottom: 4pt; }
+  h1 { font-size: 16pt; margin: 8pt 0; }
+  h2 { font-size: 13pt; margin: 10pt 0 4pt; }
+  h3, h4 { font-size: 12pt; }
+  a { color: #000; }
+  .cases li { min-height: 0; padding: 3pt 0; border-bottom: 0.5pt solid #999; break-inside: avoid; }
+  .cases input { display: none; }
+  .cases label::before { content: "☐ "; font-size: 14pt; }
+  .cases input:checked + label::before { content: "☑ "; }
+  .cases input:checked + label::after { content: "(fait)"; }
+  .ou-aller, .contacts { border: 1pt solid #000; padding: 4pt 8pt; }
+  .source a::after { content: " (" attr(href) ")"; word-break: break-all; }
+  .compteur, .notice { background: none; }
+  .source, .mention { line-height: 1.4; font-size: 10pt; }
+}

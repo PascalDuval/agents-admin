@@ -41,7 +41,7 @@ src/agent_admin/
   agent/       # module C : orchestration Mistral, format de réponse, citations
   tools/       # module D : outil Annuaire de l'administration
   web/         # module E : API FastAPI
-    static/    # PWA : index.html, app.js, app.css, conditions.html (J17) ; manifest, sw.js, icônes (J19)
+    static/    # PWA : index.html, app.js, app.css, conditions.html (J17-J18) ; manifest, sw.js, icônes (J19)
 evals/         # module F : jeu de questions (questions.jsonl) + scripts d'évaluation
 tests/         # tests unitaires pytest
 data/          # données téléchargées (ignoré par git)
@@ -74,6 +74,11 @@ docs/          # notes de conception et specs des modules
 - Flux : `fetch` + `ReadableStream` (pas d'`EventSource`), délai client 45 s ; `session` en mémoire JavaScript
   (pas de `localStorage` avant le J19) ; erreurs en français + « Réessayer », jamais de code technique.
 - Saisie vocale sans envoi automatique : l'usager vérifie le texte, puis « Envoyer » ; lecture de `texte_a_lire`.
+- Écran 3 (J18) : checklist, partage et PDF fabriqués dans le navigateur (aucune route serveur, aucun appel
+  Mistral) ; « Ma checklist » seulement si la réponse a une étape ou une pièce ; texte partagé (`checklistText`)
+  avec le titre de la fiche, **jamais la question posée**, < 1 000 caractères ; `navigator.share`, sinon copier /
+  `sms:` / `mailto:` ; « Itinéraire » en `geo:lat,lon` (`position` de l'Annuaire = [lon, lat]) ; PDF par
+  `window.print()` + `@media print` (sans bibliothèque) ; retour Android par `history.pushState` / `popstate`.
 - Tests JS sans outil : `tests/web/test_app.html` (via `python -m http.server`) ; aperçu `tests/web/apercu.html` ;
   exemples de réponses dans `tests/fixtures/web/` (vraies réponses de l'API, jamais `evals/questions.jsonl`).
 

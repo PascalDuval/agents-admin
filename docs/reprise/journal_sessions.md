@@ -274,3 +274,21 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
 - Points ouverts (texte de l'agent, pas l'interface) : en mode aidant, « selon votre département » au lieu de
   « son département » ; passeport perdu : la réponse courte dit « en mairie ou en commissariat », l'étape 1
   « en même temps que votre demande » (à vérifier sur F21246) ; pas de favicon (404, icônes prévues au J19).
+
+## J18 – 08/12 – PWA : checklist (écran 3), « Envoyer à quelqu'un », PDF
+
+- Spec `docs/spec-J18.md` commitée en premier (avec `planning.md` et `REPRISE.md`). Séance menée sous le nouveau
+  compte Claude.
+- Code (`web/static/`, ≈ 57 Ko au total) : écran 3 « Ma checklist » (cases à cocher, compteur `aria-live`,
+  « Bon à savoir », « Où aller » avec « Appeler » et « Itinéraire », source et mentions) ; « Envoyer à quelqu'un »
+  sur les écrans 2 et 3 (`navigator.share`, repli copier / SMS / e-mail) ; « Télécharger en PDF » par
+  `window.print()` + `@media print` ; retour Android par `history.pushState` / `popstate`. Aucune route serveur,
+  aucun appel Mistral, CSP inchangée, aucune dépendance nouvelle.
+- Choix : le texte partagé ne contient jamais la question (seulement le titre de la fiche) ; la question n'est pas
+  non plus imprimée dans le PDF (rappel à l'écran seulement) ; étiquette du lien `geo:` avec parenthèses encodées
+  (%28/%29) pour ne pas casser le format `q=lat,lon(nom)`.
+- Tests : pytest vert (430 réussis, 2 ignorés ; 3 nouveaux dans `tests/web/test_pwa.py`) ; 90 tests JavaScript OK
+  (36 nouveaux) dans Chrome sans fenêtre ; aperçu `tests/web/apercu.html?ecran=checklist` ; impression vérifiée
+  en PDF dans Chrome sans fenêtre (☐/☑, URL des sources, date du jour).
+- **Reste** : les 8 essais du § 7 sur le Honor 200 (SMS, WhatsApp ou mail, PDF, Itinéraire, retour Android,
+  Lighthouse, TalkBack), captures dans `docs/captures/J18/`. Coût de la séance jusqu'ici : 0 $.

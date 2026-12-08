@@ -63,12 +63,27 @@
       <div id="fil" class="fil"></div>
       <p id="statut" class="statut" aria-live="polite"></p>
       <div class="actions">
-        <button type="button" id="nouvelle" class="bouton principal">Nouvelle question</button>
-        <!-- Prévus pour plus tard (J18 et J20) : désactivés et masqués -->
-        <button type="button" class="bouton secondaire" hidden disabled>Ma checklist</button>
-        <button type="button" class="bouton secondaire" hidden disabled>Envoyer à quelqu'un</button>
+        <!-- Visibles seulement sous une réponse qui a des étapes ou des pièces (J18) -->
+        <button type="button" id="ouvrir-checklist" class="bouton principal" hidden><span aria-hidden="true">✅ </span>Ma checklist</button>
+        <button type="button" id="partager" class="bouton secondaire" hidden><span aria-hidden="true">📤 </span>Envoyer à quelqu'un</button>
+        <div id="partage-repli-reponse" class="partage-repli" hidden></div>
+        <button type="button" id="nouvelle" class="bouton secondaire">Nouvelle question</button>
+        <!-- Prévus pour le J20 : désactivés et masqués -->
         <div hidden><span>Utile ?</span> <button type="button" disabled>Oui</button> <button type="button" disabled>Non</button></div>
         <button type="button" class="lien-bouton" hidden disabled>Signaler une erreur</button>
+      </div>
+    </section>
+
+    <!-- Écran 3 : Agir (checklist) -->
+    <section id="ecran-checklist" class="ecran" hidden aria-labelledby="titre-checklist">
+      <h1 id="titre-checklist" tabindex="-1">Ma checklist</h1>
+      <div id="checklist-contenu"></div>
+      <div class="actions actions-checklist">
+        <button type="button" id="partager-checklist" class="bouton principal"><span aria-hidden="true">📤 </span>Envoyer à quelqu'un</button>
+        <div id="partage-repli-checklist" class="partage-repli" hidden></div>
+        <button type="button" id="telecharger-pdf" class="bouton secondaire" aria-describedby="aide-pdf"><span aria-hidden="true">📄 </span>Télécharger en PDF</button>
+        <p id="aide-pdf" class="aide">Choisissez « Enregistrer au format PDF » dans la fenêtre qui s'ouvre.</p>
+        <button type="button" id="retour-reponse" class="bouton secondaire"><span aria-hidden="true">← </span>Retour à la réponse</button>
       </div>
     </section>
   </main>

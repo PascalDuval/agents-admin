@@ -2,7 +2,7 @@
 
 Point d'entrée pour reprendre le projet « Agent administratif » (palier 1) dans une nouvelle conversation Claude,
 sous un **nouveau compte Anthropic** ou avec un autre assistant. Ce fichier se suffit à lui-même : rien d'utile ne
-reste dans l'ancien compte. État au **07/12/2026, fin de J17**. Prochaine séance : **J18**.
+reste dans l'ancien compte. État au **08/12/2026, J18 en cours** (code et tests faits, essais sur Android à faire). Séance suivante : **J19**.
 
 ## 1. Le projet en 5 lignes
 
@@ -27,7 +27,7 @@ dépense hors crédits Mistral (pay-as-you-go, plafond 11 €/mois).
 ```
 git pull
 uv sync
-uv run pytest                                  # attendu : 427 réussis, 2 ignorés
+uv run pytest                                  # attendu : 430 réussis, 2 ignorés
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple, sans Mistral : http://127.0.0.1:8000
 ```
 
@@ -66,7 +66,7 @@ Les specs sont écrites par Claude (claude.ai) puis données à Claude Code. La 
 | `evals/rapports/` | Rapports de mesure ; `evals/relecture_J11.md` : bilan et points ouverts de l'agent. |
 | `tests/fixtures/web/` | 7 vraies réponses JSON de l'API (pour la démo et les tests de l'interface). |
 
-## 4. Avancement (fin de J17)
+## 4. Avancement (08/12, J18 en cours)
 
 | Module | État |
 |---|---|
@@ -76,7 +76,7 @@ Les specs sont écrites par Claude (claude.ai) puis données à Claude Code. La 
 | D – Annuaire | ✅ guichet compétent (adresse, horaires, téléphone), cache 7 j |
 | F – évaluation | ✅ 94 % de bout en bout sur 50 questions, hors périmètre 5/5 |
 | E – API web | ✅ FastAPI : `/api/chat` (flux SSE), `/api/health`, `DELETE /api/session/{id}` ; sessions en mémoire ; 10/min, 100/jour ; budget du jour |
-| E – PWA | 🟡 J17 fait : écrans accueil et réponse, voix, aidant ; 8/8 essais sur Android, Lighthouse 100. **Reste : J18 checklist/partage/PDF, J19 manifeste/service worker/hors-ligne/historique local, J20 boutons de retour** |
+| E – PWA | 🟡 J17 fait : écrans accueil et réponse, voix, aidant ; 8/8 essais sur Android, Lighthouse 100. J18 : écran 3 checklist, partage, PDF (code et tests faits ; **essais sur Android à faire**). **Reste : J19 manifeste/service worker/hors-ligne/historique local, J20 boutons de retour** |
 
 ## 5. Commandes utiles
 

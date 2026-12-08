@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aperçu des réponses (exemples JSON, sans API)</title>
   <!-- uv run python -m http.server 8001 (à la racine du dépôt), puis
-       http://localhost:8001/tests/web/apercu.html : affichage des exemples de tests/fixtures/web/. -->
+       http://localhost:8001/tests/web/apercu.html : affichage des exemples de tests/fixtures/web/
+       (?ecran=checklist : écran 3 et texte partagé). -->
   <link rel="stylesheet" href="../../src/agent_admin/web/static/app.css">
   <script src="../../src/agent_admin/web/static/app.js"></script>
+  <style>.texte-partage { white-space: pre-wrap; font-size: 16px; }</style>
 </head>
 <body>
   <h1>Aperçu des réponses</h1>
@@ -24,7 +26,9 @@ const EXEMPLES = [
 (async function () {
   const root = document.getElementById("apercu");
   const nav = document.getElementById("sommaire");
-  const seul = new URLSearchParams(location.search).get("seul");  // ?seul=ou_aller : un seul exemple
+  const params = new URLSearchParams(location.search);
+  const seul = params.get("seul");  // ?seul=ou_aller : un seul exemple
+  const checklist = params.get("ecran") === "checklist";
   for (const [name, title] of EXEMPLES.filter(([n]) => !seul || n === seul)) {
     const answer = await (await fetch("../fixtures/web/" + name + ".json")).json();
     const link = document.createElement("a");
@@ -35,10 +39,20 @@ const EXEMPLES = [
     section.id = name;
     const heading = document.createElement("h2");
     heading.textContent = title;
-    section.append(heading, AgentUI.renderAnswer(answer, {
-      onChoose: (choices) => alert("Choix envoyé : " + choices.join(", ")),
-      onListen: (text) => alert(text),
-    }), document.createElement("hr"));
+    if (checklist) {  // ?ecran=checklist : écran 3 (J18), pour les réponses qui ont des étapes ou des pièces
+      if (!AgentUI.hasChecklist(answer)) continue;
+      const checks = AgentUI.emptyChecks(answer);
+      checks.steps[0] = true;
+      section.append(heading, AgentUI.renderChecklist(answer, checks, { question: "Question d'exemple" }),
+        Object.assign(document.createElement("pre"), { textContent: AgentUI.checklistText(answer, checks),
+          className: "texte-partage" }),
+        document.createElement("hr"));
+    } else {
+      section.append(heading, AgentUI.renderAnswer(answer, {
+        onChoose: (choices) => alert("Choix envoyé : " + choices.join(", ")),
+        onListen: (text) => alert(text),
+      }), document.createElement("hr"));
+    }
     root.append(section);
   }
   document.body.dataset.pret = "oui";
