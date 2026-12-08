@@ -49,6 +49,8 @@ class FakeAgent:
 
 def client(agent=None, **kwargs) -> TestClient:
     kwargs.setdefault("health_db", lambda: True)
+    kwargs.setdefault("health_fiches", lambda: "08/12/2026")
+    kwargs.setdefault("health_maj", lambda: "ok")
     return TestClient(create_app(answer_fn=agent or FakeAgent(), **kwargs))
 
 
@@ -68,6 +70,18 @@ def test_health_simple_and_complete():
         raise RuntimeError("postgresql://utilisateur:motdepasse@hote/base")
     data = client(health_db=broken).get("/api/health?complet=1").json()
     assert data["base"] == "erreur" and "motdepasse" not in str(data)
+
+
+def test_health_complete_gives_the_date_of_the_fiches_and_the_update_status():
+    """J21 : date de l'archive en base et état de la mise à jour, sans détail technique."""
+    data = client().get("/api/health?complet=1").json()
+    assert data["fiches_du"] == "08/12/2026" and data["maj"] == "ok"
+    assert "fiches_du" not in client().get("/api/health").json()
+
+    def broken():
+        raise RuntimeError("postgresql://utilisateur:motdepasse@hote/base")
+    data = client(health_fiches=broken, health_maj=lambda: "alerte").get("/api/health?complet=1").json()
+    assert data["fiches_du"] == "inconnu" and data["maj"] == "alerte" and "motdepasse" not in str(data)
 
 
 # --- Chat sans flux et en flux -------------------------------------------------------------

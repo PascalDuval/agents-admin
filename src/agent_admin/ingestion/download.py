@@ -2,9 +2,12 @@
 
 import datetime as dt
 import shutil
+import ssl
 import urllib.request
 import zipfile
 from pathlib import Path
+
+import truststore
 
 DOWNLOAD_URL = "https://www.data.gouv.fr/api/1/datasets/r/0ed10f28-d197-4324-97b3-037f625095ac"
 RAW_DIR = Path("data/raw")
@@ -24,7 +27,10 @@ def download_archive(
     target = dest_dir / dated_filename(day or dt.date.today())
     partial = target.with_suffix(".part")
     request = urllib.request.Request(url, headers={"User-Agent": "agent-admin-ingestion"})
-    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response, partial.open("wb") as out:
+    # Certificats du système (magasin Windows) : nécessaire derrière un antivirus qui inspecte le TLS (J21).
+    context = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    with (urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS, context=context) as response,
+          partial.open("wb") as out):
         shutil.copyfileobj(response, out)
     if not zipfile.is_zipfile(partial):
         partial.unlink()

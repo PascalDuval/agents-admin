@@ -39,6 +39,7 @@ from agent_admin.agent.prompts import PROMPT_VERSION
 from agent_admin.agent.render import LICENCE, MENTION_IA, render_speech
 from agent_admin.tools.annuaire import LICENCE_ANNUAIRE
 from agent_admin.web import sse
+from agent_admin.maj.report import maj_status
 from agent_admin.web.limits import BUDGET_MESSAGE, BudgetGuard, RateLimiter
 from agent_admin.web.retours import (COMMENT_ERROR, RETOUR_ERROR, RETOUR_LIMIT, NeonRetourStore, RetourRequest,
                                      RetourStore, build_retour)
@@ -48,6 +49,7 @@ logger = logging.getLogger("agent_admin.web")
 
 STATIC_DIR = Path(__file__).parent / "static"
 SOURCE_REPORT = Path("data/processed/rapport_ingestion.json")
+MAJ_ETAT = Path("data/maj/etat.json")  # écrit par la mise à jour quotidienne (J21)
 DILA_DOWNLOAD_URL = "https://www.data.gouv.fr/api/1/datasets/r/0ed10f28-d197-4324-97b3-037f625095ac"
 MAX_QUESTION_CHARS = 1000
 MAX_CHOICES = 4
@@ -133,6 +135,18 @@ def check_database() -> bool:
     return True
 
 
+def archive_date_in_db() -> str | None:
+    """Date de l'archive DILA chargée en base (JJ/MM/AAAA), ou None."""
+    with db.connect(with_vector=False) as conn:
+        day = conn.execute("SELECT max(date_archive) FROM fiches").fetchone()[0]
+    return day.strftime("%d/%m/%Y") if day else None
+
+
+def update_status() -> str:
+    """État de la mise à jour quotidienne des fiches (J21) : ok, alerte ou inconnu."""
+    return maj_status(MAJ_ETAT, date.today())
+
+
 def notice_answer(text: str) -> Answer:
     """Réponse fixe du code (limite de tours, budget), sans appel à Mistral."""
     return Answer(kind="orientation", short_answer="", main_source="", orientation=text)
@@ -149,7 +163,9 @@ def create_app(answer_fn: AnswerFn = answer_question, store: SessionStore | None
                health_db: Callable[[], bool] = check_database, max_tours: int = config.SESSION_MAX_TOURS,
                cors_origins: list[str] | None = None, max_body: int = config.WEB_MAX_BODY_BYTES,
                retours: RetourStore | None = None, retour_limiter: RateLimiter | None = None,
-               today: Callable[[], date] = date.today) -> FastAPI:
+               today: Callable[[], date] = date.today,
+               health_fiches: Callable[[], str | None] = archive_date_in_db,
+               health_maj: Callable[[], str] = update_status) -> FastAPI:
     """Application FastAPI ; chaque dépendance est injectable (tests sans réseau)."""
     app = FastAPI(title="Agent administratif", docs_url=None, redoc_url=None, openapi_url=None)
     # Le journal d'accès d'uvicorn écrit l'adresse IP du client : désactivé (spec J16, § 4).
@@ -210,6 +226,11 @@ def create_app(answer_fn: AnswerFn = answer_question, store: SessionStore | None
             except Exception:  # noqa: BLE001 - l'erreur exacte (et l'URL) ne sort pas du serveur
                 ok = False
             result["base"] = "ok" if ok else "erreur"
+            try:
+                result["fiches_du"] = (await run_in_threadpool(health_fiches)) or "inconnu"
+            except Exception:  # noqa: BLE001 - même règle : aucun détail technique
+                result["fiches_du"] = "inconnu"
+            result["maj"] = health_maj()
         return result
 
     @app.delete("/api/session/{session_id}", status_code=204)

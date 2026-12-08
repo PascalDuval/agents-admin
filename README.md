@@ -457,6 +457,77 @@ hors ligne ; question hors ligne → message + « Voir mes dernières réponses 
 Lighthouse Accessibilité 100, 4G lente : Load 1,8 s, TalkBack lit la liste) ; captures dans
 [docs/captures/J19/](docs/captures/J19/) ; coût ≈ 0,01 $.
 
+## Mise à jour quotidienne des fiches (J21)
+
+Une seule commande télécharge la dernière archive DILA, met la base à jour, vérifie que la recherche n'a pas
+régressé et prévient si quelque chose cloche :
+
+```
+uv run python -m agent_admin.maj                 # passage quotidien (≈ 0,015 $ ; + embeddings des fiches changées)
+uv run python -m agent_admin.maj --dry-run       # télécharge, compare, estime le coût ; base inchangée, gratuit
+uv run python -m agent_admin.maj --e2e           # + évaluation de bout en bout (≈ 0,25 $, le dimanche)
+uv run python -m agent_admin.maj --zip <archive> # archive locale (essai, rejouer un jour)
+uv run python -m agent_admin.maj --taille        # taille de la base et gain estimé de halfvec, sans rien changer
+```
+
+Déroulé (`src/agent_admin/maj/`) :
+1. Téléchargement dans `data/raw/fiches_particuliers_AAAAMMJJ.zip` (certificats de Windows via `truststore`).
+   Archive identique à la dernière traitée (empreinte SHA-256 dans `data/maj/etat.json`) → « Rien de nouveau »,
+   aucun appel payant.
+2. Lecture dans `data/maj/travail/` ; arrêt + alerte si 1 % ou plus de fichiers illisibles ou si le nombre de fiches
+   s'écarte de plus de 10 % de la veille.
+3. Différences avec la veille : fiches nouvelles, modifiées, disparues, redirigées (`redirections.xml`), datées dans
+   le futur ; effets sur le jeu de test : **alerte** si une fiche attendue disparaît (question à corriger à la main,
+   `evals/questions.jsonl` n'est jamais modifié automatiquement), information si elle est modifiée.
+4. Coût des embeddings estimé ; au-dessus du plafond (`MAJ_PLAFOND_DOLLARS`, 0,30 $ par défaut) : arrêt **avant**
+   de dépenser ; relancer à la main avec `--force` si c'est attendu (grosse mise à jour de janvier).
+5. Base : `index build` incrémental (seuls les morceaux changés sont revectorisés, garde-fou de suppression), puis
+   copie vers `data/processed/` (version précédente dans `data/processed.prec/`).
+6. Recherche sur les 50 questions avec le cache de reformulation : alerte si le top 5 perd plus de 2 points par
+   rapport à `data/maj/reference.json` (créée au premier passage : 95,6 % le 08/12/2026).
+7. `--e2e` : alerte sous 92 % ou si le hors périmètre n'est plus 5/5 ; tourne aussi quand l'archive n'a pas changé
+   (le dimanche, la DILA ne publie pas).
+8. Taille Neon : avertissement à 700 Mo, alerte à 850 Mo (limite gratuite : 1 Go).
+9. Ménage : les 3 dernières archives datées sont gardées dans `data/raw/`.
+
+Si une étape échoue, la base reste celle de la veille ou reprend au passage suivant (l'archive n'est notée comme
+traitée qu'une fois la base à jour). Sorties dans `data/maj/` (ignoré par Git) : rapport du jour `AAAA-MM-JJ.md`
+(jamais écrasé : `-2`, `-3`… pour un deuxième passage), `historique.csv` (une ligne par passage, séparateur `;`),
+`etat.json`, `reference.json`, rapports d'évaluation dans `rapports/`. Code de sortie : 0 = OK ou rien de nouveau,
+1 = erreur technique, 2 = alerte. `GET /api/health?complet=1` donne `fiches_du` (date de l'archive en base) et `maj`
+(`ok` / `alerte` / `inconnu`).
+
+**Lire le rapport** : la première ligne dit tout (« ✅ Mise à jour faite : 12 fiche(s) changée(s), score 95,6 %
+(stable). » ou « ⚠️ À regarder : … » avec ce qu'il faut faire) ; puis les alertes, les fiches changées, le coût, la
+qualité, la taille de la base.
+
+### Tâche planifiée Windows (jusqu'à la mise en ligne du J25)
+
+Le script `scripts/maj_quotidienne.ps1` lance la commande, écrit `data/maj/derniere_execution.log` et **affiche une
+fenêtre seulement s'il y a un problème** (code 1 ou 2). Options : `-E2e`, `-Zip <archive>`, `-DryRun`.
+
+1. Ouvrir **PowerShell** (normal, pas administrateur) et coller ces lignes (une tâche chaque jour à 7 h, une le
+   dimanche à 7 h 30 avec l'évaluation de bout en bout) :
+   ```powershell
+   $depot = "C:\Users\karap\OneDrive\Bureau\Projets\IA-admin\depot"
+   $script = "$depot\scripts\maj_quotidienne.ps1"
+   $reglages = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 1)
+   $tous = New-ScheduledTaskAction -Execute "powershell.exe" -WorkingDirectory $depot -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`""
+   Register-ScheduledTask -TaskName "Mes démarches – mise à jour des fiches" -Action $tous -Trigger (New-ScheduledTaskTrigger -Daily -At 7:00) -Settings $reglages
+   $dimanche = New-ScheduledTaskAction -Execute "powershell.exe" -WorkingDirectory $depot -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`" -E2e"
+   Register-ScheduledTask -TaskName "Mes démarches – évaluation du dimanche" -Action $dimanche -Trigger (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 7:30) -Settings $reglages
+   ```
+   On doit voir deux blocs avec `State : Ready`. `-StartWhenAvailable` = « Exécuter dès que possible si une
+   exécution planifiée a été manquée » (le PC peut être éteint à 7 h).
+2. Vérifier dans le **Planificateur de tâches** (menu Démarrer → « Planificateur de tâches » → « Bibliothèque du
+   Planificateur de tâches ») : les deux tâches « Mes démarches – … » sont là.
+3. Essai : clic droit sur « Mes démarches – mise à jour des fiches » → **Exécuter**. Après une minute environ,
+   `data\maj\derniere_execution.log` est écrit (accents corrects) ; pas de fenêtre si tout va bien.
+4. Pour supprimer les tâches (au J25, quand l'hébergeur prendra le relais) :
+   `Unregister-ScheduledTask -TaskName "Mes démarches – *" -Confirm:$false`.
+
+La tâche ne tourne que si la session Windows de Pascal est ouverte (c'est ce qui permet d'afficher la fenêtre).
+
 ## Documentation
 
 - [docs/donnees.md](docs/donnees.md) : format du flux DILA, champs utiles, pièges, découpage recommandé, contrôle manuel

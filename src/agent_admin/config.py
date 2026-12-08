@@ -56,6 +56,9 @@ SESSION_MAX: int = _env_int("SESSION_MAX", 500)  # sessions gardées en mémoire
 WEB_MAX_BODY_BYTES: int = _env_int("WEB_MAX_BODY_BYTES", 10 * 1024)  # taille maximale du corps d'une requête
 WEB_CORS_ORIGINS: list[str] = _env_list("WEB_CORS_ORIGINS")  # vide : aucune origine externe autorisée
 
+# Mise à jour quotidienne des fiches (J21) : au-delà, arrêt avant de dépenser (relance à la main avec --force).
+MAJ_PLAFOND_DOLLARS: float = _env_float("MAJ_PLAFOND_DOLLARS", 0.30)
+
 API_KEY_ENV_VAR: str = "MISTRAL_API_KEY"
 _PLACEHOLDER_VALUES: frozenset[str] = frozenset({"", "a_remplir"})
 
