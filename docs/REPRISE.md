@@ -2,7 +2,7 @@
 
 Point d'entrée pour reprendre le projet « Agent administratif » (palier 1) dans une nouvelle conversation Claude,
 sous un **nouveau compte Anthropic** ou avec un autre assistant. Ce fichier se suffit à lui-même : rien d'utile ne
-reste dans l'ancien compte. État au **08/12/2026, J18 en cours** (code et tests faits, essais sur Android à faire). Séance suivante : **J19**.
+reste dans l'ancien compte. État au **08/12/2026, fin de J18**. Prochaine séance : **J19**.
 
 ## 1. Le projet en 5 lignes
 
@@ -12,7 +12,7 @@ numérique et leurs aidants. Palier 1 = MVP « l'agent qui répond » : PWA mobi
 conservée, IA 100 % Mistral. Porteur : Pascal, solo, 3 h par jour, Windows, VS Code + Claude Code. Budget : aucune
 dépense hors crédits Mistral (pay-as-you-go, plafond 11 €/mois).
 
-## 2. Démarrer demain (J18) sans heurt
+## 2. Démarrer la prochaine séance (J19) sans heurt
 
 ### 2.1 Changement de compte Claude
 1. Dans VS Code, extension Claude Code : se déconnecter, puis se connecter avec le nouveau compte. Le code, `.env`,
@@ -20,7 +20,7 @@ dépense hors crédits Mistral (pay-as-you-go, plafond 11 €/mois).
 2. La mémoire locale de Claude Code (`C:\Users\karap\.claude\projects\…\memory\`) reste sur le PC, mais **elle n'est
    pas indispensable** : son contenu est recopié au § 7 ci-dessous.
 3. Dans claude.ai (pilotage, rédaction des specs) : créer un projet, y déposer ce fichier, `docs/specifications.md`,
-   `docs/reprise/*.md`, `AGENTS.md` et les dernières specs (`docs/spec-J15.md` à `docs/spec-J17.md` comme modèles).
+   `docs/reprise/*.md`, `AGENTS.md` et les dernières specs (`docs/spec-J16.md` à `docs/spec-J18.md` comme modèles).
    Reconnecter Google Agenda si l'on veut tenir le planning à jour.
 
 ### 2.2 Vérifier que tout marche (2 minutes, gratuit)
@@ -31,21 +31,22 @@ uv run pytest                                  # attendu : 430 réussis, 2 ignor
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple, sans Mistral : http://127.0.0.1:8000
 ```
 
-### 2.3 La spec J18 est écrite (08/12) : `docs/spec-J18.md`
-Les specs sont écrites par Claude (claude.ai) puis données à Claude Code. La spec J18 a été rédigée le 08/12. **J18 = PWA : checklist (écran 3),
-« Envoyer à quelqu'un » (Web Share API), PDF** – voir `docs/reprise/planning.md` et `docs/reprise/maquette_pwa.md`
-(écran 3 « Agir »). Les emplacements des boutons « Ma checklist » et « Envoyer à quelqu'un » sont déjà dans
-`web/static/index.html`, masqués et désactivés.
+### 2.3 Spec J19 à écrire : `docs/spec-J19.md`
+Les specs sont écrites par Claude (claude.ai) puis données à Claude Code, sur le modèle de `docs/spec-J18.md`.
+**J19 = PWA : manifeste, service worker, hors-ligne, historique local, icônes** – voir `docs/reprise/planning.md`.
+Points d'entrée pour le J19 : l'état des cases de la checklist est en mémoire JavaScript (`state.checked` dans
+`web/static/app.js`), à conserver localement au J19 ; le test `test_client_side_timeout_and_no_local_storage_at_j17`
+(`tests/web/test_pwa.py`) interdit encore `localStorage` et devra être revu.
 
 ### 2.4 Premier message conseillé
 - **À Claude (claude.ai)** :
   > Je reprends un projet en cours. Lis docs/REPRISE.md, puis docs/reprise/planning.md et
   > docs/reprise/journal_sessions.md. Tu me guides pas à pas (je travaille seul, 3 h par jour, sous Windows, avec
   > Claude Code dans VS Code) et tu écris les specs de séance que je donne à Claude Code, sur le modèle de
-  > docs/spec-J17.md. Contraintes : IA uniquement Mistral, aucune dépense, jamais de secret dans les fichiers ou la
-  > conversation. On en est au J18 : écris docs/spec-J18.md.
+  > docs/spec-J18.md. Contraintes : IA uniquement Mistral, aucune dépense, jamais de secret dans les fichiers ou la
+  > conversation. On en est au J19 : écris docs/spec-J19.md.
 - **À Claude Code (VS Code)**, une fois la spec déposée :
-  > Lis AGENTS.md, docs/REPRISE.md et docs/spec-J18.md, puis fais le J18. Commite d'abord la spec.
+  > Lis AGENTS.md, docs/REPRISE.md et docs/spec-J19.md, puis fais le J19. Commite d'abord la spec.
 
 ## 3. Où est quoi
 
@@ -58,15 +59,15 @@ Les specs sont écrites par Claude (claude.ai) puis données à Claude Code. La 
 | `docs/reprise/journal_sessions.md` | Historique détaillé séance par séance : décisions, erreurs, mesures, coûts, points ouverts. |
 | `docs/reprise/conventions.md` | Annotation du jeu de test et comportements attendus de l'agent. |
 | `docs/reprise/maquette_pwa.md` | Les 3 écrans de la PWA. |
-| `docs/spec-*.md` | Specs des modules et des séances (J15, J16, J17 = format le plus récent). |
+| `docs/spec-*.md` | Specs des modules et des séances (J16, J17, J18 = format le plus récent). |
 | `docs/orientation.md` | Règles d'orientation (interlocuteurs humains, urgences). |
 | `docs/donnees.md` | Flux DILA v3.5 et champs des API Annuaire. |
-| `docs/captures/J17/` | Captures des 8 essais sur Android. |
+| `docs/captures/J17/`, `docs/captures/J18/` | Captures des essais sur Android. |
 | `evals/questions.jsonl` | Jeu de référence : 50 questions (Q001-Q050). **Ne jamais le modifier sans demande explicite.** |
 | `evals/rapports/` | Rapports de mesure ; `evals/relecture_J11.md` : bilan et points ouverts de l'agent. |
 | `tests/fixtures/web/` | 7 vraies réponses JSON de l'API (pour la démo et les tests de l'interface). |
 
-## 4. Avancement (08/12, J18 en cours)
+## 4. Avancement (fin de J18)
 
 | Module | État |
 |---|---|
@@ -76,7 +77,7 @@ Les specs sont écrites par Claude (claude.ai) puis données à Claude Code. La 
 | D – Annuaire | ✅ guichet compétent (adresse, horaires, téléphone), cache 7 j |
 | F – évaluation | ✅ 94 % de bout en bout sur 50 questions, hors périmètre 5/5 |
 | E – API web | ✅ FastAPI : `/api/chat` (flux SSE), `/api/health`, `DELETE /api/session/{id}` ; sessions en mémoire ; 10/min, 100/jour ; budget du jour |
-| E – PWA | 🟡 J17 fait : écrans accueil et réponse, voix, aidant ; 8/8 essais sur Android, Lighthouse 100. J18 : écran 3 checklist, partage, PDF (code et tests faits ; **essais sur Android à faire**). **Reste : J19 manifeste/service worker/hors-ligne/historique local, J20 boutons de retour** |
+| E – PWA | 🟡 J17 fait : écrans accueil et réponse, voix, aidant ; 8/8 essais sur Android, Lighthouse 100. J18 fait : écran 3 checklist, partage (SMS, WhatsApp), PDF ; 8/8 essais sur Android, Lighthouse 100. **Reste : J19 manifeste/service worker/hors-ligne/historique local, J20 boutons de retour** |
 
 ## 5. Commandes utiles
 
@@ -95,14 +96,19 @@ Claude Code peut aussi les lancer dans Chrome sans fenêtre (`chrome.exe --headl
 ### Essai sur le téléphone Android (Honor 200) – méthode qui marche
 Le câble USB **ne marche pas** avec ce Honor (la demande « Autoriser le débogage USB » n'apparaît jamais). On passe
 par le Wi-Fi de la maison (détails dans le README, « Essai sur un téléphone Android », méthode 3) :
-1. Wi-Fi du PC en profil « Privé » (fait) ; IP du PC au 07/12 : `192.168.0.41` (à revérifier, elle peut changer).
+1. Wi-Fi du PC en profil « Privé » (fait) ; IP du PC au 08/12 : `192.168.0.41` (à revérifier, elle peut changer).
+   **Sur le téléphone, couper les données mobiles** pendant l'essai (sinon `ERR_ADDRESS_UNREACHABLE` : la
+   demande part par la 4G, J18).
 2. Pare-feu, PowerShell **administrateur** :
    `New-NetFirewallRule -DisplayName "Mes demarches - essai J17 (port 8000)" -Direction Inbound -Protocol TCP -LocalPort 8000 -Profile Private -RemoteAddress LocalSubnet -Action Allow`
-3. Serveur : `uv run uvicorn agent_admin.web.app:app --host 0.0.0.0 --port 8000`.
+3. Serveur : `uv run uvicorn agent_admin.web.app:app --host 0.0.0.0 --port 8000` (payant à chaque question) ;
+   démo gratuite : `uv run uvicorn agent_admin.web.demo:create_demo_app --factory --host 0.0.0.0 --port 8000`.
 4. Téléphone, Chrome : `chrome://flags` → « Insecure origins treated as secure » → `http://192.168.0.41:8000` →
    Enabled → Relaunch (sinon micro et lecture refusés) ; puis ouvrir `http://192.168.0.41:8000`.
 5. Après l'essai : Ctrl+C, `Remove-NetFirewallRule -DisplayName "Mes demarches - essai J17 (port 8000)"`, option
    Chrome remise sur Disabled.
+6. Lighthouse : sur le PC, fenêtre de navigation privée, `http://localhost:8000` (une extension de Chrome fausse le
+   score en fenêtre normale) ; mode « Instantané » pour mesurer un écran ouvert.
 
 ## 6. Comptes et services (aucun secret ici)
 
@@ -135,9 +141,9 @@ Environnement Python hors OneDrive : variable utilisateur Windows `UV_PROJECT_EN
 
 ## 8. Choses en suspens
 
-**À faire par Pascal (après l'essai du J17)**
-- [ ] Retirer la règle du pare-feu (§ 5, étape 5) et remettre l'option `chrome://flags` sur Disabled, sauf si l'on
-      refait des essais au J18 (on peut alors les laisser jusque-là).
+**À faire par Pascal (après l'essai du J18)**
+- [ ] Retirer la règle du pare-feu (§ 5, étape 5), remettre l'option `chrome://flags` sur Disabled et rallumer les
+      données mobiles du téléphone, sauf si l'on refait des essais au J19 (on peut alors les laisser jusque-là).
 - [ ] Désactiver le débogage USB / les options pour les développeurs du Honor (facultatif).
 - [ ] Vérifier que le mot de passe Neon a bien été réinitialisé (il avait été exposé dans une conversation).
 - [ ] Contacter des testeurs (France Services, associations, aidants) avant les fêtes.

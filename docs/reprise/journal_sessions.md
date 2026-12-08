@@ -290,5 +290,20 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
 - Tests : pytest vert (430 réussis, 2 ignorés ; 3 nouveaux dans `tests/web/test_pwa.py`) ; 90 tests JavaScript OK
   (36 nouveaux) dans Chrome sans fenêtre ; aperçu `tests/web/apercu.html?ecran=checklist` ; impression vérifiée
   en PDF dans Chrome sans fenêtre (☐/☑, URL des sources, date du jour).
-- **Reste** : les 8 essais du § 7 sur le Honor 200 (SMS, WhatsApp ou mail, PDF, Itinéraire, retour Android,
-  Lighthouse, TalkBack), captures dans `docs/captures/J18/`. Coût de la séance jusqu'ici : 0 $.
+- Essai sur Android : trois obstacles avant le premier affichage : règle de pare-feu retirée (recréée) ;
+  `agent_admin.web.demo` n'écoute que 127.0.0.1 (démo lancée par `uvicorn … create_demo_app --factory --host
+  0.0.0.0`) ; `ERR_ADDRESS_UNREACHABLE` sur le Honor, le PC ne recevant rien : le téléphone passait par la 4G,
+  résolu en **coupant les données mobiles**. Documenté dans le README (méthode 3).
+- Mesure (§ 7, téléphone de Pascal) : 8/8 conformes, captures dans `docs/captures/J18/` :
+  1. checklist carte d'identité : case cochée → texte barré + « (fait) », rien de coupé à droite ;
+  2. carte grise → « Voiture » : « Les pièces à préparer », « Bon à savoir », « Où s'adresser » sans bouton ;
+  3. Nantua : « Appeler » ouvre le composeur (04 74 75 20 55), « Itinéraire » ouvre Maps sur la mairie ;
+  4. SMS à soi-même : texte lisible, accents, ☑/☐ selon les cases, sans la question ;
+  5. vraie appli (F21089, 3 étapes) : partage WhatsApp lisible (aperçu de la fiche ajouté par WhatsApp) ;
+  6. vraie appli : `window.print()` marche sur Chrome Android, aperçu « Enregistrer au format PDF » sur 1 page,
+     ☑ pour la case cochée, URL de la fiche en clair ; titre « Ma checklist » ensuite masqué à l'impression
+     (doublon avec l'en-tête) ;
+  7. retour Android → réponse, case 1 toujours cochée en revenant ;
+  8. Lighthouse Accessibilité 91 → 100 : les 2 défauts venaient d'une extension ChatGPT de Chrome (bouton sans nom,
+     tabindex > 0) ; mesure refaite en navigation privée sur `localhost` ; TalkBack annonce « cochée / non cochée ».
+- Coût de la séance ≈ 0,01 $ (1 question sur la vraie appli).

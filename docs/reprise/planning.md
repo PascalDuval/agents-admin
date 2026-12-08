@@ -1,4 +1,4 @@
-# Planning du palier 1 (état au 08/12/2026, J18 : code fait, essais sur Android à faire)
+# Planning du palier 1 (état au 08/12/2026, fin de J18)
 
 Rythme : séances de 3 h, du lundi au vendredi, créneau par défaut 9 h 30 – 12 h 30. Le planning a été avancé plusieurs fois (le travail va plus vite que prévu) : J1 à J7 ont été faits du 30/11 au 02/12.
 Agenda Google : événements titrés « [Agent admin] Jn – … » dans le calendrier lacsaplavud@gmail.com (identifiants en bas de page).
@@ -22,7 +22,7 @@ Agenda Google : événements titrés « [Agent admin] Jn – … » dans le cale
 | J15 | 07/12 | ✅ fait | Orientation (interlocuteurs fixes, France Services), bandeau d'urgence, stabilité, évaluation de bout en bout (prompt C7) | 94 % de bout en bout, hors périmètre 5/5 |
 | J16 | 07/12 | ✅ fait | Module E : FastAPI (POST /api/chat en flux SSE, GET /api/health, DELETE session), sessions en mémoire, limites, budget du jour | 5 scénarios curl conformes |
 | J17 | 07/12 | ✅ fait | PWA : écrans accueil et réponse, voix (Web Speech API), interrupteur aidant, démo sans Mistral, tests JS | 8/8 essais sur Android (Honor 200), Lighthouse 100 |
-| J18 | mar. 08/12 | 🟡 code et tests faits ; essais sur Android à faire | PWA : écran 3 « Agir » (checklist à cocher, Appeler · Itinéraire), « Envoyer à quelqu'un » (Web Share API), PDF (impression du navigateur) | Checklist partagée par SMS, PDF enregistré sur le téléphone |
+| J18 | 08/12 | ✅ fait | PWA : écran 3 « Agir » (checklist à cocher, Appeler · Itinéraire), « Envoyer à quelqu'un » (Web Share API), PDF (impression du navigateur) | 8/8 essais sur Android, Lighthouse 100 |
 | J19 | mar. 15/12 | à faire | PWA : manifeste, service worker, hors-ligne, historique local, mention IA | Appli installée, ouverte en mode avion |
 | J20 | mer. 16/12 | à faire | Boutons de retour, rattrapage, revue de code, test vieux Android 4G | Retours enregistrés |
 | J21 | jeu. 17/12 | à faire | Mise à jour quotidienne des fiches, alerte si score baisse, surveiller taille Neon (halfvec si besoin) | MAJ automatique |

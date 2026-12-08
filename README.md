@@ -395,10 +395,21 @@ Le micro et la lecture exigent un contexte sécurisé : `localhost` ou HTTPS.
      → Enabled → Relaunch (sinon le micro et la lecture sont refusés hors HTTPS) ; puis `http://<IP du PC>:8000` ;
    - après l'essai : Ctrl+C, `Remove-NetFirewallRule -DisplayName "Mes demarches - essai J17 (port 8000)"`,
      et l'option de `chrome://flags` remise sur Disabled.
+   - **`ERR_ADDRESS_UNREACHABLE` sur le téléphone** (et rien dans le terminal) : couper les **données mobiles**
+     pendant l'essai ; le Honor envoyait sinon la demande par la 4G (J18) ;
+   - démo gratuite visible du téléphone (la commande `agent_admin.web.demo` n'écoute que le PC) :
+     `uv run uvicorn agent_admin.web.demo:create_demo_app --factory --host 0.0.0.0 --port 8000`.
+   - Lighthouse : lancer l'analyse dans une fenêtre de navigation privée sur `http://localhost:8000` (mode
+     « Instantané » pour l'écran 3) ; une extension de Chrome faisait tomber le score à 91 (J18).
 
 Mesure J17 (Honor 200, Wi-Fi local) : 8/8 essais du § 9 conformes (voix, aidant, tuile, clarification, Où aller,
 urgence, 4G lente : 2,16 s, Lighthouse Accessibilité 100, TalkBack dans l'ordre) ; captures dans
 [docs/captures/J17/](docs/captures/J17/) ; coût ≈ 0,04 $.
+
+Mesure J18 (Honor 200, Wi-Fi local) : 8/8 essais du § 7 conformes (checklist et compteur, pièces, Appeler et
+Itinéraire vers Maps, partage par SMS et WhatsApp sans la question, PDF « Enregistrer au format PDF », retour
+Android, Lighthouse Accessibilité 100 sur l'écran 3, TalkBack « cochée / non cochée ») ; captures dans
+[docs/captures/J18/](docs/captures/J18/) ; coût ≈ 0,01 $.
 
 ## Documentation
 
