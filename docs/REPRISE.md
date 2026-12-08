@@ -31,7 +31,7 @@ uv run pytest                                  # attendu : 441 réussis, 2 ignor
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple, sans Mistral : http://127.0.0.1:8000
 ```
 
-### 2.3 Spec J20 à écrire : `docs/spec-J20.md`
+### 2.3 Spec J20 écrite (08/12) : `docs/spec-J20.md`
 Les specs sont écrites par Claude (claude.ai) puis données à Claude Code, sur le modèle de `docs/spec-J19.md`.
 **J20 = boutons de retour (« Utile ? », « Signaler une erreur »), rattrapage, revue de code, test vieux Android
 4G** ; secours vocal Voxtral seulement si besoin – voir `docs/reprise/planning.md`.
