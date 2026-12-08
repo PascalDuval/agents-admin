@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <title>Tests de l'interface (J17-J18)</title>
+  <title>Tests de l'interface (J17-J19)</title>
   <!-- Ouvrir via un petit serveur lancé à la racine du dépôt :
          uv run python -m http.server 8001
        puis http://localhost:8001/tests/web/test_app.html (aucun appel à l'API ni à Mistral). -->
@@ -272,6 +272,104 @@ async function run() {
   const piegeCl = Object.assign({}, apresChoix, { steps: [{ text: "<img src=x onerror=alert(1)>", source: "F1050" }] });
   node = UI.renderChecklist(piegeCl, UI.emptyChecks(piegeCl), { question: "<b>q</b>" });
   check("écran 3 : le texte de l'API et la question restent du texte", !node.querySelector("img") && !node.querySelector(".rappel-question b"));
+
+  // --- J19 : historique local, hors-ligne -------------------------------------------------------
+  function fakeStorage(options) {
+    const data = {};
+    const opts = options || {};
+    return {
+      data,
+      getItem: (key) => (key in data ? data[key] : null),
+      setItem: (key, value) => {
+        if (opts.max && value.length > opts.max) throw new DOMException("plein", "QuotaExceededError");
+        if (opts.broken) throw new DOMException("refusé", "SecurityError");
+        data[key] = String(value);
+      },
+      removeItem: (key) => { delete data[key]; },
+    };
+  }
+  const DAY = 24 * 60 * 60 * 1000;
+  let clock = Date.UTC(2026, 11, 8, 10, 0, 0);
+  const storage = fakeStorage();
+  const hist = UI.createHistory(storage, () => clock);
+  check("historique : vide au départ", hist.list().length === 0);
+  const entry = hist.add(reponse, "Ma carte d'identité expire", true, null);
+  check("historique : une réponse est enregistrée", entry && hist.list().length === 1 && hist.list()[0].question === "Ma carte d'identité expire"
+    && hist.list()[0].aidant === true);
+  check("historique : une seule clé dans le stockage", Object.keys(storage.data).join() === UI.HISTORY_KEY);
+  check("historique : sans identifiant de session", !("session" in hist.list()[0].answer) && !storage.data[UI.HISTORY_KEY].includes(reponse.session));
+  check("historique : date ISO", hist.list()[0].date === "2026-12-08T10:00:00.000Z");
+  check("historique : pas de clarification", hist.add(clarification, "Carte grise", false) === null && hist.list().length === 1);
+  check("historique : pas de message « budget », mais l'orientation avec contacts",
+    hist.add(budget, "x", false) === null && UI.isStorable(orientation) && !UI.isStorable(budget));
+  check("historique : état des cases enregistré", hist.saveChecks(entry.id, { steps: [true, false], documents: [] })
+    && hist.get(entry.id).checked.steps[0] === true && hist.get(entry.id).checked.steps[1] === false);
+  check("historique : cases remises à la forme de la réponse", hist.saveChecks(entry.id, { steps: [true, true, true, true] })
+    && hist.get(entry.id).checked.steps.length === reponse.steps.length);
+  for (let i = 0; i < 12; i += 1) { clock += 1000; hist.add(apresChoix, "Question " + i, false); }
+  const all = hist.list();
+  check("historique : 10 réponses au plus, les plus récentes d'abord", all.length === 10 && all[0].question === "Question 11"
+    && !all.some(e => e.id === entry.id));
+  clock += 31 * DAY;
+  hist.add(ouAller, "Nantua", false);
+  check("historique : suppression automatique après 30 jours", hist.list().length === 1 && hist.list()[0].question === "Nantua");
+  const nantes = hist.list()[0].id;
+  check("historique : supprimer une entrée", hist.remove(nantes) && hist.list().length === 0 && !(UI.HISTORY_KEY in storage.data));
+  hist.add(reponse, "a", false); hist.add(apresChoix, "b", false);
+  check("historique : tout effacer", hist.clear() && hist.list().length === 0 && Object.keys(storage.data).length === 0);
+  storage.data[UI.HISTORY_KEY] = "{pas du json";
+  check("historique : données abîmées → liste vide, sans erreur", hist.list().length === 0);
+  const sansStockage = UI.createHistory(null);
+  check("historique : stockage indisponible → pas d'erreur", sansStockage.list().length === 0 && sansStockage.add(reponse, "x") === null
+    && sansStockage.clear() === false);
+  const refuse = UI.createHistory(fakeStorage({ broken: true }));
+  check("historique : écriture refusée → pas d'erreur", refuse.add(reponse, "x") === null && refuse.list().length === 0);
+  const petit = UI.createHistory(fakeStorage({ max: 9000 }), () => clock);
+  for (let i = 0; i < 5; i += 1) { clock += 1000; petit.add(ouAller, "q" + i, false); }
+  check("historique : stockage plein → les plus anciennes partent", petit.list().length >= 1 && petit.list()[0].question === "q4",
+    String(petit.list().length));
+
+  // Liste « Mes dernières réponses »
+  const listHist = UI.createHistory(fakeStorage(), () => clock);
+  const e1 = listHist.add(apresChoix, "Carte grise", false, { steps: [true, false], documents: [false] });
+  listHist.add(orientation, "Recette", false);
+  let opened = null, removed = null;
+  const items = UI.renderHistoryList(listHist.list(), { onOpen: (e) => { opened = e; }, onRemove: (e) => { removed = e; } });
+  const bac = document.getElementById("bac");
+  const ul = document.createElement("ul");
+  ul.append(...items);
+  bac.append(ul);
+  check("liste : une ligne par réponse", items.length === 2);
+  const second = items[1].querySelector(".entree-ouvrir");
+  check("liste : titre de la fiche, date JJ/MM et compteur", second.querySelector(".entree-titre").textContent === apresChoix.sources.F1050.title
+    && /^\d\d\/\d\d · 1 sur 3 faits$/.test(second.querySelector(".entree-infos").textContent), second.textContent);
+  check("liste : orientation sans compteur", items[0].querySelector(".entree-titre").textContent === "Où trouver de l'aide"
+    && !items[0].textContent.includes("faits"));
+  check("liste : la question n'est pas affichée", !ul.textContent.includes("Carte grise") && !ul.textContent.includes("Recette"));
+  second.click();
+  check("liste : ouvrir une réponse", opened && opened.id === e1.id);
+  const del = items[1].querySelector(".lien-supprimer");
+  check("liste : « Supprimer » avec libellé explicite", del.getAttribute("aria-label").startsWith("Supprimer la réponse « " + apresChoix.sources.F1050.title + " » du "));
+  del.click();
+  check("liste : supprimer renvoie l'entrée", removed && removed.id === e1.id);
+  check("bandeau « Réponse du … »", UI.historyNotice("2026-12-08T10:00:00.000Z") ===
+    "Réponse du 08/12/2026 : les règles peuvent avoir changé, vérifiez la fiche officielle.");
+
+  // Bandeau hors-ligne
+  const zone = document.createElement("p");
+  bac.append(zone);
+  UI.renderOffline(zone, true);
+  check("hors-ligne : bandeau affiché avec texte et icône", !zone.hidden && zone.textContent.includes(UI.OFFLINE_MESSAGE)
+    && zone.querySelector("[aria-hidden='true']"));
+  UI.renderOffline(zone, false);
+  check("hors-ligne : bandeau masqué une fois reconnecté", zone.hidden && zone.textContent === "");
+
+  // Case cochée → onChange (enregistrement)
+  let changed = null;
+  node = UI.renderChecklist(reponse, UI.emptyChecks(reponse), { onChange: (c) => { changed = c; } });
+  bac.append(node);
+  node.querySelector("input").click();
+  check("checklist : chaque clic est signalé pour l'enregistrement", changed && changed.steps[0] === true);
 
   check("6 thèmes de 3 ou 4 questions", Object.keys(UI.THEMES).length === 6
     && Object.values(UI.THEMES).every(t => t.questions.length >= 3 && t.questions.length <= 4));

@@ -53,9 +53,19 @@ BODY_ERROR = "Le message est trop long (10 Ko au plus)."
 # PWA (J17) : aucun script ni style en ligne, aucun domaine tiers ; liens externes seulement en navigation.
 CONTENT_SECURITY_POLICY = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
                            "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+# PWA (J19) : le service worker est toujours revalidé, pour que les mises à jour de l'appli arrivent.
+NO_CACHE_PATHS = frozenset({"/sw.js"})
+
+
+def add_cache_headers(path: str, response: Response) -> None:
+    """`Cache-Control: no-cache` sur le service worker (vraie appli et démo)."""
+    if path in NO_CACHE_PATHS:
+        response.headers["Cache-Control"] = "no-cache"
+
+
 # Sous Windows, le registre peut donner un mauvais type MIME (ex. text/plain pour .js) : on le fixe.
-for _type, _extension in (("text/javascript", ".js"), ("text/css", ".css"), ("application/manifest+json",
-                                                                              ".webmanifest")):
+for _type, _extension in (("text/javascript", ".js"), ("text/css", ".css"),
+                          ("application/manifest+json", ".webmanifest"), ("image/png", ".png")):
     mimetypes.add_type(_type, _extension)
 # Coût estimé de la recherche (reformulation, reclassement, embedding), mêmes hypothèses que evals/report.py.
 SEARCH_COST = ((600 + 2200) * config.PRICE_SMALL_IN + (80 + 50) * config.PRICE_SMALL_OUT
@@ -167,6 +177,7 @@ def create_app(answer_fn: AnswerFn = answer_question, store: SessionStore | None
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "same-origin"
         response.headers["Content-Security-Policy"] = CONTENT_SECURITY_POLICY
+        add_cache_headers(request.url.path, response)
         return response
 
     @app.exception_handler(RequestValidationError)

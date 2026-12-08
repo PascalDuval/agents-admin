@@ -14,7 +14,7 @@ Voir [AGENTS.md](AGENTS.md) pour les règles, la stack, la structure et les conv
 | B – `index/` | Découpage, embeddings `mistral-embed`, recherche hybride | ✅ base Neon (J4), découpage + embeddings (J5), recherche hybride (J6) |
 | C – `agent/` | Orchestration Mistral, format de réponse, citations | 🟡 première réponse sourcée (J11), citations vérifiées et mode aidant (J12), clarification et conversation (J13), orientation (J15) |
 | D – `tools/` | Outil Annuaire de l'administration | ✅ guichet compétent par commune, bloc « Où aller » (J14), France Services quand l'agent oriente (J15) |
-| E – `web/` | API FastAPI + PWA | 🟡 API (flux SSE, sessions en mémoire, limites) (J16) ; PWA écrans accueil et réponse, voix (J17) ; checklist, partage, PDF (J18) ; installation : J19 |
+| E – `web/` | API FastAPI + PWA | 🟡 API (flux SSE, sessions en mémoire, limites) (J16) ; PWA écrans accueil et réponse, voix (J17) ; checklist, partage, PDF (J18) ; installation, hors-ligne, historique local (J19) |
 | F – `evals/` | Jeu de questions et évaluation | 50 questions (J8), recherche : 94,4 % en top 5 avec reclassement (J10) ; stabilité et bout en bout : 94 % (J15) |
 
 ## Installation
@@ -321,7 +321,7 @@ en 3,9 à 6,8 s ; mêmes sources et même structure que la CLI (formulation vari
 ## Interface PWA (module E, J17)
 
 HTML, CSS et JavaScript simples (`web/static/` : `index.html`, `app.css`, `app.js`, `conditions.html`), servis
-par FastAPI, sans compilation ni Node ; ≈ 57 Ko au total (limite 100 Ko). Trois écrans (le 3e, « Agir », est décrit
+par FastAPI, sans compilation ni Node ; ≈ 74 Ko au total hors icônes (limite 100 Ko). Trois écrans (le 3e, « Agir », est décrit
 plus bas) :
 - **Choisir** : interrupteur « J'aide quelqu'un » (Oui/Non), gros bouton micro, 6 tuiles (3 ou 4 questions
   proposées chacune ; « Je m'occupe d'un proche » active le mode aidant), champ « Écrire ma question » ;
@@ -371,9 +371,31 @@ quelqu'un »** (masqués pour une clarification, une orientation ou une erreur).
   [fiche] » pendant l'impression pour un nom de fichier parlant. Dans la fenêtre : « Enregistrer au format PDF ».
 - Aperçu : `http://localhost:8001/tests/web/apercu.html?ecran=checklist` (écran 3 et texte partagé des exemples).
 
+### Installation, hors-ligne, historique local (J19)
+
+- **Installation** : `static/manifest.webmanifest` (nom « Mes démarches », `display: standalone`, couleur
+  `#1d3f8c`) et icônes PNG dans `static/icons/` (192, 512, 512 « maskable », 180 pour iOS, favicon 32). Les icônes
+  sont dessinées par `scripts/icones.py`, lancé une fois avec Pillow sans l'ajouter au projet :
+  `uv run --system-certs --with pillow python scripts/icones.py` (`--system-certs` : certificats de Windows, sinon
+  le téléchargement échoue sur ce poste).
+- **Service worker** (`static/sw.js`, servi à `/sw.js` avec `Cache-Control: no-cache`) : pré-cache des fichiers de
+  l'appli (`mes-demarches-v1`), réseau d'abord (4 s au plus) puis cache, navigation hors ligne → `index.html`.
+  **Les requêtes `/api/*` ne sont jamais interceptées ni mises en cache.** Changer le nom du cache (`v2`…) quand
+  la liste des fichiers change.
+- **Hors ligne** : bandeau « Pas de connexion. Vous pouvez relire vos dernières réponses. », micro masqué ; une
+  question envoyée affiche le message réseau + « Voir mes dernières réponses » ; Appeler, partage et PDF marchent.
+- **Historique local** (« Mes dernières réponses », sous le formulaire de l'accueil) : `localStorage`, une seule clé
+  `mes-demarches.historique.v1`, **10 réponses au plus, 30 jours au plus**, sur le téléphone seulement. Gardés :
+  réponses et orientations avec contact ; jamais les clarifications, les erreurs, le message « budget », ni
+  l'identifiant de session. Chaque entrée garde la question, la réponse, le mode aidant et les cases cochées
+  (enregistrées à chaque clic). Une entrée rouverte affiche « Réponse du JJ/MM/AAAA : les règles peuvent avoir
+  changé… » ; « Supprimer » par entrée ; « Effacer mon historique » avec confirmation dans la page.
+- Aperçu : `http://localhost:8001/tests/web/apercu.html?ecran=historique`. Vérifier le service worker dans Chrome
+  PC : DevTools → Application (Manifest, Service workers, Cache storage) ; Network → « Offline », puis recharger.
+
 Sécurité : texte de l'API inséré avec `textContent` (jamais `innerHTML`, vérifié par un test) ; politique CSP
-`default-src 'self'` (aucun script ni style en ligne, aucun domaine tiers) ; pas de `localStorage` au J17 (la
-session reste en mémoire JavaScript).
+`default-src 'self'` (aucun script ni style en ligne, aucun domaine tiers) ; la session du serveur
+reste en mémoire JavaScript (jamais dans l'historique local).
 
 ### Essai sur un téléphone Android
 

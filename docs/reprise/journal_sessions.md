@@ -307,3 +307,21 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
   8. Lighthouse Accessibilité 91 → 100 : les 2 défauts venaient d'une extension ChatGPT de Chrome (bouton sans nom,
      tabindex > 0) ; mesure refaite en navigation privée sur `localhost` ; TalkBack annonce « cochée / non cochée ».
 - Coût de la séance ≈ 0,01 $ (1 question sur la vraie appli).
+
+## J19 – 08/12 – PWA : installation, service worker, hors-ligne, historique local
+
+- Spec `docs/spec-J19.md` commitée en premier (avec `planning.md` et `REPRISE.md`).
+- Code : `manifest.webmanifest`, icônes `static/icons/` (192, 512, 512 maskable, 180, favicon 32 : document blanc
+  coché sur fond bleu, sans texte ni logo) dessinées par `scripts/icones.py` ; `sw.js` (pré-cache
+  `mes-demarches-v1`, réseau d'abord 4 s puis cache, `/api/*` jamais intercepté) ; `Cache-Control: no-cache` sur
+  `/sw.js` (vraie appli et démo, `add_cache_headers` dans `web/app.py`) ; type MIME PNG fixé ; bandeau hors-ligne,
+  micro masqué hors connexion ; historique local (`createHistory` : une clé `localStorage`, 10 réponses, 30 jours,
+  sans session, cases enregistrées à chaque clic), liste « Mes dernières réponses », bandeau « Réponse du … »,
+  suppression par entrée et « Effacer mon historique » avec confirmation dans la page ; conditions mises à jour.
+  CSP inchangée (`default-src 'self'` couvre déjà manifeste et service worker).
+- Choix : une orientation n'est gardée que si elle a un contact ou un guichet (le message « budget atteint » n'est
+  pas gardé) ; la liste montre le titre de la fiche, jamais la question (téléphone partagé).
+- Poste : `uv run --with pillow` échouait sur un certificat (`invalid peer certificate: UnknownIssuer`, analyse
+  HTTPS de l'antivirus) ; résolu par `--system-certs`.
+- Tests : pytest vert (441 réussis, 2 ignorés ; 11 nouveaux) ; 118 tests JavaScript OK (28 nouveaux) ; aperçu
+  `tests/web/apercu.html?ecran=historique`. Poids 74 Ko hors icônes (33 Ko d'icônes).

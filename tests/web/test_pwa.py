@@ -110,10 +110,90 @@ def test_no_external_resource_is_loaded():
         assert not re.search(r'<(script|link|img)[^>]+(src|href)="(https?:)?//', html), page.name
 
 
-def test_client_side_timeout_and_no_local_storage_at_j17():
+def test_client_side_timeout_and_local_storage_only_in_the_history_module():
+    """J19 : `localStorage` permis, mais à un seul endroit (une clé) ; jamais d'IndexedDB."""
     js = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
     assert "TIMEOUT_MS = 45000" in js
-    assert "localStorage" not in js and "indexedDB" not in js  # historique local au J19
+    assert js.count("localStorage") == 1 and "try { return window.localStorage; }" in js
+    assert js.count('"mes-demarches.historique.v1"') == 1
+    assert "indexedDB" not in js and "sessionStorage" not in js
+    assert "HISTORY_MAX = 10" in js and "HISTORY_DAYS = 30" in js
+    assert "delete copy.session" in js  # l'identifiant de session n'est jamais gardé
+    assert "confirm(" not in js  # confirmation de l'effacement dans la page
+
+
+# --- Installation et hors-ligne (J19) ---------------------------------------------------------
+
+def png_size(path: Path) -> tuple[int, int]:
+    """Largeur et hauteur lues dans l'en-tête PNG (IHDR), sans Pillow."""
+    data = path.read_bytes()[:24]
+    assert data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR"
+    return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+
+
+def test_manifest_is_served_with_required_fields(client):
+    response = client.get("/manifest.webmanifest")
+    assert response.status_code == 200
+    assert response.headers["content-type"].split(";")[0] == "application/manifest+json"
+    manifest = json.loads(response.content.decode("utf-8"))
+    assert manifest["name"] == manifest["short_name"] == "Mes démarches"
+    assert "IA" in manifest["description"] and "Service-Public.gouv.fr" in manifest["description"]
+    assert manifest["lang"] == "fr" and manifest["start_url"] == "/" and manifest["scope"] == "/"
+    assert manifest["display"] == "standalone"
+    assert manifest["theme_color"] == "#1d3f8c" and manifest["background_color"] == "#ffffff"
+    sizes = {(icon["sizes"], icon["purpose"]) for icon in manifest["icons"]}
+    assert {("192x192", "any"), ("512x512", "any"), ("512x512", "maskable")} <= sizes
+    for icon in manifest["icons"]:
+        assert client.get("/" + icon["src"]).headers["content-type"] == "image/png"
+
+
+@pytest.mark.parametrize("name, size", [
+    ("icon-192.png", (192, 192)), ("icon-512.png", (512, 512)), ("icon-maskable-512.png", (512, 512)),
+    ("apple-touch-icon.png", (180, 180)), ("favicon-32.png", (32, 32)),
+])
+def test_icons_exist_with_the_right_size(name, size):
+    assert png_size(STATIC_DIR / "icons" / name) == size
+
+
+def test_pages_link_the_manifest_and_icons(client):
+    for page in ("/", "/conditions.html"):
+        html = client.get(page).text
+        assert '<link rel="manifest" href="manifest.webmanifest">' in html, page
+        assert 'rel="icon" href="icons/favicon-32.png"' in html and 'rel="apple-touch-icon"' in html, page
+
+
+def test_service_worker_is_served_without_cache_and_never_caches_the_api(client):
+    response = client.get("/sw.js")
+    assert response.status_code == 200
+    assert response.headers["content-type"].split(";")[0] == "text/javascript"
+    assert response.headers["cache-control"] == "no-cache"
+    assert "no-cache" not in client.get("/app.js").headers.get("cache-control", "")
+    sw = response.text
+    assert sw.count("/api/") == 1 and 'url.pathname.startsWith("/api/")) return;' in sw
+    assert 'const CACHE = "mes-demarches-v1";' in sw and "skipWaiting()" in sw and "clients.claim()" in sw
+    assert "NETWORK_TIMEOUT_MS = 4000" in sw
+    for path in re.findall(r'"(/[a-z0-9./-]*)"', sw.split("];")[0]):  # tous les fichiers pré-cachés existent
+        assert client.get(path).status_code == 200, path
+
+
+def test_demo_serves_the_service_worker_and_the_manifest():
+    from agent_admin.web.demo import create_demo_app
+
+    demo = TestClient(create_demo_app(delay=0))
+    assert demo.get("/sw.js").headers["cache-control"] == "no-cache"
+    assert demo.get("/manifest.webmanifest").status_code == 200
+
+
+def test_conditions_mention_the_local_history():
+    html = (STATIC_DIR / "conditions.html").read_text(encoding="utf-8")
+    assert "seulement sur ce téléphone" in html and "30 jours" in html and "Effacer mon historique" in html
+
+
+def test_home_page_has_history_and_offline_zones(client):
+    html = client.get("/").text
+    assert 'id="historique"' in html and "Mes dernières réponses" in html and "Effacer mon historique" in html
+    assert 'id="historique-oui"' in html and "Oui, effacer" in html and "Annuler" in html
+    assert re.search(r'<p id="hors-ligne"[^>]*role="status"', html)
 
 
 @pytest.mark.parametrize("name, kind", [

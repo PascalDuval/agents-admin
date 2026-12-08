@@ -6,6 +6,9 @@
   <meta name="description" content="Réponses sur les démarches administratives, à partir des fiches officielles de Service-Public.gouv.fr.">
   <meta name="theme-color" content="#1d3f8c">
   <title>Mes démarches</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="app.css">
   <script src="app.js" defer></script>
 </head>
@@ -17,6 +20,7 @@
       <span class="interrupteur-etat" aria-hidden="true">Non</span>
     </button>
   </header>
+  <p id="hors-ligne" class="hors-ligne" role="status" hidden></p>
 
   <main id="app">
     <!-- Écran 1 : Choisir -->
@@ -55,6 +59,20 @@
                   enterkeyhint="send"></textarea>
         <button type="submit" id="envoyer" class="bouton principal">Envoyer</button>
       </form>
+
+      <!-- Historique local (J19) : sur ce téléphone seulement, 10 réponses, 30 jours -->
+      <section id="historique" class="historique" hidden aria-labelledby="titre-historique">
+        <h2 id="titre-historique" tabindex="-1">Mes dernières réponses</h2>
+        <p class="aide">Gardées seulement sur ce téléphone, 30 jours au plus.</p>
+        <ul id="historique-liste" class="liste-historique"></ul>
+        <button type="button" id="historique-effacer" class="bouton secondaire">Effacer mon historique</button>
+        <div id="historique-confirmation" class="confirmation" hidden>
+          <p id="historique-question"></p>
+          <button type="button" id="historique-oui" class="bouton principal">Oui, effacer</button>
+          <button type="button" id="historique-non" class="bouton secondaire">Annuler</button>
+        </div>
+      </section>
+      <p id="historique-message" class="message" aria-live="polite"></p>
     </section>
 
     <!-- Écran 2 : Comprendre -->

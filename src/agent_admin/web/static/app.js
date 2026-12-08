@@ -1,5 +1,5 @@
-/* Mes démarches – interface (J17-J18) : écrans « Choisir », « Comprendre » et « Agir » (checklist, partage, PDF),
-   flux SSE, voix.
+/* Mes démarches – interface (J17-J19) : écrans « Choisir », « Comprendre » et « Agir » (checklist, partage, PDF),
+   flux SSE, voix, historique local et hors-ligne.
    Aucun framework. Tout texte venant de l'API est inséré avec textContent (jamais innerHTML). */
 "use strict";
 
@@ -458,12 +458,16 @@
   }
 
   /** Contenu de l'écran 3 (le titre h1 et les boutons sont dans index.html).
-      checked est modifié à chaque case cochée ; options : question (rappel affiché, jamais imprimé), today (Date). */
+      checked est modifié à chaque case cochée ; options : question (rappel affiché, jamais imprimé), today (Date),
+      onChange(checked) appelé à chaque case (enregistrement dans l'historique). */
   function renderChecklist(answer, checked, options) {
     const opts = options || {};
     const source = mainSource(answer);
     const counter = el("p", { class: "compteur", "aria-live": "polite", text: countLine(checked) });
-    const update = function () { counter.textContent = countLine(checked); };
+    const update = function () {
+      counter.textContent = countLine(checked);
+      if (opts.onChange) opts.onChange(checked);
+    };
     const today = opts.today || new Date();
     const pad = function (n) { return String(n).padStart(2, "0"); };
     const facts = [answer.cost ? "Coût : " + answer.cost.text : null,
@@ -485,6 +489,133 @@
       renderPlaces(answer),
       renderSources(answer),
     ]);
+  }
+
+  // --- Historique local et hors-ligne (J19) -------------------------------------------------------
+  // Seul endroit qui touche au stockage du navigateur : une clé, 10 réponses, 30 jours, rien vers le serveur.
+
+  const HISTORY_KEY = "mes-demarches.historique.v1";
+  const HISTORY_MAX = 10;
+  const HISTORY_DAYS = 30;
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const OFFLINE_MESSAGE = "Pas de connexion. Vous pouvez relire vos dernières réponses.";
+
+  /** Stockage du navigateur, ou null s'il est refusé (navigation privée stricte, réglages). */
+  function browserStorage() {
+    try { return window.localStorage; } catch (error) { return null; }
+  }
+
+  /** Réponses gardées : les « reponse » et les orientations qui donnent un contact ou un guichet. */
+  function isStorable(answer) {
+    if (!answer) return false;
+    if (answer.kind === "reponse") return true;
+    return answer.kind === "orientation" && ((answer.interlocuteurs || []).length > 0 ||
+      ((answer.ou_aller && answer.ou_aller.guichets) || []).length > 0);
+  }
+
+  /** Cases cochées remises à la forme de la réponse (données anciennes ou abîmées). */
+  function normalizeChecks(answer, checked) {
+    const base = emptyChecks(answer);
+    const source = checked || {};
+    for (const key of ["steps", "documents"]) {
+      base[key] = base[key].map(function (value, index) { return Boolean((source[key] || [])[index]); });
+    }
+    return base;
+  }
+
+  function entryTitle(answer) {
+    const source = mainSource(answer);
+    if (source) return source.title;
+    return answer.kind === "orientation" ? "Où trouver de l'aide" : answer.short_answer || "Réponse";
+  }
+
+  /** « 2026-12-08T… » → « 08/12 ». */
+  function shortDate(iso) { return formatDate(iso).slice(0, 5); }
+
+  function historyNotice(iso) {
+    return "Réponse du " + formatDate(iso) + " : les règles peuvent avoir changé, vérifiez la fiche officielle.";
+  }
+
+  /** Historique sur le téléphone. storage : stockage du navigateur (ou null) ; clock : () => millisecondes. */
+  function createHistory(storage, clock) {
+    const now = clock || Date.now;
+    function write(entries) {
+      if (!storage) return false;
+      let kept = entries.slice();
+      for (;;) {  // stockage plein : on retire les plus anciennes jusqu'à ce que ça tienne
+        try {
+          if (kept.length) storage.setItem(HISTORY_KEY, JSON.stringify(kept));
+          else storage.removeItem(HISTORY_KEY);
+          return true;
+        } catch (error) {
+          if (kept.length <= 1) return false;
+          kept = kept.slice(0, -1);
+        }
+      }
+    }
+    function read() {
+      if (!storage) return [];
+      let entries;
+      try { entries = JSON.parse(storage.getItem(HISTORY_KEY) || "[]"); } catch (error) { entries = []; }
+      if (!Array.isArray(entries)) entries = [];
+      const oldest = now() - HISTORY_DAYS * DAY_MS;
+      const fresh = entries.filter(function (entry) {
+        return entry && entry.id && entry.answer && Date.parse(entry.date) >= oldest;
+      }).slice(0, HISTORY_MAX);
+      if (fresh.length !== entries.length) write(fresh);
+      return fresh;
+    }
+    return {
+      list: read,
+      get: function (id) { return read().find(function (entry) { return entry.id === id; }) || null; },
+      /** Enregistre une réponse (sans l'identifiant de session) ; renvoie l'entrée, ou null. */
+      add: function (answer, question, aidant, checked) {
+        if (!isStorable(answer)) return null;
+        const copy = Object.assign({}, answer);
+        delete copy.session;
+        const time = now();
+        const entry = { id: time.toString(36) + "-" + Math.random().toString(36).slice(2, 8),
+          date: new Date(time).toISOString(), question: question || "", aidant: Boolean(aidant), answer: copy,
+          checked: normalizeChecks(answer, checked) };
+        return write([entry].concat(read()).slice(0, HISTORY_MAX)) ? entry : null;
+      },
+      saveChecks: function (id, checked) {
+        const entries = read();
+        const entry = entries.find(function (item) { return item.id === id; });
+        if (!entry) return false;
+        entry.checked = normalizeChecks(entry.answer, checked);
+        return write(entries);
+      },
+      remove: function (id) { return write(read().filter(function (entry) { return entry.id !== id; })); },
+      clear: function () { return write([]); },
+    };
+  }
+
+  /** Liste « Mes dernières réponses » : un bouton par entrée + « Supprimer ». */
+  function renderHistoryList(entries, handlers) {
+    const on = handlers || {};
+    return entries.map(function (entry) {
+      const title = entryTitle(entry.answer);
+      const date = shortDate(entry.date);
+      const count = hasChecklist(entry.answer) ? countLine(normalizeChecks(entry.answer, entry.checked)) : null;
+      return el("li", { class: "entree" }, [
+        el("button", { type: "button", class: "bouton secondaire entree-ouvrir",
+          onclick: function () { if (on.onOpen) on.onOpen(entry); } }, [
+          el("span", { class: "entree-titre", text: title }),
+          el("span", { class: "entree-infos", text: date + (count ? " · " + count : "") }),
+        ]),
+        el("button", { type: "button", class: "bouton lien-supprimer", text: "Supprimer",
+          "aria-label": "Supprimer la réponse « " + title + " » du " + date,
+          onclick: function () { if (on.onRemove) on.onRemove(entry); } }),
+      ]);
+    });
+  }
+
+  /** Remplit (ou vide) la zone du bandeau hors-ligne. */
+  function renderOffline(zone, offline) {
+    zone.textContent = "";
+    if (offline) zone.append(el("span", { "aria-hidden": "true", text: "📵 " }), OFFLINE_MESSAGE);
+    zone.hidden = !offline;
   }
 
   // --- Échanges avec l'API --------------------------------------------------------------------
@@ -572,6 +703,11 @@
         if (index === lines.length - 1) {
           utterance.onend = function () { if (self.button === button) self.stop(); };
         }
+        utterance.onerror = function (event) {  // ex. voix absente hors connexion
+          if (self.button !== button || (event && event.error === "interrupted") || (event && event.error === "canceled")) return;
+          self.stop();
+          if (self.onError) self.onError();
+        };
         window.speechSynthesis.speak(utterance);
       });
       this.button = button;
@@ -584,7 +720,8 @@
   function start() {
     const $ = function (id) { return document.getElementById(id); };
     const state = { session: null, aidant: false, request: 0, lastBody: null, listening: false, recognition: null,
-      answer: null, checked: null, question: "", scroll: 0, printTitle: null };
+      answer: null, checked: null, question: "", scroll: 0, printTitle: null, entryId: null, confirming: false };
+    const saved = createHistory(browserStorage());  // historique sur ce téléphone seulement
     const screens = { home: $("ecran-accueil"), answer: $("ecran-reponse"), checklist: $("ecran-checklist") };
     const field = $("question");
     const status = $("statut");
@@ -609,7 +746,9 @@
       state.scroll = window.scrollY;
       const box = $("checklist-contenu");
       box.textContent = "";
-      box.append(renderChecklist(state.answer, state.checked, { question: state.question }));
+      box.append(renderChecklist(state.answer, state.checked, { question: state.question, onChange: function (checked) {
+        if (state.entryId) saved.saveChecks(state.entryId, checked);
+      } }));
       clearShareFallback();
       history.pushState({ ecran: "checklist" }, "");
       show("checklist");
@@ -699,6 +838,13 @@
         box.remove();
         send(body);
       } }));
+      if (message === MESSAGES.network && saved.list().length) {  // hors connexion : relire les réponses gardées
+        box.append(el("button", { type: "button", class: "bouton secondaire", text: "Voir mes dernières réponses",
+          onclick: function () {
+            newQuestion();
+            $("titre-historique").focus();
+          } }));
+      }
       thread.append(box);
       box.querySelector("button").focus();
     }
@@ -723,6 +869,8 @@
         thread.append(article);
         state.answer = answer;
         state.checked = emptyChecks(answer);
+        const entry = saved.add(answer, state.question, state.aidant, state.checked);
+        state.entryId = entry ? entry.id : null;
         setAnswerActions(answer);
         article.focus();
       } catch (error) {
@@ -740,6 +888,7 @@
       field.value = "";
       $("envoyer").classList.remove("a-envoyer");
       homeMessage("");
+      historyMessage("");
       thread.textContent = "";
       state.question = text;
       show("answer");
@@ -758,13 +907,84 @@
       state.answer = null;
       state.checked = null;
       state.question = "";
+      state.entryId = null;
       $("checklist-contenu").textContent = "";
       setAnswerActions(null);
       thread.textContent = "";
       closeTheme();
+      refreshHistory();
       show("home");
       $("titre-accueil").setAttribute("tabindex", "-1");
       $("titre-accueil").focus();
+    }
+
+    // « Mes dernières réponses » (sur ce téléphone seulement)
+    function historyMessage(text) { $("historique-message").textContent = text; }
+
+    function refreshHistory() {
+      const entries = saved.list();
+      const list = $("historique-liste");
+      list.textContent = "";
+      list.append(...renderHistoryList(entries, { onOpen: openEntry, onRemove: removeEntry }));
+      $("historique").hidden = entries.length === 0;
+      cancelClear();
+    }
+
+    function openEntry(entry) {
+      state.request += 1;
+      stopListening();
+      speech.stop();
+      setStatus("");
+      homeMessage("");
+      historyMessage("");
+      thread.textContent = "";
+      state.session = null;  // la session du serveur a expiré : pas de suite de conversation
+      state.question = entry.question || "";
+      state.answer = entry.answer;
+      state.checked = normalizeChecks(entry.answer, entry.checked);
+      state.entryId = entry.id;
+      show("answer");
+      if (state.question) bubble(state.question);
+      thread.append(el("p", { class: "notice historique-notice", text: historyNotice(entry.date) }));
+      const article = renderAnswer(entry.answer, {
+        onChoose: null,
+        onListen: speech.supported() ? function (text, button) { speech.toggle(text, button); } : null,
+      });
+      thread.append(article);
+      setAnswerActions(entry.answer);
+      article.focus();
+    }
+
+    function removeEntry(entry) {
+      saved.remove(entry.id);
+      refreshHistory();
+      historyMessage("Réponse supprimée de ce téléphone.");
+      const next = document.querySelector("#historique-liste .entree-ouvrir");
+      (next || $("titre-accueil")).focus();
+    }
+
+    function askClear() {
+      const count = saved.list().length;
+      $("historique-question").textContent = count > 1
+        ? "Effacer vos " + count + " réponses de ce téléphone ?" : "Effacer votre réponse de ce téléphone ?";
+      $("historique-confirmation").hidden = false;
+      $("historique-effacer").hidden = true;
+      $("historique-oui").focus();
+    }
+
+    function cancelClear() {
+      $("historique-confirmation").hidden = true;
+      $("historique-effacer").hidden = false;
+    }
+
+    // Hors connexion : bandeau, micro masqué (la dictée de Chrome a besoin d'internet)
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    function updateOnline() {
+      const offline = navigator.onLine === false;
+      renderOffline($("hors-ligne"), offline);
+      if (offline) stopListening();
+      $("micro-zone").hidden = offline || !Recognition;
+      document.body.classList.toggle("sans-micro", offline || !Recognition);
     }
 
     // Thèmes (tuiles)
@@ -790,7 +1010,6 @@
     }
 
     // Saisie vocale
-    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     function micLabel(listening) {
       $("micro-texte").textContent = listening ? "Je vous écoute… Appuyez pour arrêter" : "Appuyez pour parler";
       $("micro").setAttribute("aria-pressed", String(listening));
@@ -830,11 +1049,31 @@
       try { recognition.start(); } catch (error) { state.listening = false; micLabel(false); }
     }
 
-    if (Recognition) {
-      $("micro").addEventListener("click", listen);
-    } else {  // navigateur sans reconnaissance vocale : le champ texte passe en avant
-      $("micro-zone").hidden = true;
-      document.body.classList.add("sans-micro");
+    // Navigateur sans reconnaissance vocale, ou hors connexion : micro masqué, le champ texte passe en avant.
+    if (Recognition) $("micro").addEventListener("click", listen);
+    updateOnline();
+    window.addEventListener("online", updateOnline);
+    window.addEventListener("offline", updateOnline);
+    speech.onError = function () {
+      status.classList.remove("attente");
+      status.textContent = "La lecture à voix haute n'est pas disponible pour le moment.";
+    };
+
+    refreshHistory();
+    $("historique-effacer").addEventListener("click", askClear);
+    $("historique-non").addEventListener("click", function () { cancelClear(); $("historique-effacer").focus(); });
+    $("historique-oui").addEventListener("click", function () {
+      saved.clear();
+      refreshHistory();
+      historyMessage("Votre historique est effacé de ce téléphone.");
+      $("titre-accueil").focus();
+    });
+
+    // Appli installable et utilisable hors connexion (service worker) ; rien d'affiché s'il n'existe pas.
+    if ("serviceWorker" in navigator) {
+      const register = function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); };
+      if (document.readyState === "complete") register();
+      else window.addEventListener("load", register);
     }
 
     $("aidant").addEventListener("click", function () { setAidant(!state.aidant); });
@@ -859,7 +1098,9 @@
     formatDate: formatDate, citedSources: citedSources, renderAnswer: renderAnswer, postChat: postChat,
     UserError: UserError, MESSAGES: MESSAGES, THEMES: THEMES, hasChecklist: hasChecklist, emptyChecks: emptyChecks,
     checklistText: checklistText, itineraryHref: itineraryHref, shareLinks: shareLinks,
-    renderChecklist: renderChecklist, SHARE_MAX: SHARE_MAX };
+    renderChecklist: renderChecklist, SHARE_MAX: SHARE_MAX, createHistory: createHistory, isStorable: isStorable,
+    renderHistoryList: renderHistoryList, historyNotice: historyNotice, renderOffline: renderOffline,
+    HISTORY_KEY: HISTORY_KEY, OFFLINE_MESSAGE: OFFLINE_MESSAGE };
 
   if (document.getElementById("app")) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

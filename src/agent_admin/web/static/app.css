@@ -174,6 +174,21 @@ textarea, .champ {
 .partage-repli { margin: 4px 0 12px; padding: 4px 14px; border: 2px solid var(--bordure); border-radius: 10px; }
 a.bouton { text-decoration: none; text-align: center; }
 
+/* Hors connexion et historique local (J19) */
+.hors-ligne { margin: 8px 0 0; padding: 10px 14px; font-weight: 600; background: var(--fond-doux);
+  border: 2px solid var(--bordure); border-left: 8px solid var(--bordure); border-radius: 8px; }
+.historique { margin: 8px 0 16px; }
+.historique .aide { margin-top: 0; }
+.liste-historique { list-style: none; padding: 0; margin: 0; }
+.entree { display: flex; align-items: stretch; gap: 8px; }
+.entree-ouvrir { flex: 1; margin: 6px 0; }
+.entree-titre { display: block; }
+.entree-infos { display: block; font-weight: 400; color: var(--texte); }
+.lien-supprimer { width: auto; flex: none; margin: 6px 0; padding: 8px 10px; font-weight: 600; text-align: center;
+  color: var(--rouge); background: var(--fond); border: 2px solid var(--rouge); }
+.confirmation { margin: 8px 0; padding: 4px 14px; border: 3px solid var(--rouge); border-radius: 10px; }
+.confirmation p { font-weight: 700; }
+
 /* Pied de page (sur chaque écran) */
 .pied { border-top: 2px solid var(--bordure); padding: 8px 0 16px; font-size: 18px; }
 .pied a { display: inline-block; min-height: 48px; line-height: 48px; }
@@ -181,7 +196,7 @@ a.bouton { text-decoration: none; text-align: center; }
 /* Impression (« Télécharger en PDF ») : seulement la checklist, noir sur blanc */
 @media print {
   body { max-width: none; padding: 0; font-size: 12pt; color: #000; background: #fff; }
-  .entete, .pied, #ecran-accueil, #ecran-reponse, .actions, .boutons-lieu, .rappel-question, .compteur, #titre-checklist,
+  .entete, .pied, .hors-ligne, #ecran-accueil, #ecran-reponse, .actions, .boutons-lieu, .rappel-question, .compteur, #titre-checklist,
   .visuellement-cache { display: none !important; }
   .imprime-seulement { display: block; }
   .entete-impression { font-weight: 700; font-size: 14pt; border-bottom: 1pt solid #000; padding-bottom: 4pt; }

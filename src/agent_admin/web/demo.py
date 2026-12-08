@@ -22,7 +22,7 @@ from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from agent_admin.web import sse
-from agent_admin.web.app import CONTENT_SECURITY_POLICY, STATIC_DIR
+from agent_admin.web.app import CONTENT_SECURITY_POLICY, STATIC_DIR, add_cache_headers
 
 FIXTURES_DIR = Path(__file__).parents[3] / "tests" / "fixtures" / "web"
 DEMO_SESSION = "00000000-0000-4000-8000-000000000000"
@@ -65,6 +65,7 @@ def create_demo_app(fixtures_dir: Path = FIXTURES_DIR, delay: float = 0.6) -> Fa
         response: Response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Content-Security-Policy"] = CONTENT_SECURITY_POLICY
+        add_cache_headers(request.url.path, response)
         return response
 
     @app.get("/api/health")

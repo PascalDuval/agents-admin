@@ -6,7 +6,7 @@
   <title>Aperçu des réponses (exemples JSON, sans API)</title>
   <!-- uv run python -m http.server 8001 (à la racine du dépôt), puis
        http://localhost:8001/tests/web/apercu.html : affichage des exemples de tests/fixtures/web/
-       (?ecran=checklist : écran 3 et texte partagé). -->
+       (?ecran=checklist : écran 3 et texte partagé ; ?ecran=historique : hors-ligne et dernières réponses). -->
   <link rel="stylesheet" href="../../src/agent_admin/web/static/app.css">
   <script src="../../src/agent_admin/web/static/app.js"></script>
   <style>.texte-partage { white-space: pre-wrap; font-size: 16px; }</style>
@@ -29,6 +29,26 @@ const EXEMPLES = [
   const params = new URLSearchParams(location.search);
   const seul = params.get("seul");  // ?seul=ou_aller : un seul exemple
   const checklist = params.get("ecran") === "checklist";
+  if (params.get("ecran") === "historique") {  // ?ecran=historique : bandeau hors-ligne et liste (J19), en mémoire
+    const memoire = { data: {}, getItem(k) { return this.data[k] || null; }, setItem(k, v) { this.data[k] = v; },
+      removeItem(k) { delete this.data[k]; } };
+    const hist = AgentUI.createHistory(memoire);
+    for (const [name] of EXEMPLES) {
+      const answer = await (await fetch("../fixtures/web/" + name + ".json")).json();
+      const entry = hist.add(answer, "Question d'exemple", false);
+      if (entry && AgentUI.hasChecklist(answer)) hist.saveChecks(entry.id, { steps: [true], documents: [] });
+    }
+    const zone = document.createElement("p");
+    zone.className = "hors-ligne";
+    AgentUI.renderOffline(zone, true);
+    const titre = Object.assign(document.createElement("h2"), { textContent: "Mes dernières réponses" });
+    const liste = Object.assign(document.createElement("ul"), { className: "liste-historique" });
+    liste.append(...AgentUI.renderHistoryList(hist.list(), { onOpen: (e) => alert(AgentUI.historyNotice(e.date)),
+      onRemove: (e) => alert("Supprimer " + e.id) }));
+    root.append(zone, titre, liste);
+    document.body.dataset.pret = "oui";
+    return;
+  }
   for (const [name, title] of EXEMPLES.filter(([n]) => !seul || n === seul)) {
     const answer = await (await fetch("../fixtures/web/" + name + ".json")).json();
     const link = document.createElement("a");
