@@ -10,7 +10,7 @@ Voir [AGENTS.md](AGENTS.md) pour les règles, la stack, la structure et les conv
 
 | Module | Rôle | État |
 |---|---|---|
-| A – `ingestion/` | Flux XML DILA → `fiches.jsonl` normalisé | ✅ fait (J3) |
+| A – `ingestion/` | Flux XML DILA → `fiches.jsonl` normalisé | ✅ fait (J3) ; mise à jour quotidienne automatique `maj/` (J21) |
 | B – `index/` | Découpage, embeddings `mistral-embed`, recherche hybride | ✅ base Neon (J4), découpage + embeddings (J5), recherche hybride (J6) |
 | C – `agent/` | Orchestration Mistral, format de réponse, citations | 🟡 première réponse sourcée (J11), citations vérifiées et mode aidant (J12), clarification et conversation (J13), orientation (J15), prompt C8 (J20) |
 | D – `tools/` | Outil Annuaire de l'administration | ✅ guichet compétent par commune, bloc « Où aller » (J14), France Services quand l'agent oriente (J15) |

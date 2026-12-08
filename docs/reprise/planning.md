@@ -1,4 +1,4 @@
-# Planning du palier 1 (état au 08/12/2026, fin de J20, spec J21 écrite)
+# Planning du palier 1 (état au 08/12/2026, fin de J21)
 
 Rythme : séances de 3 h, du lundi au vendredi, créneau par défaut 9 h 30 – 12 h 30. Le planning a été avancé plusieurs fois (le travail va plus vite que prévu) : J1 à J7 ont été faits du 30/11 au 02/12.
 Agenda Google : événements titrés « [Agent admin] Jn – … » dans le calendrier lacsaplavud@gmail.com (identifiants en bas de page).
@@ -25,7 +25,7 @@ Agenda Google : événements titrés « [Agent admin] Jn – … » dans le cale
 | J18 | 08/12 | ✅ fait | PWA : écran 3 « Agir » (checklist à cocher, Appeler · Itinéraire), « Envoyer à quelqu'un » (Web Share API), PDF (impression du navigateur) | 8/8 essais sur Android, Lighthouse 100 |
 | J19 | 08/12 | ✅ fait | PWA : manifeste et icônes, service worker, hors-ligne, historique local (10 réponses, 30 jours, effaçable), mention IA | Appli installée, 8/8 essais (mode avion), Lighthouse 100 |
 | J20 | 08/12 | ✅ fait | Boutons de retour (« Utile ? », « Signaler une erreur », table Neon `retours` sans donnée personnelle), rattrapage (bouton 🗑, prompt C8 : 96 %), revue de code (`docs/revue-J20.md`), test vieux Android 4G ; Voxtral reporté au J28 | Retours enregistrés, 6/6 essais, 4G lente + CPU 4x : 1,6 s, Lighthouse Performance 93 |
-| J21 | mar. 08/12 | à faire (spec écrite : docs/spec-J21.md) | Mise à jour quotidienne des fiches, alerte si score baisse, surveiller taille Neon (halfvec si besoin) | MAJ automatique |
+| J21 | 08/12 | ✅ fait | Mise à jour quotidienne des fiches (`python -m agent_admin.maj`, tâche planifiée Windows), alerte si le score baisse (fenêtre Windows), taille Neon (pas de halfvec sous 700 Mo) | MAJ automatique : fiches du 08/12, 95,6 % top 5, 96 % e2e, 8/8 points |
 | J22 | ven. 11/12 | à faire | Jeu de test vers 200 questions (1/2) | 125 questions |
 | J23 | sam. 12/12 | à faire | Jeu de test 200 questions (2/2) + score | ≥ 90 % bonne fiche citée |
 | J24 | dim. 13/12 | à faire | Mentions légales (licence DILA), CGU, RGAA, question usage commercial DILA | Pages légales |

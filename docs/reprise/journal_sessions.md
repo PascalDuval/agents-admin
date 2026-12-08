@@ -381,3 +381,44 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
      LCP 0,15 s, CLS 0 ; Lighthouse Performance 93 et Accessibilité 100 (mobile, navigation privée ; mesures locales en plus
      ci-dessus). Pas de vieux téléphone Android disponible.
 - Coût de la séance ≈ 0,29 $ (évaluation C8 0,27 $, 2 questions CLI et 2 questions sur la vraie appli ≈ 0,02 $).
+
+## J21 – 08/12 – Mise à jour quotidienne des fiches, alerte, taille Neon
+
+- Spec `docs/spec-J21.md` commitée en premier (avec `planning.md` et `REPRISE.md`).
+- Code : module `src/agent_admin/maj/` (`changes.py` différences, redirections, fiches futures, effets sur le jeu de
+  test ; `quality.py` seuils ; `report.py` rapport, `historique.csv`, état ; `pipeline.py` déroulé avec services
+  injectables ; `services.py` base, Mistral, téléchargement ; `__main__.py` : `--dry-run`, `--zip`, `--force`,
+  `--e2e`, `--sans-eval`, `--plafond`, `--taille`). `MAJ_PLAFOND_DOLLARS` (0,30 $) dans `config.py`. Téléchargement
+  par `truststore` (certificats de Windows). `/api/health?complet=1` : `fiches_du`, `maj`. Script
+  `scripts/maj_quotidienne.ps1` (UTF-8 avec BOM, journal `data/maj/derniere_execution.log`, fenêtre seulement si
+  code ≠ 0 ; `-E2e`, `-Zip`, `-DryRun`). `docs/mise-à-jour.md` réécrite et versionnée.
+- Défauts trouvés pendant les mesures, corrigés avec test :
+  1. `PermissionError : Accès refusé 'data\maj\travail'` : sous OneDrive, Windows refuse de supprimer un dossier
+     en cours de synchronisation (le passage s'est arrêté proprement, code 1, base inchangée). Plus aucun dossier
+     supprimé ni renommé : fichiers écrasés en place, ancienne version copiée dans `data/processed.prec/`.
+  2. `--e2e` le dimanche n'aurait jamais tourné (archive identique le week-end → « Rien de nouveau ») : l'évaluation
+     tourne maintenant même sans nouvelle archive.
+  3. Un deuxième passage le même jour écrasait le rapport du jour (celui de la première mise à jour a été perdu ;
+     chiffres gardés dans `historique.csv` et le rapport de recherche) : rapports `-2`, `-3`… désormais.
+- Mesures (§ 6), 8/8 conformes :
+  1. `--dry-run`, premier vrai téléchargement (≈ 24 Mo, 33 s) : 2 911 fiches, 1 nouvelle (F39940), 248 modifiées
+     (113 avec une nouvelle date, les autres : liens de téléservices, formulaires, références), 0 disparue, 0 datée
+     dans le futur ; coût estimé 0,0305 $.
+  2. Première vraie mise à jour : 31 morceaux créés, 715 modifiés, 7 supprimés, 746 vectorisés ; 0,0305 $
+     d'embeddings (= estimation) ; `index stats` : 2 911 fiches, 25 430 morceaux, 0 sans embedding.
+  3. Recherche : **95,6 %** en top 5 (comme au J10) ; `data/maj/reference.json` créée. Le contrôle coûte 0,012 $
+     (reclassement Mistral Small), pas 0,005 $.
+  4. `--e2e` : **96 %** de bout en bout, hors périmètre 5/5 (0,25 $).
+  5. La DILA a republié l'archive l'après-midi (1 fiche modifiée) : petite mise à jour (0,012 $, 95,6 % stable) ;
+     relance aussitôt : « Rien de nouveau », 0 $, code 0.
+  6. Archive d'essai sans F21089 (attendue par Q005), `-DryRun` : fenêtre « Mes démarches : mise à jour à regarder »
+     avec « ⚠️ À regarder : Q005 attend la fiche F21089, qui n'existe plus… », accents corrects (capture
+     `docs/captures/J21/`), base inchangée.
+  7. Tâches « Mes démarches – mise à jour des fiches » (7 h) et « … – évaluation du dimanche » (7 h 30, `-E2e`) créées
+     par Pascal, `State : Ready` ; « Exécuter » : 0x0, journal écrit, accents corrects, pas de fenêtre.
+  8. Taille Neon 440,6 → 451,8 Mo (+ 11 Mo : anciennes versions des morceaux) ; autovacuum passé juste après
+     (36 lignes mortes) : place réutilisée, pas rendue. `halfvec` : gain estimé ≈ 150 Mo (vecteurs 99 Mo, index
+     HNSW 206 Mo) → **pas de migration sous 700 Mo**. `/api/health?complet=1` : `fiches_du` 08/12/2026, `maj` ok.
+- Tests : pytest vert (527 réussis, 2 ignorés ; 43 nouveaux).
+- Coût de la séance ≈ 0,33 $ (embeddings 0,031 $, contrôles de recherche 2 × 0,012 $, e2e 0,254 $).
+

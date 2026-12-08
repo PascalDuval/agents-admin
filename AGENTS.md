@@ -17,7 +17,7 @@ Agent conversationnel qui répond aux questions des particuliers sur les démarc
   - Connexion via `DATABASE_URL` dans `.env` (jamais commitée, jamais affichée en entier : utiliser `db.masked_url()`)
   - Accès Python : `psycopg` (v3) + `pgvector`, via `src/agent_admin/db.py`
   - Schéma : `src/agent_admin/index/schema.sql`
-  - Taille actuelle : 429 Mo après le build complet (J5), pour une limite de 1 Go (offre gratuite) ; passage éventuel à `halfvec` à décider à J21
+  - Taille actuelle : 452 Mo (J21, fiches du 08/12/2026), pour une limite de 1 Go (offre gratuite) ; `halfvec` : pas de migration sous 700 Mo (décision J21, gain estimé ≈ 150 Mo)
 - IA : API Mistral via le SDK Python officiel `mistralai`
   - Génération des réponses : Mistral Medium (alias `mistral-medium-latest`, sans réflexion ; décision J11, `config.MODEL_ANSWER`) ; Mistral Large en réserve
   - Tâches simples (reformulation, classement hors périmètre) : Mistral Small (alias `mistral-small-latest`)
@@ -40,6 +40,7 @@ src/agent_admin/
   index/       # module B : découpage, embeddings mistral-embed, recherche hybride
   agent/       # module C : orchestration Mistral, format de réponse, citations
   tools/       # module D : outil Annuaire de l'administration
+  maj/         # mise à jour quotidienne des fiches (J21) : téléchargement, base, contrôle, alerte
   web/         # module E : API FastAPI
     static/    # PWA : index.html, app.js, app.css, conditions.html (J17-J18), manifest.webmanifest, sw.js, icons/ (J19)
 evals/         # module F : jeu de questions (questions.jsonl) + scripts d'évaluation
@@ -112,6 +113,8 @@ uv sync                                       # installer les dépendances
 uv run pytest                                 # lancer les tests (intégration ignorée sans DATABASE_URL)
 uv run pytest -m integration                  # seulement les tests sur la vraie base
 uv run python -m agent_admin.ingestion        # flux DILA -> data/processed/fiches.jsonl
+uv run python -m agent_admin.maj              # mise à jour quotidienne (télécharge, base, contrôle ; --dry-run gratuit, --e2e)
+uv run python -m agent_admin.maj --taille     # taille Neon et gain estimé de halfvec
 uv run python -m agent_admin.index init       # créer le schéma (relançable sans erreur)
 uv run python -m agent_admin.index load-fiches  # charger les fiches en base (sans morceaux)
 uv run python -m agent_admin.index build --dry-run  # découpage + coût estimé, sans API ni base
@@ -153,6 +156,21 @@ Accents dans le terminal : chaque ligne de commande appelle `console.use_utf8_ou
 - Contexte : fiches n° 1 et 2 développées ; fiche « Comment faire si » lue dans l'ordre des étapes.
 - Évaluation de référence de l'agent : `evals e2e --no-cache` (50 questions) ; stabilité de la recherche :
   `evals retrieval --repetitions 3`. Graine fixe `config.RANDOM_SEED` sur Mistral Small.
+
+## Mise à jour des fiches (J21) : règles en place
+
+- Une commande, `python -m agent_admin.maj` (`src/agent_admin/maj/`), réutilise ingestion et `index build`
+  incrémental ; services extérieurs injectables (`Services`) : les tests n'appellent ni réseau, ni base, ni Mistral.
+- **Plafond de coût** (`MAJ_PLAFOND_DOLLARS`, 0,30 $) : arrêt **avant** tout embedding au-delà ; `--force` seulement
+  à la main. `--dry-run` ne touche pas à la base et ne paie rien.
+- **Jamais de base cassée** : contrôles de l'archive avant d'écrire (illisibles < 1 %, ± 10 % de fiches) ;
+  l'archive n'est notée traitée (`data/maj/etat.json`) qu'une fois la base à jour ; aucun dossier supprimé ni renommé
+  (OneDrive) ; ancienne version dans `data/processed.prec/`.
+- **Le jeu de test n'est jamais modifié automatiquement** : fiche attendue disparue → alerte, correction à la main.
+- Alertes (code 2, fenêtre Windows via `scripts/maj_quotidienne.ps1`) : top 5 en baisse de plus de 2 points
+  (`data/maj/reference.json`), bout en bout < 92 % ou hors périmètre ≠ 5/5 (`--e2e`), Neon ≥ 850 Mo
+  (avertissement à 700 Mo). Erreur technique : code 1. Rapports dans `data/maj/` (jamais écrasés).
+- Message d'erreur sans chaîne de connexion (`safe_error`) ; `/api/health?complet=1` : `fiches_du`, `maj`.
 
 ## Outil Annuaire (module D) : règles en place
 

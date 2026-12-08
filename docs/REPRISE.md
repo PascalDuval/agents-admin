@@ -2,7 +2,7 @@
 
 Point d'entrée pour reprendre le projet « Agent administratif » (palier 1) dans une nouvelle conversation Claude,
 sous un **nouveau compte Anthropic** ou avec un autre assistant. Ce fichier se suffit à lui-même : rien d'utile ne
-reste dans l'ancien compte. État au **08/12/2026, fin de J20**. Prochaine séance : **J21** (ven. 11/12).
+reste dans l'ancien compte. État au **08/12/2026, fin de J21**. Prochaine séance : **J22** (ven. 11/12).
 
 ## 1. Le projet en 5 lignes
 
@@ -12,7 +12,7 @@ numérique et leurs aidants. Palier 1 = MVP « l'agent qui répond » : PWA mobi
 conservée, IA 100 % Mistral. Porteur : Pascal, solo, 3 h par jour, Windows, VS Code + Claude Code. Budget : aucune
 dépense hors crédits Mistral (pay-as-you-go, plafond 11 €/mois).
 
-## 2. Démarrer la prochaine séance (J21) sans heurt
+## 2. Démarrer la prochaine séance (J22) sans heurt
 
 ### 2.1 Changement de compte Claude
 1. Dans VS Code, extension Claude Code : se déconnecter, puis se connecter avec le nouveau compte. Le code, `.env`,
@@ -20,24 +20,26 @@ dépense hors crédits Mistral (pay-as-you-go, plafond 11 €/mois).
 2. La mémoire locale de Claude Code (`C:\Users\karap\.claude\projects\…\memory\`) reste sur le PC, mais **elle n'est
    pas indispensable** : son contenu est recopié au § 7 ci-dessous.
 3. Dans claude.ai (pilotage, rédaction des specs) : créer un projet, y déposer ce fichier, `docs/specifications.md`,
-   `docs/reprise/*.md`, `AGENTS.md` et les dernières specs (`docs/spec-J18.md` à `docs/spec-J20.md` comme modèles).
+   `docs/reprise/*.md`, `AGENTS.md` et les dernières specs (`docs/spec-J19.md` à `docs/spec-J21.md` comme modèles).
    Reconnecter Google Agenda si l'on veut tenir le planning à jour.
 
 ### 2.2 Vérifier que tout marche (2 minutes, gratuit)
 ```
 git pull
 uv sync
-uv run pytest                                  # attendu : 484 réussis, 2 ignorés
+uv run pytest                                  # attendu : 527 réussis, 2 ignorés
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple, sans Mistral : http://127.0.0.1:8000
 ```
 
-### 2.3 Spec J21 écrite (08/12) : `docs/spec-J21.md`
-Les specs sont écrites par Claude (claude.ai) puis données à Claude Code, sur le modèle de `docs/spec-J20.md`.
-**J21 = mise à jour quotidienne des fiches, alerte si le score baisse, surveiller la taille Neon (`halfvec` si
-besoin)** – voir `docs/reprise/planning.md`.
-Points d'entrée pour le J21 : ingestion `agent_admin.ingestion` (flux DILA), `index build` est incrémental ;
-référence de l'agent : `evals e2e --no-cache` = **96 %** avec C8 (J20) ; taille Neon 429 Mo + table `retours`
-(quelques Ko). Les avis des usagers se lisent avec `uv run python -m agent_admin.web.retours`.
+### 2.3 Spec J22 à écrire : `docs/spec-J22.md`
+Les specs sont écrites par Claude (claude.ai) puis données à Claude Code, sur le modèle de `docs/spec-J21.md`.
+**J22 = jeu de test vers 200 questions (1/2) : 125 questions** – voir `docs/reprise/planning.md`.
+Points d'entrée pour le J22 : `evals/questions.jsonl` (50 questions, **ne jamais le modifier sans demande
+explicite** : la spec J22 doit le demander) ; `uv run python -m agent_admin.evals check` valide le jeu ;
+conventions d'annotation dans `docs/reprise/conventions.md`. Les fiches sont maintenant celles du **08/12/2026**
+(mise à jour quotidienne en place, J21) : vérifier les fiches attendues sur cette version. Référence de recherche
+`data/maj/reference.json` (95,6 %) : à recréer (la supprimer) quand le jeu de test change, sinon la comparaison n'a
+plus de sens. Les avis des usagers se lisent avec `uv run python -m agent_admin.web.retours`.
 Points reportés à la mise en ligne (J25) : voir `docs/revue-J20.md` (IP derrière un proxy, durée de conservation
 des retours).
 
@@ -46,10 +48,10 @@ des retours).
   > Je reprends un projet en cours. Lis docs/REPRISE.md, puis docs/reprise/planning.md et
   > docs/reprise/journal_sessions.md. Tu me guides pas à pas (je travaille seul, 3 h par jour, sous Windows, avec
   > Claude Code dans VS Code) et tu écris les specs de séance que je donne à Claude Code, sur le modèle de
-  > docs/spec-J20.md. Contraintes : IA uniquement Mistral, aucune dépense, jamais de secret dans les fichiers ou la
-  > conversation. On en est au J21 : écris docs/spec-J21.md.
+  > docs/spec-J21.md. Contraintes : IA uniquement Mistral, aucune dépense, jamais de secret dans les fichiers ou la
+  > conversation. On en est au J22 : écris docs/spec-J22.md.
 - **À Claude Code (VS Code)**, une fois la spec déposée :
-  > Lis AGENTS.md, docs/REPRISE.md et docs/spec-J21.md, puis fais le J21. Commite d'abord la spec avec planning.md et REPRISE.md.
+  > Lis AGENTS.md, docs/REPRISE.md et docs/spec-J22.md, puis fais le J22. Commite d'abord la spec avec planning.md et REPRISE.md.
 
 ## 3. Où est quoi
 
@@ -62,31 +64,33 @@ des retours).
 | `docs/reprise/journal_sessions.md` | Historique détaillé séance par séance : décisions, erreurs, mesures, coûts, points ouverts. |
 | `docs/reprise/conventions.md` | Annotation du jeu de test et comportements attendus de l'agent. |
 | `docs/reprise/maquette_pwa.md` | Les 3 écrans de la PWA. |
-| `docs/spec-*.md` | Specs des modules et des séances (J18, J19, J20 = format le plus récent). |
+| `docs/spec-*.md` | Specs des modules et des séances (J19, J20, J21 = format le plus récent). |
+| `docs/mise-à-jour.md` | Mise à jour des fiches : rythme observé, coûts, taille Neon, décision `halfvec`. |
 | `docs/revue-J20.md` | Revue de code avant la mise en ligne : corrigé, vérifié, reporté au J25. |
 | `docs/orientation.md` | Règles d'orientation (interlocuteurs humains, urgences). |
 | `docs/donnees.md` | Flux DILA v3.5 et champs des API Annuaire. |
-| `docs/captures/J17/` à `docs/captures/J20/` | Captures des essais sur Android. |
+| `docs/captures/J17/` à `docs/captures/J21/` | Captures des essais sur Android. |
 | `evals/questions.jsonl` | Jeu de référence : 50 questions (Q001-Q050). **Ne jamais le modifier sans demande explicite.** |
 | `evals/rapports/` | Rapports de mesure ; `evals/relecture_J11.md` : bilan et points ouverts de l'agent. |
 | `tests/fixtures/web/` | 7 vraies réponses JSON de l'API (pour la démo et les tests de l'interface). |
 
-## 4. Avancement (fin de J20)
+## 4. Avancement (fin de J21)
 
 | Module | État |
 |---|---|
-| A – ingestion | ✅ 2 910 fiches, 0 erreur |
-| B – index | ✅ Neon + pgvector (429 Mo / 1 Go), 25 406 morceaux, recherche hybride + reformulation + reclassement Mistral Small : 95,6 % en top 5 |
+| A – ingestion | ✅ 2 911 fiches (archive du 08/12/2026), 0 erreur ; **mise à jour quotidienne** (`python -m agent_admin.maj`, tâche planifiée Windows à 7 h, `--e2e` le dimanche) |
+| B – index | ✅ Neon + pgvector (452 Mo / 1 Go), 25 430 morceaux, recherche hybride + reformulation + reclassement Mistral Small : 95,6 % en top 5 |
 | C – agent | ✅ réponse sourcée (Mistral Medium), chiffres vérifiés contre la fiche, mode aidant, clarification, conversation, orientation, urgences ; prompt C8 (J20 : « son département » en mode aidant, réponse courte cohérente avec les étapes) |
 | D – Annuaire | ✅ guichet compétent (adresse, horaires, téléphone), cache 7 j |
-| F – évaluation | ✅ 96 % de bout en bout sur 50 questions avec C8 (94 % avec C7), hors périmètre 5/5, aidant 12/12 |
-| E – API web | ✅ FastAPI : `/api/chat` (flux SSE), `/api/health`, `DELETE /api/session/{id}`, `/api/retour` (J20, table Neon `retours` sans donnée personnelle) ; sessions en mémoire ; 10/min, 100/jour ; budget du jour |
+| F – évaluation | ✅ 96 % de bout en bout sur 50 questions avec C8 (94 % avec C7), hors périmètre 5/5, aidant 12/12 ; inchangé sur les fiches du 08/12 (J21) |
+| E – API web | ✅ FastAPI : `/api/chat` (flux SSE), `/api/health` (`fiches_du`, `maj` depuis le J21), `DELETE /api/session/{id}`, `/api/retour` (J20, table Neon `retours` sans donnée personnelle) ; sessions en mémoire ; 10/min, 100/jour ; budget du jour |
 | E – PWA | 🟡 J17 fait : écrans accueil et réponse, voix, aidant ; 8/8 essais sur Android, Lighthouse 100. J18 fait : écran 3 checklist, partage (SMS, WhatsApp), PDF ; 8/8 essais sur Android, Lighthouse 100. J19 fait : appli installée sur le Honor, hors-ligne (mode avion), historique local effaçable ; 8/8 essais, Lighthouse 100. J20 fait : « Utile ? Oui / Non », « Signaler une erreur », bouton 🗑, revue de code ; 6/6 essais, 4G lente + CPU 4x : 1,6 s, Lighthouse Performance 93 et Accessibilité 100. **Reste : J25 mise en ligne HTTPS** |
 
 ## 5. Commandes utiles
 
 ```
 uv run python -m agent_admin.web.demo                       # démo gratuite (exemples JSON)
+uv run python -m agent_admin.maj                            # mise à jour des fiches (≈ 0,02 $ ; --dry-run gratuit)
 uv run uvicorn agent_admin.web.app:app                      # vraie appli (payant à chaque question)
 uv run python -m agent_admin.agent "question"               # agent en ligne de commande
 uv run python -m agent_admin.web.retours                    # avis et signalements des usagers (--depuis JJ/MM/AAAA)
@@ -121,7 +125,7 @@ par le Wi-Fi de la maison (détails dans le README, « Essai sur un téléphone 
 |---|---|---|
 | GitHub | Dépôt synchronisé avec `C:\Users\karap\OneDrive\Bureau\Projets\IA-admin\depot` | Indépendant d'Anthropic |
 | Mistral | `MISTRAL_API_KEY` | Pay-as-you-go, plafond 11 €/mois, opt-out entraînement |
-| Neon | `DATABASE_URL` (pooler, Francfort) | Gratuit, 1 Go ; 429 Mo |
+| Neon | `DATABASE_URL` (pooler, Francfort) | Gratuit, 1 Go ; 452 Mo |
 | Google Agenda (lacsaplavud@gmail.com) | Événements « [Agent admin] Jn » | Identifiants en bas de `docs/reprise/planning.md` |
 | Anthropic / Claude | Pilotage (claude.ai) + Claude Code | Changement de compte : se reconnecter dans l'extension, rien d'autre |
 
@@ -146,12 +150,16 @@ Environnement Python hors OneDrive : variable utilisateur Windows `UV_PROJECT_EN
 
 ## 8. Choses en suspens
 
-**À faire par Pascal (après l'essai du J20)**
+**À faire par Pascal**
 - [ ] Retirer la règle du pare-feu (§ 5, étape 5), remettre l'option `chrome://flags` sur Disabled et rallumer les
       données mobiles du téléphone. Désinstaller l'appli « Mes démarches » du téléphone n'est pas nécessaire.
 - [ ] Désactiver le débogage USB / les options pour les développeurs du Honor (facultatif).
 - [ ] Vérifier que le mot de passe Neon a bien été réinitialisé (il avait été exposé dans une conversation).
 - [ ] Contacter des testeurs (France Services, associations, aidants) avant les fêtes.
+- [ ] Laisser le PC allumé ou s'y connecter le matin : la mise à jour tourne à 7 h (ou dès l'ouverture de la
+      session). Une fenêtre « Mes démarches : mise à jour à regarder » = lire `data\maj\` (rapport du jour).
+- [ ] Au J25 : supprimer les deux tâches planifiées (`Unregister-ScheduledTask -TaskName "Mes démarches – *"
+      -Confirm:$false`) quand l'hébergeur prend le relais.
 
 **Points ouverts de l'agent (texte des réponses, pas l'interface)**
 - Corrigés au J20 (C8) : « son département » en mode aidant ; passeport perdu (F21246 a deux cas : tout de suite
@@ -161,7 +169,9 @@ Environnement Python hors OneDrive : variable utilisateur Windows `UV_PROJECT_EN
 - Stabilité de la recherche non atteinte (2 questions instables) ; bilan dans `evals/relecture_J11.md`.
 
 **Décisions reportées**
-- Taille Neon : passage éventuel à `halfvec(1024)` décidé au **J21**, pas avant (429 Mo / 1 Go).
+- Taille Neon : **décision J21 : pas de migration `halfvec`** tant que la base reste sous 700 Mo (452 Mo au
+  08/12 ; gain estimé ≈ 150 Mo). La mise à jour avertit à 700 Mo et alerte à 850 Mo ; migration alors avec une
+  spec dédiée (mesure de la recherche avant et après).
 - Captures d'écran dans le manifeste (fenêtre d'installation plus riche, facultatif) et installation en HTTPS :
   **J25** (mise en ligne).
 - Secours vocal Voxtral : reporté au **J28** (pas encore de testeur au J20), seulement si les testeurs en ont besoin.
