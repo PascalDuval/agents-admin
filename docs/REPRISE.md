@@ -31,7 +31,7 @@ uv run pytest                                  # attendu : 527 réussis, 2 ignor
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple, sans Mistral : http://127.0.0.1:8000
 ```
 
-### 2.3 Spec J22 à écrire : `docs/spec-J22.md`
+### 2.3 Spec J22 écrite (08/12, pour le ven. 11/12) : `docs/spec-J22.md`
 Les specs sont écrites par Claude (claude.ai) puis données à Claude Code, sur le modèle de `docs/spec-J21.md`.
 **J22 = jeu de test vers 200 questions (1/2) : 125 questions** – voir `docs/reprise/planning.md`.
 Points d'entrée pour le J22 : `evals/questions.jsonl` (50 questions, **ne jamais le modifier sans demande
