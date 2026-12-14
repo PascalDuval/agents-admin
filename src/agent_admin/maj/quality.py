@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 TOP5_MAX_DROP = 2.0  # points de pourcentage
-E2E_MIN = 92.0  # % de bout en bout
+E2E_MIN = 88.0  # % de bout en bout (J21 : 92 % sur 50 questions ; J23 : 88 % sur 122, décision de Pascal)
 SIZE_WARNING_MB = 700.0
 SIZE_ALERT_MB = 850.0
 NEON_LIMIT_MB = 1024.0
@@ -30,7 +30,7 @@ def reference_mismatch(questions: int, reference_questions: int | None) -> str |
 
 
 def e2e_alerts(summary: dict[str, Any]) -> list[str]:
-    """Alertes de l'évaluation de bout en bout : score sous 92 %, hors périmètre pas à 5/5."""
+    """Alertes de l'évaluation de bout en bout : score sous E2E_MIN (88 %), hors périmètre incomplet."""
     alerts = []
     score = float(summary.get("score_e2e", 0.0))
     if score < E2E_MIN:

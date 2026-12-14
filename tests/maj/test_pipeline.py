@@ -130,7 +130,7 @@ def test_weekly_e2e_runs_even_when_nothing_is_new(paths):
     assert "Mise à jour faite" in (paths.maj_dir / "2026-12-08.md").read_text(encoding="utf-8")  # pas écrasé
     report = (paths.maj_dir / "2026-12-08-2.md").read_text(encoding="utf-8")
     assert "Rien de nouveau" in report and "Bout en bout : 96,0 %, hors périmètre 5/5" in report
-    low = Fake(e2e_score=90.0)
+    low = Fake(e2e_score=87.0)
     assert run(paths, Options(zip_path=paths.raw_dir / "fiches_particuliers_20261130.zip", e2e=True),
                low.services()).code == 2
 
@@ -221,10 +221,10 @@ def test_size_thresholds(paths, size, code, warnings):
 
 
 def test_e2e_option(paths):
-    fake = Fake(e2e_score=90.0)
+    fake = Fake(e2e_score=87.0)
     archive = make_archive(paths.raw_dir / "fiches_particuliers_20261130.zip", J0)
     result = run(paths, Options(zip_path=archive, e2e=True), fake.services())
-    assert "e2e" in fake.calls and result.e2e == 90.0 and result.code == 2
+    assert "e2e" in fake.calls and result.e2e == 87.0 and result.code == 2
     assert result.hors_perimetre == "5/5" and abs(result.cout_reel - 0.2553) < 1e-9
 
 

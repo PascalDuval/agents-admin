@@ -36,8 +36,8 @@ uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple, s
 J23 fait (`evals/relecture_J23.md`) : **90,2 % de bout en bout sur 122 questions** (départ 88,5 %), J7-J8 96 %,
 hors périmètre 13/13, 0 chiffre sans source ; reformulation **R3** (recherche 95,4 à 97,2 % en top 5) ; bandeau
 « urgence médicale » (15 / 112) et « envie d'en finir » (3114). Référence de la MAJ : **94,5 %** (R3, 14/12).
-**À décider par Pascal** : seuil d'alerte du bout en bout de la MAJ (`maj/quality.py`, `E2E_MIN = 92`, fixé sur
-50 questions) : sur 122 questions, le `--e2e` du dimanche alertera ; proposition 88 %.
+Seuil d'alerte du bout en bout de la MAJ (`maj/quality.py`, `E2E_MIN`) abaissé de 92 à **88 %** (décision de
+Pascal, 14/12 ; 92 % avait été fixé sur 50 questions).
 **Marge (18-22/12)** : Pascal relit `evals/questions_candidates_J23.md` (78 candidates Q123-Q200, 21 « À vérifier »
 en tête, colonne « Pascal » : OK / supprimer), puis courte séance de rattrapage : ajout au JSONL (lot `J23` à
 déclarer dans `evals/dataset.LOTS`), `evals check`, mesure sur 200 questions, `maj --nouvelle-reference`.

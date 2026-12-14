@@ -516,7 +516,7 @@ Déroulé (`src/agent_admin/maj/`) :
    jeu de test change, pas de comparaison mais l'alerte « jeu de test modifié : recréez la référence » ; la recréer
    avec `uv run python -m agent_admin.maj --nouvelle-reference` (≈ 0,03 $, base non touchée, ancienne référence
    gardée dans `reference.prec.json`). Bruit observé : ± 1 point (le reclassement n'est pas en cache).
-7. `--e2e` (≈ 0,60 $ sur 122 questions) : alerte sous 92 % (seuil du J21 sur 50 questions ; 90,2 % sur 122 au J23 : seuil à revoir, voir `evals/relecture_J23.md`) ou si le hors périmètre n'est plus complet (13/13) ; tourne aussi quand l'archive n'a pas changé
+7. `--e2e` (≈ 0,60 $ sur 122 questions) : alerte sous **88 %** (`maj/quality.E2E_MIN` ; 92 % au J21 sur 50 questions, abaissé au J23 par Pascal : 88,5 à 90,2 % mesurés sur 122) ou si le hors périmètre n'est plus complet (13/13) ; tourne aussi quand l'archive n'a pas changé
    (le dimanche, la DILA ne publie pas).
 8. Taille Neon : avertissement à 700 Mo, alerte à 850 Mo (limite gratuite : 1 Go).
 9. Ménage : les 3 dernières archives datées sont gardées dans `data/raw/`.

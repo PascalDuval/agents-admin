@@ -180,7 +180,7 @@ Accents dans le terminal : chaque ligne de commande appelle `console.use_utf8_ou
   (OneDrive) ; ancienne version dans `data/processed.prec/`.
 - **Le jeu de test n'est jamais modifié automatiquement** : fiche attendue disparue → alerte, correction à la main.
 - Alertes (code 2, fenêtre Windows via `scripts/maj_quotidienne.ps1`) : top 5 en baisse de plus de 2 points
-  (`data/maj/reference.json`), bout en bout < 92 % ou hors périmètre incomplet (`--e2e`), Neon ≥ 850 Mo
+  (`data/maj/reference.json`), bout en bout < 88 % (J23, 122 questions) ou hors périmètre incomplet (`--e2e`), Neon ≥ 850 Mo
   (avertissement à 700 Mo). Erreur technique : code 1. Rapports dans `data/maj/` (jamais écrasés).
 - **Référence liée au jeu de test** (J22) : `reference.json` stocke le nombre de questions ; s'il change, aucune
   comparaison (alerte « jeu de test modifié : recréez la référence ») ; la recréer avec `maj --nouvelle-reference`

@@ -480,8 +480,8 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
   6 clarifications (4,9 %) ; 1 chiffre « sans source » = faux positif corrigé ; 0,62 $. Gagnées : Q051, Q052, Q054,
   Q057, Q066, Q117 ; perdues : Q002, Q089, Q092, Q097. Bilan dans `evals/relecture_J23.md`.
 - Référence de la MAJ recréée (R3) : **94,5 %** sur 122 questions (0,039 $).
-- **Seuil d'alerte `E2E_MIN = 92`** (J21, 50 questions) : sur 122 questions le bout en bout fait 88,5 à 90,2 %,
-  donc le `--e2e` du dimanche alertera ; proposition 88 %, à décider par Pascal.
+- **Seuil d'alerte `E2E_MIN`** (J21 : 92 % sur 50 questions) : sur 122 questions le bout en bout fait 88,5 à
+  90,2 %, le `--e2e` du dimanche aurait alerté chaque semaine ; **abaissé à 88 %** (accord de Pascal), tests à jour.
 - 78 candidates Q123-Q200 dans `evals/questions_candidates_J23.md` (40 normal dont 15 orales, 18 aidant,
   12 fautes, 8 hors périmètre dont 6 urgences ; 70 fiches jamais attendues ; 21 lignes « À vérifier » en tête).
   Rien ajouté au JSONL : relecture de Pascal pendant la marge.

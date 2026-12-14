@@ -285,7 +285,7 @@ def new_reference(paths: Paths, services: Services) -> dict[str, Any]:
 
 
 def _e2e(paths: Paths, services: Services, result: MajResult) -> None:
-    """Évaluation de bout en bout : alerte sous 92 % ou si le hors périmètre n'est pas complet."""
+    """Évaluation de bout en bout : alerte sous E2E_MIN (88 %) ou si le hors périmètre n'est pas complet."""
     services.log("Évaluation de bout en bout (jeu de test complet, ≈ 0,60 $ pour 125 questions)…")
     summary = services.e2e(paths.reports_dir)
     result.e2e = float(summary.get("score_e2e", 0.0))

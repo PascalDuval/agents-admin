@@ -91,6 +91,6 @@ lot figé : cela aurait réglé le prompt sur le jeu de test).
 3. Expressions d'urgence relevées dans les candidates J23 (« a avalé » un produit, « ne répond plus », « se jeter
    par la fenêtre », enfance en danger 119) : à décider avec Pascal, avec tests de faux positifs.
 4. **Seuil d'alerte de la MAJ** (`maj/quality.py`, `E2E_MIN = 92`) : fixé au J21 sur 50 questions. Sur 122
-   questions, le bout en bout fait 88,5 à 90,2 % : le `--e2e` du dimanche **alertera à chaque fois**. Proposition :
-   passer à 88 % (critère du planning 90 % moins la variation observée d'une mesure à l'autre, ≈ 2 points). Décision
-   de Pascal, pas encore faite.
+   questions, le bout en bout fait 88,5 à 90,2 % : le `--e2e` du dimanche aurait alerté à chaque fois. **Décision de
+   Pascal (14/12) : seuil abaissé à 88 %** (critère du planning 90 % moins la variation observée d'une mesure à
+   l'autre, ≈ 2 points) ; fait, tests à jour.

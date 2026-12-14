@@ -84,7 +84,10 @@ def test_retrieval_alert_after_a_drop_of_more_than_2_points():
 
 def test_e2e_alerts():
     assert quality.e2e_alerts({"score_e2e": 96.0, "orientation_succes_auto": 5, "orientation_n": 5}) == []
-    assert len(quality.e2e_alerts({"score_e2e": 90.0, "orientation_succes_auto": 4, "orientation_n": 5})) == 2
+    assert len(quality.e2e_alerts({"score_e2e": 87.5, "orientation_succes_auto": 4, "orientation_n": 5})) == 2
+    # J23 : seuil 88 % sur 122 questions (90,2 % mesuré : pas d'alerte)
+    assert quality.E2E_MIN == 88.0
+    assert quality.e2e_alerts({"score_e2e": 90.2, "orientation_succes_auto": 13, "orientation_n": 13}) == []
 
 
 @pytest.mark.parametrize("size, level", [(430, "ok"), (700, "avertissement"), (849.9, "avertissement"),
