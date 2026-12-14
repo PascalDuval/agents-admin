@@ -41,7 +41,8 @@ brouillon du courriel à la DILA (`docs/courriel-DILA-J24.md`, **à envoyer par 
 **À compléter au J25** : 10 emplacements `[À COMPLÉTER : …]` (éditeur, directeur de publication, adresse e-mail
 dédiée, hébergeur, durée des journaux, conservation chez Mistral, refus de l'entraînement revérifié, base légale) ;
 le serveur refuse de démarrer avec `ENV=production` tant qu'il en reste. Liste : `docs/legal-J24.md` § 3.
-**À vérifier par Pascal** (`docs/legal-J24.md` § 5) : Lighthouse et lecteur d'écran sur les 4 pages, mode avion.
+Vérifié par Pascal (14/12) : Lighthouse Accessibilité 100 sur les 4 pages, clavier, zoom 200 %, lecteur d'écran,
+hors connexion : tout OK.
 **Poids de la PWA** (décision de Pascal, 14/12) : seuls les fichiers de l'ouverture comptent dans les 100 Ko
 (≈ 80 Ko) ; chaque page légale ≤ 6 Ko.
 
@@ -180,7 +181,7 @@ Environnement Python hors OneDrive : variable utilisateur Windows `UV_PROJECT_EN
 - [ ] Vérifier que le mot de passe Neon a bien été réinitialisé (il avait été exposé dans une conversation).
 - [ ] Contacter des testeurs (France Services, associations, aidants) avant les fêtes.
 - [ ] Envoyer le courriel à la DILA (`docs/courriel-DILA-J24.md`, compléter la signature) et noter la réponse.
-- [ ] Vérifier les 4 pages légales (Lighthouse, lecteur d'écran sur le tableau, clavier, zoom 200 %, mode avion) :
+- [x] Vérifier les 4 pages légales (Lighthouse, lecteur d'écran sur le tableau, clavier, zoom 200 %, mode avion) :
       `docs/legal-J24.md` § 5.
 - [ ] Préparer pour le J25 : adresse e-mail dédiée au service, choix de l'hébergeur, revérifier le refus de
       l'entraînement dans la console Mistral, demander à Mistral la durée de conservation des données de l'API.

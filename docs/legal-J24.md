@@ -76,7 +76,11 @@ Commande pour les retrouver : `grep -n "À COMPLÉTER" src/agent_admin/web/stati
 - Service worker : 4 pages en pré-cache, `CACHE = "mes-demarches-v2"`. Poids : **99 923 octets** hors icônes
   (< 102 400) : **la marge n'était plus que de 2,5 Ko** (voir § 6, décision prise).
 
-## 5. Reste à vérifier par Pascal (PC et téléphone)
+## 5. Vérification par Pascal (PC, démo, 14/12) : ✅ tout est OK
+
+Résultat : les 6 points ci-dessous sont conformes ; **Lighthouse Accessibilité 100 sur les 4 pages** (navigation
+privée, mobile) ; clavier seul, zoom 200 %, Narrateur de Windows sur le tableau et hors connexion (case « Offline »
+du service worker) sans défaut.
 
 Avec la démo gratuite (`uv run python -m agent_admin.web.demo`, puis `http://localhost:8000`) :
 

@@ -527,9 +527,9 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
 - Service worker : `CACHE = "mes-demarches-v2"`, 4 pages en pré-cache. Poids 99 923 octets hors icônes : **marge
   2,5 Ko** (proposition dans `docs/legal-J24.md` § 6). Piège : `Path.write_text` sous Windows écrit des CRLF (poids
   gonflé, tests cassés) → écrire en octets.
-- Contrôle automatique rapide des 4 pages (titres, liens, `th scope`, identifiants) : OK. Lighthouse, lecteur
-  d'écran, clavier, zoom 200 % et mode avion sur les nouvelles pages : **à faire par Pascal** (`docs/legal-J24.md`
-  § 5).
+- Contrôle automatique rapide des 4 pages (titres, liens, `th scope`, identifiants) : OK. Vérification de Pascal
+  (démo, PC) : **Lighthouse Accessibilité 100 sur les 4 pages**, clavier, zoom 200 %, Narrateur sur le tableau, hors
+  connexion : tout OK.
 - Brouillon `docs/courriel-DILA-J24.md` (version de licence, usage commercial, mention, usage par une IA, fréquence) :
   **à envoyer par Pascal**.
 - Tests : pytest vert (598 réussis, 2 ignorés ; 29 nouveaux) ; tests JavaScript : 6 nouveaux.
