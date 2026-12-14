@@ -1,4 +1,4 @@
-# Planning du palier 1 (état au 14/12/2026, fin de J22 ; dates de J23 à J26 à recaler)
+# Planning du palier 1 (état au 14/12/2026, fin de J22, spec J23 écrite, dates recalées)
 
 Rythme : séances de 3 h, du lundi au vendredi, créneau par défaut 9 h 30 – 12 h 30. Le planning a été avancé plusieurs fois (le travail va plus vite que prévu) : J1 à J7 ont été faits du 30/11 au 02/12.
 Agenda Google : événements titrés « [Agent admin] Jn – … » dans le calendrier lacsaplavud@gmail.com (identifiants en bas de page).
@@ -27,16 +27,16 @@ Agenda Google : événements titrés « [Agent admin] Jn – … » dans le cale
 | J20 | 08/12 | ✅ fait | Boutons de retour (« Utile ? », « Signaler une erreur », table Neon `retours` sans donnée personnelle), rattrapage (bouton 🗑, prompt C8 : 96 %), revue de code (`docs/revue-J20.md`), test vieux Android 4G ; Voxtral reporté au J28 | Retours enregistrés, 6/6 essais, 4G lente + CPU 4x : 1,6 s, Lighthouse Performance 93 |
 | J21 | 08/12 | ✅ fait | Mise à jour quotidienne des fiches (`python -m agent_admin.maj`, tâche planifiée Windows), alerte si le score baisse (fenêtre Windows), taille Neon (pas de halfvec sous 700 Mo) | MAJ automatique : fiches du 08/12, 95,6 % top 5, 96 % e2e, 8/8 points |
 | J22 | 11/12 → 14/12 | ✅ fait | Jeu de test vers 200 questions (1/2) : 75 candidates préparées par Claude Code (11/12), relues par Pascal (72 OK, 3 supprimées), champ `lot`, Q001-Q050 figées, référence de la MAJ liée au nombre de questions | 122 questions ; top 5 : 95,6 % (Q001-Q050), 90,6 à 93,8 % (Q051-Q122) |
-| J23 | sam. 12/12 | à faire | Jeu de test 200 questions (2/2) + score | ≥ 90 % bonne fiche citée |
-| J24 | dim. 13/12 | à faire | Mentions légales (licence DILA), CGU, RGAA, question usage commercial DILA | Pages légales |
-| J25 | lun. 14/12 | à faire | Mise en ligne chez un hébergeur UE (Scaleway, OVH, Clever Cloud…) | URL publique de test |
-| J26 | mar. 15/12 | à faire | Recruter 10-20 testeurs (France Services, association d'aide au numérique, aidants) | Testeurs confirmés |
+| J23 | lun. 14/12 | à faire (spec écrite : docs/spec-J23.md) | Bout en bout sur 122 questions, urgence médicale, reformulation (aidants), 78 candidates Q123-Q200 relues pendant la marge | ≥ 90 % bonne fiche citée |
+| J24 | mar. 15/12 | à faire | Mentions légales (licence DILA), CGU, RGAA, question usage commercial DILA | Pages légales |
+| J25 | mer. 16/12 | à faire | Mise en ligne chez un hébergeur UE (Scaleway, OVH, Clever Cloud…) | URL publique de test |
+| J26 | jeu. 17/12 | à faire | Recruter 10-20 testeurs (France Services, association d'aide au numérique, aidants) | Testeurs confirmés |
 | J27 | lun. 04/01 | à faire | Sessions de test (1) | Notes |
 | J28 | mar. 05/01 | à faire | Sessions de test (2) + tri des retours | Corrections priorisées |
 | J29 | mer. 06/01 | à faire | Corrections prioritaires, redéploiement | Version corrigée |
 | J30 | jeu. 07/01 | à faire | Bilan et décision palier 2 | Bilan d'une page |
 
-Agenda réorganisé le 08/12 (J18 à J21 le même jour) : J21 le 08/12, puis une séance par jour, week-ends compris, de J22 à J26. Pas de séance les mer. 09/12 et jeu. 10/12. **Marge du 16/12 au 22/12** : rattrapage, ou premières sessions de test si des testeurs sont déjà disponibles (J27 avancé). Pause du 23/12 au 03/01 (fêtes : peu de testeurs disponibles) ; J27 à J30 restent du 04/01 au 07/01. Le recrutement des testeurs (J26) peut commencer dès maintenant, en parallèle.
+Agenda réorganisé le 14/12 : J22 terminé le 14/12 ; J23 le 14/12, puis J24 à J26 du 15/12 au 17/12. Pas de séance prévue du 18/12 au 22/12 (**marge**) : relecture par Pascal des candidates Q123-Q200, puis courte séance de rattrapage pour les ajouter et mesurer sur 200 questions. Pause du 23/12 au 03/01 (fêtes) ; J27 à J30 du 04/01 au 07/01. Le recrutement des testeurs (J26) peut commencer dès maintenant, en parallèle.
 
 ## Identifiants des événements Google Agenda (compte lacsaplavud@gmail.com)
 
