@@ -25,6 +25,8 @@ Agent conversationnel qui répond aux questions des particuliers sur les démarc
   - Appels d'outils : function calling de l'API Mistral (chat completions)
   - Vérifier les identifiants exacts des modèles sur docs.mistral.ai avant de les figer dans `config.py`
 - Clé API dans `.env`, variable `MISTRAL_API_KEY`, jamais commitée
+- Compte Mistral, menu « Confidentialité » : entraînement sur les appels API **désactivé** (14/12/2026) ; **ne jamais
+  activer les modèles Labs** (leurs données peuvent servir à l'entraînement malgré la désactivation)
 - Aucun autre fournisseur d'IA (ni OpenAI, ni Anthropic, ni modèle d'embedding tiers)
 - Outil Annuaire (module D) : `httpx` + `truststore` (certificats du système), API ouvertes geo.api.gouv.fr et api-lannuaire.service-public.gouv.fr, cache de 7 jours dans `data/cache/annuaire/`
 - API web : FastAPI (à partir de la semaine 4), qui sert aussi l'interface

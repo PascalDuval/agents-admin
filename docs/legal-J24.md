@@ -48,10 +48,19 @@ Le serveur **refuse de démarrer** avec `ENV=production` tant qu'il en reste (`c
 | `mentions-legales.html` | Hébergeur : nom, adresse, téléphone (J25) |
 | `donnees-personnelles.html` | Durée des journaux chez l'hébergeur (J25) |
 | `donnees-personnelles.html` | Durée de conservation chez Mistral (à demander) |
-| `donnees-personnelles.html` | Refus de l'entraînement revérifié dans la console Mistral (date) |
+| ~~`donnees-personnelles.html`~~ | ~~Refus de l'entraînement revérifié~~ : **fait le 14/12/2026** (voir ci-dessous) |
 | `donnees-personnelles.html` | Base légale (à faire valider) |
 | `donnees-personnelles.html` | Contact : adresse e-mail dédiée |
 | `accessibilite.html` | Contact : adresse e-mail dédiée |
+
+**Refus de l'entraînement chez Mistral (14/12/2026)** : dans l'administration Mistral, menu « Confidentialité »,
+« Autoriser l'utilisation de vos appels API pour entraîner les modèles d'IA de Mistral » est **désactivé**, ainsi
+qu'« Activer les modèles Labs ». Capture : `docs/captures/J24/mistral-confidentialite-2026-12-14.png`.
+Pascal a constaté que le premier réglage **n'avait pas été désactivé avant ce jour** (l'opt-out noté au J1 n'avait
+pas été fait) : les appels API envoyés jusqu'au 14/12 (essais de développement et jeux de test, aucun usager réel,
+service pas encore en ligne) ont pu servir à l'entraînement. Selon le texte de Mistral, la désactivation vaut pour
+les **nouvelles** interactions. **Ne jamais activer les modèles Labs** : Mistral écrit que leurs données peuvent servir
+à l'entraînement « quel que soit [le] paramètre de désinscription ».
 
 Commande pour les retrouver : `grep -n "À COMPLÉTER" src/agent_admin/web/static/*.html`.
 

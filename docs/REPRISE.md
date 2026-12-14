@@ -38,8 +38,9 @@ J24 fait (`docs/legal-J24.md`) : 4 pages légales dans l'appli (`mentions-legale
 `donnees-personnelles.html`, `accessibilite.html`), liées depuis le pied de chaque écran, « service indépendant, non
 officiel », déclaration d'accessibilité « non conforme » (pas d'audit) ; `retours` purgés après 12 mois par `maj` ;
 brouillon du courriel à la DILA (`docs/courriel-DILA-J24.md`, **à envoyer par Pascal**). Coût 0 $.
-**À compléter au J25** : 10 emplacements `[À COMPLÉTER : …]` (éditeur, directeur de publication, adresse e-mail
-dédiée, hébergeur, durée des journaux, conservation chez Mistral, refus de l'entraînement revérifié, base légale) ;
+**À compléter au J25** : 9 emplacements `[À COMPLÉTER : …]` (éditeur, directeur de publication, adresse e-mail
+dédiée, hébergeur, durée des journaux, conservation chez Mistral, base légale) ; refus de l'entraînement Mistral
+**désactivé le 14/12/2026** (il ne l'était pas avant ; capture dans `docs/captures/J24/`) ;
 le serveur refuse de démarrer avec `ENV=production` tant qu'il en reste. Liste : `docs/legal-J24.md` § 3.
 Vérifié par Pascal (14/12) : Lighthouse Accessibilité 100 sur les 4 pages, clavier, zoom 200 %, lecteur d'écran,
 hors connexion : tout OK.
@@ -148,7 +149,7 @@ par le Wi-Fi de la maison (détails dans le README, « Essai sur un téléphone 
 | Service | Usage | Remarque |
 |---|---|---|
 | GitHub | Dépôt synchronisé avec `C:\Users\karap\OneDrive\Bureau\Projets\IA-admin\depot` | Indépendant d'Anthropic |
-| Mistral | `MISTRAL_API_KEY` | Pay-as-you-go, plafond 11 €/mois, opt-out entraînement |
+| Mistral | `MISTRAL_API_KEY` | Pay-as-you-go, plafond 11 €/mois ; entraînement sur les appels API **désactivé le 14/12/2026** (menu Confidentialité) ; modèles Labs désactivés : ne jamais les activer |
 | Neon | `DATABASE_URL` (pooler, Francfort) | Gratuit, 1 Go ; 452 Mo |
 | Google Agenda (lacsaplavud@gmail.com) | Événements « [Agent admin] Jn » | Identifiants en bas de `docs/reprise/planning.md` |
 | Anthropic / Claude | Pilotage (claude.ai) + Claude Code | Changement de compte : se reconnecter dans l'extension, rien d'autre |

@@ -536,3 +536,6 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
 - Coût : **0 $** (aucun appel Mistral).
 - Décision de Pascal (après la séance) : le budget de 100 Ko ne compte que les fichiers de l'ouverture (≈ 80 Ko) ;
   chaque page légale ≤ 6 Ko. Tests mis à jour.
+- Mistral, menu « Confidentialité » (14/12) : « Autoriser l'utilisation de vos appels API pour entraîner les modèles »
+  était **resté activé** depuis le J1 (l'opt-out noté au J1 n'avait pas été fait) ; **désactivé** par Pascal ; modèles
+  Labs désactivés. Capture `docs/captures/J24/` ; page « Données personnelles » mise à jour (9 emplacements restants).
