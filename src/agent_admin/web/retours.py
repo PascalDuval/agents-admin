@@ -158,6 +158,39 @@ class MemoryRetourStore:
         self.items.append(retour)
 
 
+# --- Durée de conservation (J24) -----------------------------------------------------------------
+
+RETENTION_MONTHS = 12  # écrit dans donnees-personnelles.html ; purge quotidienne par agent_admin.maj
+
+
+def retention_cutoff(today: date, months: int = RETENTION_MONTHS) -> date:
+    """Premier jour gardé : les retours d'un jour antérieur à cette date ont plus de ``months`` mois.
+
+    Même jour du mois, ``months`` mois plus tôt ; si ce jour n'existe pas (29 février, 31…), le dernier jour du mois.
+    """
+    month_index = today.year * 12 + (today.month - 1) - months
+    year, month = divmod(month_index, 12)
+    month += 1
+    for day in range(today.day, 27, -1):
+        try:
+            return date(year, month, day)
+        except ValueError:
+            continue
+    return date(year, month, min(today.day, 28))
+
+
+def purge_old(conn: Any, today: date, months: int = RETENTION_MONTHS) -> int:
+    """Supprime les retours de plus de ``months`` mois ; renvoie le nombre de lignes supprimées.
+
+    Ne fait rien si la table n'existe pas encore (aucun retour reçu).
+    """
+    exists = conn.execute("SELECT to_regclass('retours') IS NOT NULL").fetchone()[0]
+    if not exists:
+        return 0
+    cursor = conn.execute("DELETE FROM retours WHERE jour < %s", (retention_cutoff(today, months),))
+    return int(cursor.rowcount or 0)
+
+
 # --- Lecture (ligne de commande) -----------------------------------------------------------------
 
 def fetch(conn: Any, depuis: date | None) -> list[Retour]:

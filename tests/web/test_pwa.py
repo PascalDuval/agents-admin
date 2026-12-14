@@ -52,8 +52,10 @@ def test_print_stylesheet_and_share_without_server():
     js = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
     assert "navigator.share" in js and "window.print()" in js and "afterprint" in js
     assert "history.pushState" in js and "popstate" in js
-    # Seules routes appelées : question, suppression de session et retours (J20) ; le partage n'appelle aucun serveur.
-    assert sorted(set(re.findall(r'"(/api/[a-z/]*)', js))) == ["/api/chat", "/api/retour", "/api/session/"]
+    # Seules routes appelées : question, suppression de session, retours (J20) et date des fiches pour les mentions
+    # légales (J24) ; le partage n'appelle aucun serveur.
+    assert sorted(set(re.findall(r'"(/api/[a-z/]*)', js))) == ["/api/chat", "/api/health", "/api/retour",
+                                                               "/api/session/"]
     assert "XMLHttpRequest" not in js and "sendBeacon" not in js
 
 
@@ -170,7 +172,7 @@ def test_service_worker_is_served_without_cache_and_never_caches_the_api(client)
     assert "no-cache" not in client.get("/app.js").headers.get("cache-control", "")
     sw = response.text
     assert sw.count("/api/") == 1 and 'url.pathname.startsWith("/api/")) return;' in sw
-    assert 'const CACHE = "mes-demarches-v1";' in sw and "skipWaiting()" in sw and "clients.claim()" in sw
+    assert 'const CACHE = "mes-demarches-v2";' in sw and "skipWaiting()" in sw and "clients.claim()" in sw
     assert "NETWORK_TIMEOUT_MS = 4000" in sw
     for path in re.findall(r'"(/[a-z0-9./-]*)"', sw.split("];")[0]):  # tous les fichiers pré-cachés existent
         assert client.get(path).status_code == 200, path

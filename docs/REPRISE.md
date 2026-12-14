@@ -2,8 +2,8 @@
 
 Point d'entrée pour reprendre le projet « Agent administratif » (palier 1) dans une nouvelle conversation Claude,
 sous un **nouveau compte Anthropic** ou avec un autre assistant. Ce fichier se suffit à lui-même : rien d'utile ne
-reste dans l'ancien compte. État au **14/12/2026, fin de J23**. Prochaine séance : **J24** (spec à écrire : mentions
-légales, CGU, RGAA ; voir `docs/reprise/planning.md`).
+reste dans l'ancien compte. État au **14/12/2026, fin de J24**. Prochaine séance : **J25** (mise en ligne chez un
+hébergeur UE ; spec à écrire ; voir `docs/reprise/planning.md`).
 
 ## 1. Le projet en 5 lignes
 
@@ -13,7 +13,7 @@ numérique et leurs aidants. Palier 1 = MVP « l'agent qui répond » : PWA mobi
 conservée, IA 100 % Mistral. Porteur : Pascal, solo, 3 h par jour, Windows, VS Code + Claude Code. Budget : aucune
 dépense hors crédits Mistral (pay-as-you-go, plafond 11 €/mois).
 
-## 2. Démarrer la prochaine séance (J24) sans heurt
+## 2. Démarrer la prochaine séance (J25) sans heurt
 
 ### 2.1 Changement de compte Claude
 1. Dans VS Code, extension Claude Code : se déconnecter, puis se connecter avec le nouveau compte. Le code, `.env`,
@@ -28,11 +28,23 @@ dépense hors crédits Mistral (pay-as-you-go, plafond 11 €/mois).
 ```
 git pull
 uv sync
-uv run pytest                                  # attendu : 569 réussis, 2 ignorés
+uv run pytest                                  # attendu : 598 réussis, 2 ignorés
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple, sans Mistral : http://127.0.0.1:8000
 ```
 
-### 2.3 Fin du J23 (14/12) et suite – spec J24 écrite : `docs/spec-J24.md`
+### 2.3 Fin du J24 (14/12) et suite – spec J25 à écrire
+
+J24 fait (`docs/legal-J24.md`) : 4 pages légales dans l'appli (`mentions-legales.html`, `conditions.html`,
+`donnees-personnelles.html`, `accessibilite.html`), liées depuis le pied de chaque écran, « service indépendant, non
+officiel », déclaration d'accessibilité « non conforme » (pas d'audit) ; `retours` purgés après 12 mois par `maj` ;
+brouillon du courriel à la DILA (`docs/courriel-DILA-J24.md`, **à envoyer par Pascal**). Coût 0 $.
+**À compléter au J25** : 10 emplacements `[À COMPLÉTER : …]` (éditeur, directeur de publication, adresse e-mail
+dédiée, hébergeur, durée des journaux, conservation chez Mistral, refus de l'entraînement revérifié, base légale) ;
+le serveur refuse de démarrer avec `ENV=production` tant qu'il en reste. Liste : `docs/legal-J24.md` § 3.
+**À vérifier par Pascal** (`docs/legal-J24.md` § 5) : Lighthouse et lecteur d'écran sur les 4 pages, mode avion.
+**Poids de la PWA** : 99,9 Ko sur 100 (marge 2,5 Ko) ; décision à prendre (§ 6 de `docs/legal-J24.md`).
+
+Rappel J23 :
 J23 fait (`evals/relecture_J23.md`) : **90,2 % de bout en bout sur 122 questions** (départ 88,5 %), J7-J8 96 %,
 hors périmètre 13/13, 0 chiffre sans source ; reformulation **R3** (recherche 95,4 à 97,2 % en top 5) ; bandeau
 « urgence médicale » (15 / 112) et « envie d'en finir » (3114). Référence de la MAJ : **94,5 %** (R3, 14/12).
@@ -54,9 +66,9 @@ Points reportés à la mise en ligne (J25) : voir `docs/revue-J20.md`.
   > docs/reprise/journal_sessions.md. Tu me guides pas à pas (je travaille seul, 3 h par jour, sous Windows, avec
   > Claude Code dans VS Code) et tu écris les specs de séance que je donne à Claude Code, sur le modèle de
   > docs/spec-J21.md. Contraintes : IA uniquement Mistral, aucune dépense, jamais de secret dans les fichiers ou la
-  > conversation. On en est au J24 : lis aussi evals/relecture_J23.md, puis écris docs/spec-J24.md.
+  > conversation. On en est au J25 : lis aussi docs/legal-J24.md et docs/revue-J20.md, puis écris docs/spec-J25.md.
 - **À Claude Code (VS Code)**, une fois la spec déposée :
-  > Lis AGENTS.md, docs/REPRISE.md et docs/spec-J24.md, puis fais le J24. Commite d'abord la spec avec planning.md et REPRISE.md.
+  > Lis AGENTS.md, docs/REPRISE.md et docs/spec-J25.md, puis fais le J25. Commite d'abord la spec avec planning.md et REPRISE.md.
 
 ## 3. Où est quoi
 
@@ -73,6 +85,8 @@ Points reportés à la mise en ligne (J25) : voir `docs/revue-J20.md`.
 | `docs/mise-à-jour.md` | Mise à jour des fiches : rythme observé, coûts, taille Neon, décision `halfvec`. |
 | `docs/revue-J20.md` | Revue de code avant la mise en ligne : corrigé, vérifié, reporté au J25. |
 | `docs/orientation.md` | Règles d'orientation (interlocuteurs humains, urgences). |
+| `docs/legal-J24.md` | Pages légales : sources consultées, points à faire valider par un juriste, `[À COMPLÉTER]` pour le J25. |
+| `docs/courriel-DILA-J24.md` | Brouillon du courriel à la DILA (licence, usage commercial), à envoyer par Pascal. |
 | `docs/donnees.md` | Flux DILA v3.5 et champs des API Annuaire. |
 | `docs/captures/J17/` à `docs/captures/J21/` | Captures des essais sur Android. |
 | `evals/questions.jsonl` | Jeu de référence : 200 questions (Q001-Q050 figées, Q051-Q122 lot `J22`, Q123-Q200 lot `J23`). **Ne jamais le modifier sans demande explicite.** |
@@ -81,7 +95,7 @@ Points reportés à la mise en ligne (J25) : voir `docs/revue-J20.md`.
 | `evals/rapports/` | Rapports de mesure ; `evals/relecture_J11.md` : bilan et points ouverts de l'agent ; `evals/relecture_J22.md` : échecs de la recherche sur Q051-Q122 ; `evals/relecture_J23.md` : bout en bout sur 122 puis 200 questions, corrections, échecs restants. |
 | `tests/fixtures/web/` | 7 vraies réponses JSON de l'API (pour la démo et les tests de l'interface). |
 
-## 4. Avancement (fin de J23)
+## 4. Avancement (fin de J24)
 
 | Module | État |
 |---|---|
@@ -91,7 +105,7 @@ Points reportés à la mise en ligne (J25) : voir `docs/revue-J20.md`.
 | D – Annuaire | ✅ guichet compétent (adresse, horaires, téléphone), cache 7 j |
 | F – évaluation | ✅ 96 % de bout en bout sur 50 questions avec C8 (94 % avec C7), hors périmètre 5/5, aidant 12/12 ; inchangé sur les fiches du 08/12 (J21). J22 : **122 questions** (lot J22 : Q051-Q122), recherche 95,6 % (Q001-Q050) et 90,6 à 93,8 % (Q051-Q122) en top 5 ; **200 questions** (rattrapage du J23) : **90,5 % de bout en bout** (J7-J8 98 %, hors périmètre 21/21), recherche 93,3 % |
 | E – API web | ✅ FastAPI : `/api/chat` (flux SSE), `/api/health` (`fiches_du`, `maj` depuis le J21), `DELETE /api/session/{id}`, `/api/retour` (J20, table Neon `retours` sans donnée personnelle) ; sessions en mémoire ; 10/min, 100/jour ; budget du jour |
-| E – PWA | 🟡 J17 fait : écrans accueil et réponse, voix, aidant ; 8/8 essais sur Android, Lighthouse 100. J18 fait : écran 3 checklist, partage (SMS, WhatsApp), PDF ; 8/8 essais sur Android, Lighthouse 100. J19 fait : appli installée sur le Honor, hors-ligne (mode avion), historique local effaçable ; 8/8 essais, Lighthouse 100. J20 fait : « Utile ? Oui / Non », « Signaler une erreur », bouton 🗑, revue de code ; 6/6 essais, 4G lente + CPU 4x : 1,6 s, Lighthouse Performance 93 et Accessibilité 100. **Reste : J25 mise en ligne HTTPS** |
+| E – PWA | 🟡 J17 fait : écrans accueil et réponse, voix, aidant ; 8/8 essais sur Android, Lighthouse 100. J18 fait : écran 3 checklist, partage (SMS, WhatsApp), PDF ; 8/8 essais sur Android, Lighthouse 100. J19 fait : appli installée sur le Honor, hors-ligne (mode avion), historique local effaçable ; 8/8 essais, Lighthouse 100. J20 fait : « Utile ? Oui / Non », « Signaler une erreur », bouton 🗑, revue de code ; 6/6 essais, 4G lente + CPU 4x : 1,6 s, Lighthouse Performance 93 et Accessibilité 100. J24 fait : pages légales (mentions, conditions, données personnelles, accessibilité), cache `v2`. **Reste : J25 mise en ligne HTTPS** (remplir les `[À COMPLÉTER]`) |
 
 ## 5. Commandes utiles
 
@@ -164,6 +178,11 @@ Environnement Python hors OneDrive : variable utilisateur Windows `UV_PROJECT_EN
 - [ ] Désactiver le débogage USB / les options pour les développeurs du Honor (facultatif).
 - [ ] Vérifier que le mot de passe Neon a bien été réinitialisé (il avait été exposé dans une conversation).
 - [ ] Contacter des testeurs (France Services, associations, aidants) avant les fêtes.
+- [ ] Envoyer le courriel à la DILA (`docs/courriel-DILA-J24.md`, compléter la signature) et noter la réponse.
+- [ ] Vérifier les 4 pages légales (Lighthouse, lecteur d'écran sur le tableau, clavier, zoom 200 %, mode avion) :
+      `docs/legal-J24.md` § 5.
+- [ ] Préparer pour le J25 : adresse e-mail dédiée au service, choix de l'hébergeur, revérifier le refus de
+      l'entraînement dans la console Mistral, demander à Mistral la durée de conservation des données de l'API.
 - [ ] Laisser le PC allumé ou s'y connecter le matin : la mise à jour tourne à 7 h (ou dès l'ouverture de la
       session). Une fenêtre « Mes démarches : mise à jour à regarder » = lire `data\maj\` (rapport du jour).
 - [ ] Au J25 : supprimer les deux tâches planifiées (`Unregister-ScheduledTask -TaskName "Mes démarches – *"

@@ -460,6 +460,28 @@ async function run() {
   error = await rejects(UI.postFeedback({}, async () => new Response("Internal", { status: 500 })));
   check("postFeedback : 500 → message simple", error.message === UI.FEEDBACK.failed);
 
+  // Mentions légales (J24) : date des fiches lue dans /api/health?complet=1 (données d'exemple)
+  const legal = document.createElement("div");
+  legal.innerHTML = '<span data-fichier>fiches_particuliers_AAAAMMJJ.zip</span> <strong data-fiches-du>…</strong>';
+  UI.showFichesDate(legal, { statut: "ok", fiches_du: "08/12/2026", maj: "ok" });
+  check("mentions : date des fiches affichée", legal.querySelector("[data-fiches-du]").textContent === "08/12/2026");
+  check("mentions : nom du fichier source", legal.querySelector("[data-fichier]").textContent === "fiches_particuliers_20261208.zip");
+  UI.showFichesDate(legal, { fiches_du: "inconnu" });
+  check("mentions : date inconnue → texte simple", legal.querySelector("[data-fiches-du]").textContent === "date inconnue pour le moment");
+  UI.showFichesDate(legal, { fiches_du: "<b>01/01/2026</b>" });
+  check("mentions : jamais de HTML", legal.querySelector("[data-fiches-du]").textContent === "date inconnue pour le moment"
+    && !legal.querySelector("b"));
+  let healthUrl = "";
+  const page = document.createElement("div");
+  page.innerHTML = '<strong data-fiches-du>…</strong>';
+  document.body.append(page);
+  await UI.startLegal(async (url) => { healthUrl = url; return new Response(JSON.stringify({ fiches_du: "14/12/2026" })); });
+  check("mentions : appel /api/health?complet=1", healthUrl === "/api/health?complet=1"
+    && page.querySelector("[data-fiches-du]").textContent === "14/12/2026");
+  await UI.startLegal(async () => { throw new TypeError("Failed to fetch"); });
+  check("mentions : hors connexion → date inconnue", page.querySelector("[data-fiches-du]").textContent === "date inconnue pour le moment");
+  page.remove();
+
   check("6 thèmes de 3 ou 4 questions", Object.keys(UI.THEMES).length === 6
     && Object.values(UI.THEMES).every(t => t.questions.length >= 3 && t.questions.length <= 4));
 }

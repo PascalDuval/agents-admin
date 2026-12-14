@@ -42,7 +42,7 @@ src/agent_admin/
   tools/       # module D : outil Annuaire de l'administration
   maj/         # mise à jour quotidienne des fiches (J21) : téléchargement, base, contrôle, alerte
   web/         # module E : API FastAPI
-    static/    # PWA : index.html, app.js, app.css, conditions.html (J17-J18), manifest.webmanifest, sw.js, icons/ (J19)
+    static/    # PWA : index.html, app.js, app.css, manifest.webmanifest, sw.js, icons/ (J17-J19) ; pages légales (J24)
 evals/         # module F : jeu de questions (questions.jsonl) + scripts d'évaluation
 tests/         # tests unitaires pytest
 data/          # données téléchargées (ignoré par git)
@@ -85,8 +85,8 @@ docs/          # notes de conception et specs des modules
   `window.print()` + `@media print` (sans bibliothèque) ; retour Android par `history.pushState` / `popstate`.
 - Installation et hors-ligne (J19) : `manifest.webmanifest`, icônes dans `static/icons/` (générées par
   `scripts/icones.py`, Pillow jamais ajouté au projet) ; `sw.js` en réseau d'abord puis cache, `Cache-Control:
-  no-cache` ; **les requêtes `/api/*` ne passent jamais par le cache** (test) ; changer `CACHE` (`v2`…) si la liste
-  des fichiers change ; poids < 100 Ko hors icônes.
+  no-cache` ; **les requêtes `/api/*` ne passent jamais par le cache** (test) ; changer `CACHE` (`v3`…) si la liste
+  des fichiers change ; poids < 100 Ko hors icônes (J24 : 99,9 Ko sur 102,4, marge 2,5 Ko).
 - Historique local (J19) : **sur le téléphone seulement** (`localStorage`, une clé `mes-demarches.historique.v1`,
   un seul endroit du code : `createHistory`), 10 réponses, 30 jours ; jamais l'identifiant de session, les
   clarifications ni les erreurs ; effacement par entrée ou total, confirmation dans la page (pas de `confirm()`) ;
@@ -108,6 +108,14 @@ docs/          # notes de conception et specs des modules
   colonne question / réponse / IP / session ; commentaire ≤ 300 caractères nettoyé (`clean_comment`) avant
   écriture ; 20 retours/jour par IP ; lecture : `uv run python -m agent_admin.web.retours`.
 - Tests : `tests/web/` (TestClient, agent simulé, aucun appel réseau).
+- Pages légales (J24) : `mentions-legales.html`, `conditions.html`, `donnees-personnelles.html`, `accessibilite.html`
+  (liées depuis le pied de chaque écran, en pré-cache) ; sources et points à faire valider dans `docs/legal-J24.md`.
+  **Service indépendant, non officiel** (dit sur chaque page et sous le pied de l'accueil) ; **jamais de Marianne ni
+  de logo officiel** (test). Emplacements `[À COMPLÉTER : …]` interdits en production : `create_app` refuse de
+  démarrer avec `ENV=production` s'il en reste (`check_production_pages`). Toute valeur écrite dans
+  `donnees-personnelles.html` (30 min, 10/min, 100/jour, 12 mois, 30 jours) est vérifiée contre le code (test).
+- `retours` conservés **12 mois** (`retours.RETENTION_MONTHS`) : purge chaque jour par `agent_admin.maj` (hors
+  `--dry-run` ; échec = simple avertissement).
 
 ## Commandes
 

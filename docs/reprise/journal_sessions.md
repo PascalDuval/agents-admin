@@ -505,3 +505,32 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
   Bilan dans `evals/relecture_J23.md`, section « Rattrapage ».
 - Le `--e2e` du dimanche coûte maintenant ≈ 1 $ (200 questions), soit ≈ 4,3 $ par mois.
 - Coût du rattrapage ≈ 1,12 $.
+
+## J24 – 14/12 – Mentions légales, conditions, données personnelles, accessibilité
+
+- Sources vérifiées en ligne le jour même (liens et dates dans `docs/legal-J24.md`) : licence des fiches et de
+  l'Annuaire (data.gouv.fr, Licence Ouverte v2.0, mention « Service-Public.gouv.fr / DILA » + URL + nom et date du
+  fichier), service-public.gouv.fr/P10004, LCEN (fiche F37351 ; cas du particulier non professionnel **non vérifié**,
+  Légifrance illisible), CNIL (réclamation), IA Act art. 50 (applicable au 02/08/2026), déclaration d'accessibilité
+  (« non conforme » sans audit), Mistral (sous-traitant ; durée de conservation **non publiée** ; sous-traitants
+  parfois hors UE), Web Speech (envoi de la voix à Google par Chrome **non confirmé** par une source officielle).
+- 4 pages dans `web/static/` : `mentions-legales.html`, `conditions.html` (remplace la page provisoire),
+  `donnees-personnelles.html` (tableau à vrais `<th scope>`), `accessibilite.html` ; pied de chaque écran avec les
+  4 liens ; ligne « Service indépendant, non officiel » sous le pied de l'accueil ; lien « Où va ma voix ? » près du
+  micro et « Vos données personnelles » dans « Signaler une erreur ». Date des fiches et nom du fichier remplis par
+  `app.js` (`showFichesDate`, `startLegal`) depuis `/api/health?complet=1` ; la démo renvoie la date du rapport
+  d'ingestion local.
+- 10 emplacements `[À COMPLÉTER : …]` (éditeur, directeur de publication, contact, hébergeur, journaux, Mistral,
+  base légale) ; `create_app` refuse de démarrer avec `ENV=production` s'il en reste.
+- `retours` conservés 12 mois : `retours.purge_old`, appelée chaque jour par `maj` (hors `--dry-run`, échec =
+  avertissement). Décision reportée du J20 appliquée.
+- Service worker : `CACHE = "mes-demarches-v2"`, 4 pages en pré-cache. Poids 99 923 octets hors icônes : **marge
+  2,5 Ko** (proposition dans `docs/legal-J24.md` § 6). Piège : `Path.write_text` sous Windows écrit des CRLF (poids
+  gonflé, tests cassés) → écrire en octets.
+- Contrôle automatique rapide des 4 pages (titres, liens, `th scope`, identifiants) : OK. Lighthouse, lecteur
+  d'écran, clavier, zoom 200 % et mode avion sur les nouvelles pages : **à faire par Pascal** (`docs/legal-J24.md`
+  § 5).
+- Brouillon `docs/courriel-DILA-J24.md` (version de licence, usage commercial, mention, usage par une IA, fréquence) :
+  **à envoyer par Pascal**.
+- Tests : pytest vert (598 réussis, 2 ignorés ; 29 nouveaux) ; tests JavaScript : 6 nouveaux.
+- Coût : **0 $** (aucun appel Mistral).

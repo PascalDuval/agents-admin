@@ -16,6 +16,7 @@ import asyncio
 import json
 import logging
 import mimetypes
+import os
 import subprocess
 import time
 import uuid
@@ -61,6 +62,29 @@ CONTENT_SECURITY_POLICY = ("default-src 'self'; script-src 'self'; style-src 'se
                            "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 # PWA (J19) : le service worker est toujours revalidé, pour que les mises à jour de l'appli arrivent.
 NO_CACHE_PATHS = frozenset({"/sw.js"})
+
+
+# J24 : emplacements à remplir dans les pages légales (hébergeur, contact…), interdits en production.
+PLACEHOLDER = "[À COMPLÉTER"
+PRODUCTION = "production"
+
+
+def placeholders_left(static_dir: Path = STATIC_DIR) -> list[str]:
+    """Pages HTML de l'appli qui contiennent encore un emplacement « [À COMPLÉTER : …] »."""
+    if not static_dir.is_dir():
+        return []
+    return sorted(page.name for page in static_dir.glob("*.html")
+                  if PLACEHOLDER in page.read_text(encoding="utf-8"))
+
+
+def check_production_pages(environment: str | None, static_dir: Path = STATIC_DIR) -> None:
+    """Refuse de démarrer en production (variable ``ENV=production``) si une page légale n'est pas remplie."""
+    if (environment or "").strip().lower() != PRODUCTION:
+        return
+    pages = placeholders_left(static_dir)
+    if pages:
+        raise RuntimeError("Pages légales incomplètes (« [À COMPLÉTER » restant) : " + ", ".join(pages)
+                           + ". Remplissez-les avant la mise en ligne.")
 
 
 def add_cache_headers(path: str, response: Response) -> None:
@@ -165,8 +189,13 @@ def create_app(answer_fn: AnswerFn = answer_question, store: SessionStore | None
                retours: RetourStore | None = None, retour_limiter: RateLimiter | None = None,
                today: Callable[[], date] = date.today,
                health_fiches: Callable[[], str | None] = archive_date_in_db,
-               health_maj: Callable[[], str] = update_status) -> FastAPI:
-    """Application FastAPI ; chaque dépendance est injectable (tests sans réseau)."""
+               health_maj: Callable[[], str] = update_status,
+               environment: str | None = None) -> FastAPI:
+    """Application FastAPI ; chaque dépendance est injectable (tests sans réseau).
+
+    ``environment`` : valeur de la variable ``ENV`` par défaut ; ``production`` exige des pages légales remplies.
+    """
+    check_production_pages(os.environ.get("ENV") if environment is None else environment)
     app = FastAPI(title="Agent administratif", docs_url=None, redoc_url=None, openapi_url=None)
     # Le journal d'accès d'uvicorn écrit l'adresse IP du client : désactivé (spec J16, § 4).
     logging.getLogger("uvicorn.access").disabled = True

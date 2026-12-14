@@ -297,3 +297,31 @@ def test_new_reference_then_daily_runs_without_false_alert(paths, capsys):
     archive = make_archive(paths.raw_dir / "fiches_particuliers_20261209.zip", J0)
     result = run(paths, Options(zip_path=archive), Fake(top5=87.5, n_questions=125).services())
     assert result.code == 0 and result.top5_reference == 88.0 and result.alertes == []
+
+
+def test_old_feedback_is_purged_every_day_even_when_nothing_is_new(paths):
+    """J24 : les retours de plus de 12 mois sont supprimés à chaque passage (pas en essai)."""
+    first_run(paths)
+    days = []
+    fake = Fake()
+    services = fake.services()
+    services.purge_retours = lambda day: days.append(day) or 2
+    result = run(paths, Options(zip_path=paths.raw_dir / "fiches_particuliers_20261130.zip"), services)
+    assert result.rien_de_nouveau and days == [date(2026, 12, 8)]
+    assert "Retours de plus de 12 mois supprimés : 2." in result.infos
+
+    services.purge_retours = lambda day: days.append(day) or 0
+    run(paths, Options(zip_path=paths.raw_dir / "fiches_particuliers_20261130.zip", dry_run=True), services)
+    assert len(days) == 1  # pas de purge en essai
+
+
+def test_purge_failure_only_warns(paths):
+    first_run(paths)
+    services = Fake().services()
+
+    def broken(day):
+        raise RuntimeError("connexion impossible")
+    services.purge_retours = broken
+    result = run(paths, Options(zip_path=paths.raw_dir / "fiches_particuliers_20261130.zip"), services)
+    assert result.erreur is None and result.code == 0
+    assert any("Purge des retours" in w for w in result.avertissements)

@@ -22,7 +22,7 @@ from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from agent_admin.web import sse
-from agent_admin.web.app import CONTENT_SECURITY_POLICY, STATIC_DIR, add_cache_headers
+from agent_admin.web.app import CONTENT_SECURITY_POLICY, STATIC_DIR, add_cache_headers, source_mentions
 from agent_admin.web.retours import RetourRequest
 
 FIXTURES_DIR = Path(__file__).parents[3] / "tests" / "fixtures" / "web"
@@ -70,8 +70,12 @@ def create_demo_app(fixtures_dir: Path = FIXTURES_DIR, delay: float = 0.6) -> Fa
         return response
 
     @app.get("/api/health")
-    async def health() -> dict[str, str]:
-        return {"statut": "ok", "version": "demo", "modele": "aucun (exemples)"}
+    async def health(complet: int = 0) -> dict[str, str]:
+        result = {"statut": "ok", "version": "demo", "modele": "aucun (exemples)"}
+        if complet:  # date des fiches lue dans le rapport d'ingestion local (pas de base en démo)
+            iso = source_mentions()["date_source"]
+            result["fiches_du"] = "/".join(reversed(iso.split("-"))) if iso else "inconnu"
+        return result
 
     @app.delete("/api/session/{session_id}", status_code=204)
     async def delete_session(session_id: str) -> Response:

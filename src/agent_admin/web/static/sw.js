@@ -3,10 +3,11 @@
    interceptées ni mises en cache : questions et réponses ne passent pas par ce fichier. */
 "use strict";
 
-const CACHE = "mes-demarches-v1";
+const CACHE = "mes-demarches-v2";
 const NETWORK_TIMEOUT_MS = 4000;
 const FILES = [
-  "/", "/index.html", "/app.css", "/app.js", "/conditions.html", "/manifest.webmanifest",
+  "/", "/index.html", "/app.css", "/app.js", "/conditions.html", "/mentions-legales.html",
+  "/donnees-personnelles.html", "/accessibilite.html", "/manifest.webmanifest",
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png", "/icons/apple-touch-icon.png",
   "/icons/favicon-32.png",
 ];

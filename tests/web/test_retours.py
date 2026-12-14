@@ -258,3 +258,45 @@ def test_demo_accepts_feedback_without_saving(capsys):
     assert demo.post("/api/retour", json=REPORT).status_code == 204
     assert demo.post("/api/retour", json=dict(REPORT, question="x")).status_code == 422
     assert "retour reçu (démo)" in capsys.readouterr().out
+
+
+# --- J24 : durée de conservation de 12 mois -------------------------------------------------------
+
+def test_retention_cutoff_is_twelve_months_before():
+    from agent_admin.web.retours import RETENTION_MONTHS, retention_cutoff
+    assert RETENTION_MONTHS == 12
+    assert retention_cutoff(date(2026, 12, 14)) == date(2025, 12, 14)
+    assert retention_cutoff(date(2027, 1, 31)) == date(2026, 1, 31)
+    assert retention_cutoff(date(2028, 2, 29)) == date(2027, 2, 28)  # 29 février : dernier jour du mois
+    assert retention_cutoff(date(2027, 3, 31), months=1) == date(2027, 2, 28)
+
+
+class _PurgeConn:
+    def __init__(self, exists=True, deleted=3):
+        self.exists, self.deleted, self.sql = exists, deleted, []
+
+    def execute(self, sql, params=None):
+        self.sql.append((sql, params))
+        conn = self
+
+        class Cursor:
+            rowcount = conn.deleted
+
+            def fetchone(self):
+                return (conn.exists,)
+        return Cursor()
+
+
+def test_purge_deletes_rows_older_than_the_cutoff():
+    from agent_admin.web.retours import purge_old
+    conn = _PurgeConn()
+    assert purge_old(conn, date(2026, 12, 14)) == 3
+    sql, params = conn.sql[-1]
+    assert sql.startswith("DELETE FROM retours WHERE jour <") and params == (date(2025, 12, 14),)
+
+
+def test_purge_does_nothing_without_table():
+    from agent_admin.web.retours import purge_old
+    conn = _PurgeConn(exists=False)
+    assert purge_old(conn, date(2026, 12, 14)) == 0
+    assert not any(sql.startswith("DELETE") for sql, _ in conn.sql)

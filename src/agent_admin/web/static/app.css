@@ -212,6 +212,16 @@ a.bouton { text-decoration: none; text-align: center; }
 /* Pied de page (sur chaque écran) */
 .pied { border-top: 2px solid var(--bordure); padding: 8px 0 16px; font-size: 18px; }
 .pied a { display: inline-block; min-height: 48px; line-height: 48px; }
+.independant { margin: 0; }
+.lien a { display: inline-block; min-height: 48px; line-height: 48px; }
+
+/* Pages légales (J24) */
+.legal li { margin: 6px 0; }
+.legal a { overflow-wrap: anywhere; }
+.tableau { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.tableau caption { text-align: left; font-weight: 700; padding: 4px 0; }
+.tableau th, .tableau td { border: 1px solid var(--bordure); padding: 6px; text-align: left; vertical-align: top;
+  overflow-wrap: anywhere; }
 
 /* Impression (« Télécharger en PDF ») : seulement la checklist, noir sur blanc */
 @media print {

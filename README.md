@@ -14,7 +14,7 @@ Voir [AGENTS.md](AGENTS.md) pour les règles, la stack, la structure et les conv
 | B – `index/` | Découpage, embeddings `mistral-embed`, recherche hybride | ✅ base Neon (J4), découpage + embeddings (J5), recherche hybride (J6) |
 | C – `agent/` | Orchestration Mistral, format de réponse, citations | 🟡 première réponse sourcée (J11), citations vérifiées et mode aidant (J12), clarification et conversation (J13), orientation (J15), prompt C8 (J20) |
 | D – `tools/` | Outil Annuaire de l'administration | ✅ guichet compétent par commune, bloc « Où aller » (J14), France Services quand l'agent oriente (J15) |
-| E – `web/` | API FastAPI + PWA | 🟡 API (flux SSE, sessions en mémoire, limites) (J16) ; PWA écrans accueil et réponse, voix (J17) ; checklist, partage, PDF (J18) ; installation, hors-ligne, historique local (J19) ; retours des usagers, revue de code (J20) |
+| E – `web/` | API FastAPI + PWA | 🟡 API (flux SSE, sessions en mémoire, limites) (J16) ; PWA écrans accueil et réponse, voix (J17) ; checklist, partage, PDF (J18) ; installation, hors-ligne, historique local (J19) ; retours des usagers, revue de code (J20) ; pages légales (J24) |
 | F – `evals/` | Jeu de questions et évaluation | **200 questions** (50 au J8, 72 au J22, 78 au J23), recherche (reformulation R3) : 93,3 % en top 5 ; **bout en bout sur 200 questions : 90,5 %** (J7-J8 98 %, hors périmètre 21/21, 0 chiffre sans source) |
 
 ## Installation
@@ -357,7 +357,7 @@ en 3,9 à 6,8 s ; mêmes sources et même structure que la CLI (formulation vari
 
 ## Interface PWA (module E, J17)
 
-HTML, CSS et JavaScript simples (`web/static/` : `index.html`, `app.css`, `app.js`, `conditions.html`), servis
+HTML, CSS et JavaScript simples (`web/static/` : `index.html`, `app.css`, `app.js`, pages légales du J24), servis
 par FastAPI, sans compilation ni Node ; ≈ 74 Ko au total hors icônes (limite 100 Ko). Trois écrans (le 3e, « Agir », est décrit
 plus bas) :
 - **Choisir** : interrupteur « J'aide quelqu'un » (Oui/Non), gros bouton micro, 6 tuiles (3 ou 4 questions
@@ -450,6 +450,25 @@ quelqu'un »** (masqués pour une clarification, une orientation ou une erreur).
 Sécurité : texte de l'API inséré avec `textContent` (jamais `innerHTML`, vérifié par un test) ; politique CSP
 `default-src 'self'` (aucun script ni style en ligne, aucun domaine tiers) ; la session du serveur
 reste en mémoire JavaScript (jamais dans l'historique local).
+
+### Pages légales (J24)
+
+Quatre pages en français simple, liées depuis le pied de chaque écran (et entre elles), en pré-cache du service
+worker (`CACHE = "mes-demarches-v2"`) : `mentions-legales.html` (éditeur, hébergeur, sources DILA avec licence,
+URL, fichier et date des fiches lue dans `/api/health?complet=1`, modèles Mistral), `conditions.html` (objet,
+vérifier sur la fiche, urgences 112, limites, gratuité, droit français), `donnees-personnelles.html` (tableau
+« quoi / pourquoi / combien de temps / où », Mistral AI, voix, droits, CNIL ; lien près du micro et dans
+« Signaler une erreur »), `accessibilite.html` (déclaration volontaire : **non conforme**, faute d'audit).
+
+- « Mes démarches » est un **service indépendant, non officiel** : dit sur chaque page légale et sous le pied de
+  l'accueil ; ni Marianne ni logo (test).
+- Emplacements `[À COMPLÉTER : …]` (éditeur, contact, hébergeur…) à remplir au J25 : avec `ENV=production`, le
+  serveur **refuse de démarrer** tant qu'il en reste (`check_production_pages`). Liste :
+  `grep -n "À COMPLÉTER" src/agent_admin/web/static/*.html`.
+- Les `retours` de plus de **12 mois** sont supprimés chaque jour par `python -m agent_admin.maj` (sauf `--dry-run`).
+- Sources consultées, points à faire valider par un juriste, emplacements à remplir :
+  [docs/legal-J24.md](docs/legal-J24.md) ; brouillon du courriel à la DILA (usage commercial) :
+  [docs/courriel-DILA-J24.md](docs/courriel-DILA-J24.md) (à envoyer par Pascal).
 
 ### Essai sur un téléphone Android
 
@@ -584,5 +603,6 @@ La tâche ne tourne que si la session Windows de Pascal est ouverte (c'est ce qu
 Fiches pratiques : **Service-Public.gouv.fr / DILA**, flux « Fiches pratiques Particuliers »
 (version 3.5), téléchargé depuis
 [data.gouv.fr](https://www.data.gouv.fr/api/1/datasets/r/0ed10f28-d197-4324-97b3-037f625095ac),
-sous [Licence Ouverte](https://www.etalab.gouv.fr/licence-ouverte-open-licence).
+sous [Licence Ouverte / Open Licence v2.0](https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf)
+(Etalab). « Mes démarches » est un service indépendant, non officiel.
 Le nom et la date de l'archive source sont conservés dans chaque fiche (`source`).

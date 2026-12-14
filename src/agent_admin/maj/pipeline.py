@@ -81,6 +81,8 @@ class Services:
     today: Callable[[], date] = date.today
     log: Callable[[str], None] = print
     questions: Callable[[Path], list[Question]] = field(default=load_questions)
+    # J24 : supprime les retours des usagers de plus de 12 mois (jour -> lignes supprimées) ; None = pas de purge
+    purge_retours: Callable[[date], int] | None = None
 
 
 class Stop(Exception):
@@ -153,6 +155,8 @@ def run(paths: Paths, options: Options, services: Services) -> MajResult:
         result.alertes.append(f"Mise à jour de la base arrêtée : {error}")
     except Exception as error:  # noqa: BLE001 - tout est noté dans le rapport, le passage suivant reprendra
         result.erreur = safe_error(error)
+    if not options.dry_run:
+        _purge_retours(services, result)
     _finish(paths, options, result, etat)
     return result
 
@@ -286,7 +290,7 @@ def new_reference(paths: Paths, services: Services) -> dict[str, Any]:
 
 def _e2e(paths: Paths, services: Services, result: MajResult) -> None:
     """Évaluation de bout en bout : alerte sous E2E_MIN (88 %) ou si le hors périmètre n'est pas complet."""
-    services.log("Évaluation de bout en bout (jeu de test complet, ≈ 0,60 $ pour 125 questions)…")
+    services.log("Évaluation de bout en bout (jeu de test complet, ≈ 1 $ pour 200 questions)…")
     summary = services.e2e(paths.reports_dir)
     result.e2e = float(summary.get("score_e2e", 0.0))
     result.hors_perimetre = f"{summary.get('orientation_succes_auto', 0)}/{summary.get('orientation_n', 0)}"
@@ -294,6 +298,19 @@ def _e2e(paths: Paths, services: Services, result: MajResult) -> None:
     if summary.get("rapport"):
         result.rapports.append(str(summary["rapport"]))
     result.alertes += quality.e2e_alerts(summary)
+
+
+def _purge_retours(services: Services, result: MajResult) -> None:
+    """J24 : retours de plus de 12 mois supprimés chaque jour, même sans nouvelle archive ; un échec avertit."""
+    if services.purge_retours is None:
+        return
+    try:
+        removed = services.purge_retours(result.jour)
+    except Exception as error:  # noqa: BLE001 - la purge ne doit pas faire échouer la mise à jour
+        result.avertissements.append(f"Purge des retours de plus de 12 mois impossible : {safe_error(error)}")
+        return
+    if removed:
+        result.infos.append(f"Retours de plus de 12 mois supprimés : {removed}.")
 
 
 def _sizes(services: Services, result: MajResult) -> None:

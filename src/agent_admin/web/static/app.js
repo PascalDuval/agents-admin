@@ -689,6 +689,8 @@
     const error = el("p", { class: "erreur-champ", role: "alert" });
     const counter = el("p", { id: id + "-compteur", class: "compteur-texte", text: "0 / " + COMMENT_MAX + " caractères" });
     const help = el("p", { id: id + "-aide", class: "aide", text: FEEDBACK.privacy });
+    const privacy = el("p", { class: "aide lien" }, [el("a", { href: "donnees-personnelles.html", target: "_blank",
+      rel: "noopener", text: "Vos données personnelles" })]);
     const textarea = el("textarea", { id: id + "-texte", rows: "3", maxlength: String(COMMENT_MAX),
       "aria-describedby": id + "-aide " + id + "-compteur" });
     textarea.addEventListener("input", function () {
@@ -707,7 +709,7 @@
     const form = el("form", { class: "signalement", novalidate: true }, [
       el("fieldset", null, [el("legend", { text: "Quel est le problème ?" })].concat(choices)),
       el("label", { for: id + "-texte", class: "libelle", text: "Précisez si vous voulez (facultatif)" }),
-      help, textarea, counter, error, send, cancel,
+      help, textarea, counter, privacy, error, send, cancel,
     ]);
     form.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -1284,6 +1286,22 @@
     $("retour-reponse").addEventListener("click", function () { history.back(); });
   }
 
+  /** Mentions légales (J24) : date des fiches (`fiches_du` de /api/health?complet=1) et nom du fichier source. */
+  function showFichesDate(root, health) {
+    const day = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((health && health.fiches_du) || "");
+    root.querySelectorAll("[data-fiches-du]").forEach(function (node) {
+      node.textContent = day ? day[0] : "date inconnue pour le moment";
+    });
+    if (day) root.querySelectorAll("[data-fichier]").forEach(function (node) {
+      node.textContent = "fiches_particuliers_" + day[3] + day[2] + day[1] + ".zip";
+    });
+  }
+
+  function startLegal(fetchFn) {
+    return (fetchFn || fetch)("/api/health?complet=1").then(function (r) { return r.json(); })
+      .catch(function () { return null; }).then(function (health) { showFichesDate(document, health); });
+  }
+
   window.AgentUI = { splitEvents: splitEvents, linkifyPhones: linkifyPhones, linkifyUrls: linkifyUrls,
     formatDate: formatDate, citedSources: citedSources, renderAnswer: renderAnswer, postChat: postChat,
     UserError: UserError, MESSAGES: MESSAGES, THEMES: THEMES, hasChecklist: hasChecklist, emptyChecks: emptyChecks,
@@ -1292,10 +1310,12 @@
     renderHistoryList: renderHistoryList, historyNotice: historyNotice, renderOffline: renderOffline,
     HISTORY_KEY: HISTORY_KEY, OFFLINE_MESSAGE: OFFLINE_MESSAGE, canGiveFeedback: canGiveFeedback,
     feedbackPayload: feedbackPayload, postFeedback: postFeedback, renderFeedback: renderFeedback,
-    FEEDBACK: FEEDBACK, COMMENT_MAX: COMMENT_MAX };
+    FEEDBACK: FEEDBACK, COMMENT_MAX: COMMENT_MAX, showFichesDate: showFichesDate, startLegal: startLegal };
 
   if (document.getElementById("app")) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
     else start();
+  } else if (document.querySelector("[data-fiches-du]")) {
+    document.addEventListener("DOMContentLoaded", function () { startLegal(); });
   }
 })();

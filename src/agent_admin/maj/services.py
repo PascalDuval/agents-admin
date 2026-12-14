@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict
+from datetime import date
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -96,6 +97,14 @@ def halfvec_estimate() -> dict[str, float]:
             "apres": (base - gain) / MB}
 
 
+def purge_retours(today: date) -> int:
+    """Supprime de Neon les retours des usagers de plus de 12 mois (J24)."""
+    from agent_admin.web.retours import purge_old
+
+    with db.connect(with_vector=False) as conn:
+        return purge_old(conn, today)
+
+
 def real_services() -> Services:
     return Services(download=download_archive, estimate=estimate, build=build, retrieval=retrieval, e2e=e2e,
-                    sizes=sizes)
+                    sizes=sizes, purge_retours=purge_retours)
