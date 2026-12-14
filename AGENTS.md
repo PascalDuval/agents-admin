@@ -58,7 +58,7 @@ docs/          # notes de conception et specs des modules
 - Chaque module a ses tests dans `tests/<module>/`.
 - Ne jamais modifier `evals/questions.jsonl` sans qu'on le demande explicitement : c'est la référence d'évaluation.
   **Q001-Q050 sont figées** (empreinte dans `tests/evals/test_dataset.py`) ; les questions ajoutées portent un champ
-  `lot` (`"J22"` pour Q051-Q122 ; absent = `"J7-J8"`) ; tout nouveau lot est déclaré dans `evals/dataset.LOTS`.
+  `lot` (`"J22"` pour Q051-Q122, `"J23"` pour Q123-Q200 ; absent = `"J7-J8"`) ; tout nouveau lot est déclaré dans `evals/dataset.LOTS`.
   Ajout seulement après relecture de Pascal (colonne « Pascal » = OK dans `evals/questions_candidates_Jn.md`).
 - Avant de terminer une tâche : `uv run pytest` doit passer.
 - Toute nouvelle ligne de commande (`__main__.py`) appelle `use_utf8_output()` (module `agent_admin.console`) en premier, pour que les accents s'affichent correctement.
@@ -137,7 +137,7 @@ uv run python -m agent_admin.tools.annuaire "69003" mairie    # guichets compét
 uv run python -m agent_admin.agent --commune "Nantua" "Où refaire ma carte d'identité ?"  # bloc « Où aller »
 uv run python -m agent_admin.evals retrieval --options rerank,titre_ideal  # option titre_ideal (désactivée par défaut, J12)
 uv run python -m agent_admin.evals retrieval --repetitions 3 --label "…"  # stabilité : 3 passages sans cache (payant, ~0,05 $)
-uv run python -m agent_admin.evals e2e --no-cache --label "…"   # agent complet sur le jeu de test (payant, ~0,60 $ sur 122 questions)
+uv run python -m agent_admin.evals e2e --no-cache --label "…"   # agent complet sur le jeu de test (payant, ~1 $ sur 200 questions)
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple (gratuit, sans Mistral)
 uv run python -m agent_admin.web.retours --depuis 01/12/2026  # avis et signalements des usagers (J20)
 uv run uvicorn agent_admin.web.app:app --reload   # API web locale (http://127.0.0.1:8000/api/health) ; exemples curl dans le README
@@ -165,8 +165,8 @@ Accents dans le terminal : chaque ligne de commande appelle `console.use_utf8_ou
   décisives gardées, mot courant + terme officiel) ; la version entre dans la clé du cache de reformulation et
   figure dans les rapports e2e. Changer le prompt = changer la version, puis `maj --nouvelle-reference`.
 - Contexte : fiches n° 1 et 2 développées ; fiche « Comment faire si » lue dans l'ordre des étapes.
-- Évaluation de référence de l'agent : `evals e2e --no-cache` (122 questions depuis le J22, scores par lot ; J23 :
-  90,2 %, J7-J8 96 %, hors périmètre 13/13 ; un chiffre repris de la question n'est pas « sans source ») ; stabilité de la recherche :
+- Évaluation de référence de l'agent : `evals e2e --no-cache` (200 questions depuis le rattrapage du J23, scores par lot :
+  90,5 %, J7-J8 98 %, hors périmètre 21/21 ; un chiffre repris de la question n'est pas « sans source ») ; stabilité de la recherche :
   `evals retrieval --repetitions 3`. Graine fixe `config.RANDOM_SEED` sur Mistral Small.
 
 ## Mise à jour des fiches (J21) : règles en place
@@ -180,11 +180,11 @@ Accents dans le terminal : chaque ligne de commande appelle `console.use_utf8_ou
   (OneDrive) ; ancienne version dans `data/processed.prec/`.
 - **Le jeu de test n'est jamais modifié automatiquement** : fiche attendue disparue → alerte, correction à la main.
 - Alertes (code 2, fenêtre Windows via `scripts/maj_quotidienne.ps1`) : top 5 en baisse de plus de 2 points
-  (`data/maj/reference.json`), bout en bout < 88 % (J23, 122 questions) ou hors périmètre incomplet (`--e2e`), Neon ≥ 850 Mo
+  (`data/maj/reference.json`), bout en bout < 88 % (J23) ou hors périmètre incomplet (`--e2e`), Neon ≥ 850 Mo
   (avertissement à 700 Mo). Erreur technique : code 1. Rapports dans `data/maj/` (jamais écrasés).
 - **Référence liée au jeu de test** (J22) : `reference.json` stocke le nombre de questions ; s'il change, aucune
   comparaison (alerte « jeu de test modifié : recréez la référence ») ; la recréer avec `maj --nouvelle-reference`
-  (ancienne gardée dans `reference.prec.json`). Référence actuelle : 94,5 % sur 122 questions (14/12/2026, reformulation R3, J23).
+  (ancienne gardée dans `reference.prec.json`). Référence actuelle : 92,2 % sur 200 questions (14/12/2026, reformulation R3, rattrapage du J23).
 - Message d'erreur sans chaîne de connexion (`safe_error`) ; `/api/health?complet=1` : `fiches_du`, `maj`.
 
 ## Outil Annuaire (module D) : règles en place

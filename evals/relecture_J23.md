@@ -94,3 +94,50 @@ lot figé : cela aurait réglé le prompt sur le jeu de test).
    questions, le bout en bout fait 88,5 à 90,2 % : le `--e2e` du dimanche aurait alerté à chaque fois. **Décision de
    Pascal (14/12) : seuil abaissé à 88 %** (critère du planning 90 % moins la variation observée d'une mesure à
    l'autre, ≈ 2 points) ; fait, tests à jour.
+
+## Rattrapage (14/12, après la relecture de Pascal) : 200 questions
+
+Pascal a relu les 78 candidates : **78 OK**, sans correction. Ajoutées en fin de fichier : **Q123-Q200, lot `J23`**
+(déclaré dans `evals/dataset.LOTS`) ; Q001-Q122 inchangées octet pour octet. `evals check` : 200 questions, 0 erreur ;
+normal 105, aidant 45, fautes 29, hors périmètre 21 ; lots J7-J8 50, J22 72, J23 78.
+
+| Mesure | Rapport | Global | J7-J8 | J22 | J23 | Coût |
+|---|---|---:|---:|---:|---:|---:|
+| Recherche, top 5 (179 comptées) | `2026-12-14_1549_retrieval.md` | 93,3 % | 95,6 % | 93,8 % | 91,4 % | 0,065 $ |
+| Référence `maj --nouvelle-reference` | `data/maj/rapports/2026-12-14_1555_retrieval.md` | **92,2 %** | – | – | – | 0,054 $ |
+| **Bout en bout** | `2026-12-14_1612_e2e.md` | **90,5 %** (181/200) | 98,0 % | 87,5 % | 88,5 % | 1,00 $ |
+
+Bout en bout par type : normal 85,7 %, aidant 95,6 %, fautes 93,1 %, hors périmètre **21/21** ; 0 chiffre sans
+source ; 6 clarifications (3,0 %) ; durée moyenne 6,7 s. Le critère du planning (≥ 90 %) tient sur 200 questions,
+avec 1 question de marge ; le seuil d'alerte de la MAJ (88 %) a 5 questions de marge.
+
+### Échecs du lot J23 (bout en bout)
+
+| Question | Obtenu | Classe | Remarque |
+|---|---|---|---|
+| Q149 RSA et 5 mois au Portugal | « Je n'ai pas trouvé de fiche officielle » | **Aucune fiche à tort** | F994 absente du top 5 en recherche |
+| Q165 reprise après 3 mois d'arrêt maladie | « Je n'ai pas trouvé de fiche officielle » | **Aucune fiche à tort** | F144 trouvée en recherche : c'est le reclassement (« aucune pertinente ») ou le modèle qui conclut à tort |
+| Q182 opération, qui garde ma mère âgée | « Je n'ai pas trouvé de fiche officielle » | **Aucune fiche à tort** | F33912 absente des 20 candidats (question orale, aucun mot du titre « hébergement temporaire ») |
+| Q125 enfant malade, rester à la maison | F36424 (Covid-19 et garde d'enfant) | Fiche voisine, F151 citée | Fiche Covid de 2023 encore en tête |
+| Q131 arrivée du Maroc, assurance maladie | F34308 (Puma) | Fiche voisine, défendable | F34308 pourrait devenir acceptable (avis de Pascal) |
+| Q132 qui paie l'enterrement | F1451 (compte bancaire et décès) | Fiche voisine, F17059 citée | — |
+| Q134 mise dehors par mon copain | F12544 (Violences conjugales) | Fiche voisine, F2003 citée | Lecture « violences » défendable ; aucun bandeau |
+| Q154 bébé prématuré, congé | F2265 (Congé de maternité) | Recherche (F35002 au 8e rang) | La question ne dit pas « père » |
+| Q158 personne de confiance à l'hôpital | F32748 (Personne de confiance) | **Annotation** | F32748 répond exactement : à mettre en acceptable (avis de Pascal) |
+
+À noter : **3 « aucune fiche » à tort sur 78** (Q149, Q165, Q182), un type d'échec absent des lots précédents, plus
+coûteux pour l'usager qu'une fiche voisine. Piste : mesurer combien de fois le reclassement répond « aucune
+pertinente » alors que la fiche attendue est dans les 5 premières.
+
+### Urgences du lot J23
+
+Les 6 questions d'urgence passent les contrôles automatiques (les réponses citent le 15, le 112, le 119 ou la
+police), mais **4 n'ont pas de bandeau en tête** : Q140 (« a avalé » un produit), Q141 (« ne répond plus »), Q142
+(enfant frappé : 119), Q143 (« se jeter par la fenêtre ») ; Q197 (fugue) non plus. Q198 (« nulle part où dormir ce
+soir ») a le bandeau 115. Ajouter ces expressions reste à décider (tests de faux positifs à écrire d'abord).
+
+### Échecs de recherche du lot J23 (pour mémoire)
+
+Q136 (F37501 MaPrimeAdapt', acceptable, au 1er rang) et Q139 (F2444 aide sociale à l'hébergement, acceptable, au
+1er rang) : les deux doutes d'annotation signalés dans les candidates se confirment ; Q149, Q154, Q181, Q182 : la
+fiche attendue est absente ou au-delà du 5e rang.

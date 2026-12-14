@@ -32,16 +32,19 @@ uv run pytest                                  # attendu : 569 réussis, 2 ignor
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple, sans Mistral : http://127.0.0.1:8000
 ```
 
-### 2.3 Fin du J23 (14/12) et suite
+### 2.3 Fin du J23 (14/12) et suite – spec J24 écrite : `docs/spec-J24.md`
 J23 fait (`evals/relecture_J23.md`) : **90,2 % de bout en bout sur 122 questions** (départ 88,5 %), J7-J8 96 %,
 hors périmètre 13/13, 0 chiffre sans source ; reformulation **R3** (recherche 95,4 à 97,2 % en top 5) ; bandeau
 « urgence médicale » (15 / 112) et « envie d'en finir » (3114). Référence de la MAJ : **94,5 %** (R3, 14/12).
 Seuil d'alerte du bout en bout de la MAJ (`maj/quality.py`, `E2E_MIN`) abaissé de 92 à **88 %** (décision de
 Pascal, 14/12 ; 92 % avait été fixé sur 50 questions).
-**Marge (18-22/12)** : Pascal relit `evals/questions_candidates_J23.md` (78 candidates Q123-Q200, 21 « À vérifier »
-en tête, colonne « Pascal » : OK / supprimer), puis courte séance de rattrapage : ajout au JSONL (lot `J23` à
-déclarer dans `evals/dataset.LOTS`), `evals check`, mesure sur 200 questions, `maj --nouvelle-reference`.
-`evals/questions.jsonl` = 122 questions ; **ne jamais le modifier sans demande explicite**. Pistes de recherche
+**Rattrapage fait (14/12)** : 78 candidates relues par Pascal (78 OK) et ajoutées : `evals/questions.jsonl` =
+**200 questions** (Q123-Q200, lot `J23`). Bout en bout **90,5 %** (J7-J8 98 %, J22 87,5 %, J23 88,5 %), hors
+périmètre 21/21, 0 chiffre sans source ; recherche 93,3 % ; référence de la MAJ **92,2 %** sur 200 questions. Points
+ouverts (bilan dans `evals/relecture_J23.md`, « Rattrapage ») : 3 « aucune fiche » à tort (Q149, Q165, Q182),
+bandeaux d'urgence manquants (« a avalé », « ne répond plus », 119, fugue), annotations à proposer (Q131, Q136,
+Q139, Q158). Le `--e2e` du dimanche coûte ≈ 1 $.
+`evals/questions.jsonl` = 200 questions ; **ne jamais le modifier sans demande explicite**. Pistes de recherche
 notées (poids du titre dans le plein texte, Q089 / Q097 ; pages « Dossier ») : spec dédiée si besoin.
 Points reportés à la mise en ligne (J25) : voir `docs/revue-J20.md`.
 
@@ -72,10 +75,10 @@ Points reportés à la mise en ligne (J25) : voir `docs/revue-J20.md`.
 | `docs/orientation.md` | Règles d'orientation (interlocuteurs humains, urgences). |
 | `docs/donnees.md` | Flux DILA v3.5 et champs des API Annuaire. |
 | `docs/captures/J17/` à `docs/captures/J21/` | Captures des essais sur Android. |
-| `evals/questions.jsonl` | Jeu de référence : 122 questions (Q001-Q050 figées, Q051-Q122 lot `J22`). **Ne jamais le modifier sans demande explicite.** |
-| `evals/questions_candidates_J23.md` | 78 candidates Q123-Q200 à relire par Pascal (colonne « Pascal »). |
+| `evals/questions.jsonl` | Jeu de référence : 200 questions (Q001-Q050 figées, Q051-Q122 lot `J22`, Q123-Q200 lot `J23`). **Ne jamais le modifier sans demande explicite.** |
+| `evals/questions_candidates_J23.md` | 78 candidates Q123-Q200, relues par Pascal (78 OK) et ajoutées au jeu. |
 | `evals/questions_candidates_J22.md` | Candidates du J22 avec la relecture de Pascal (colonne « Pascal »). |
-| `evals/rapports/` | Rapports de mesure ; `evals/relecture_J11.md` : bilan et points ouverts de l'agent ; `evals/relecture_J22.md` : échecs de la recherche sur Q051-Q122 ; `evals/relecture_J23.md` : bout en bout sur 122 questions, corrections, échecs restants. |
+| `evals/rapports/` | Rapports de mesure ; `evals/relecture_J11.md` : bilan et points ouverts de l'agent ; `evals/relecture_J22.md` : échecs de la recherche sur Q051-Q122 ; `evals/relecture_J23.md` : bout en bout sur 122 puis 200 questions, corrections, échecs restants. |
 | `tests/fixtures/web/` | 7 vraies réponses JSON de l'API (pour la démo et les tests de l'interface). |
 
 ## 4. Avancement (fin de J23)
@@ -83,10 +86,10 @@ Points reportés à la mise en ligne (J25) : voir `docs/revue-J20.md`.
 | Module | État |
 |---|---|
 | A – ingestion | ✅ 2 911 fiches (archive du 08/12/2026), 0 erreur ; **mise à jour quotidienne** (`python -m agent_admin.maj`, tâche planifiée Windows à 7 h, `--e2e` le dimanche) |
-| B – index | ✅ Neon + pgvector (452 Mo / 1 Go), 25 430 morceaux, recherche hybride + reformulation + reclassement Mistral Small ; reformulation R3 (J23) : 95,4 à 97,2 % en top 5 sur 122 questions |
+| B – index | ✅ Neon + pgvector (452 Mo / 1 Go), 25 430 morceaux, recherche hybride + reformulation + reclassement Mistral Small ; reformulation R3 (J23) : 93,3 % en top 5 sur 200 questions |
 | C – agent | ✅ réponse sourcée (Mistral Medium), chiffres vérifiés contre la fiche, mode aidant, clarification, conversation, orientation, urgences (J23 : urgence médicale 15 / 112) ; prompt C8 (J20 : « son département » en mode aidant, réponse courte cohérente avec les étapes) |
 | D – Annuaire | ✅ guichet compétent (adresse, horaires, téléphone), cache 7 j |
-| F – évaluation | ✅ 96 % de bout en bout sur 50 questions avec C8 (94 % avec C7), hors périmètre 5/5, aidant 12/12 ; inchangé sur les fiches du 08/12 (J21). J22 : **122 questions** (lot J22 : Q051-Q122), recherche 95,6 % (Q001-Q050) et 90,6 à 93,8 % (Q051-Q122) en top 5 ; **J23 : 90,2 % de bout en bout sur 122 questions** (J7-J8 96 %, hors périmètre 13/13) ; 78 candidates Q123-Q200 à relire |
+| F – évaluation | ✅ 96 % de bout en bout sur 50 questions avec C8 (94 % avec C7), hors périmètre 5/5, aidant 12/12 ; inchangé sur les fiches du 08/12 (J21). J22 : **122 questions** (lot J22 : Q051-Q122), recherche 95,6 % (Q001-Q050) et 90,6 à 93,8 % (Q051-Q122) en top 5 ; **200 questions** (rattrapage du J23) : **90,5 % de bout en bout** (J7-J8 98 %, hors périmètre 21/21), recherche 93,3 % |
 | E – API web | ✅ FastAPI : `/api/chat` (flux SSE), `/api/health` (`fiches_du`, `maj` depuis le J21), `DELETE /api/session/{id}`, `/api/retour` (J20, table Neon `retours` sans donnée personnelle) ; sessions en mémoire ; 10/min, 100/jour ; budget du jour |
 | E – PWA | 🟡 J17 fait : écrans accueil et réponse, voix, aidant ; 8/8 essais sur Android, Lighthouse 100. J18 fait : écran 3 checklist, partage (SMS, WhatsApp), PDF ; 8/8 essais sur Android, Lighthouse 100. J19 fait : appli installée sur le Honor, hors-ligne (mode avion), historique local effaçable ; 8/8 essais, Lighthouse 100. J20 fait : « Utile ? Oui / Non », « Signaler une erreur », bouton 🗑, revue de code ; 6/6 essais, 4G lente + CPU 4x : 1,6 s, Lighthouse Performance 93 et Accessibilité 100. **Reste : J25 mise en ligne HTTPS** |
 
@@ -100,7 +103,7 @@ uv run python -m agent_admin.agent "question"               # agent en ligne de 
 uv run python -m agent_admin.web.retours                    # avis et signalements des usagers (--depuis JJ/MM/AAAA)
 uv run python -m http.server 8001                           # puis http://localhost:8001/tests/web/test_app.html (tests JS)
                                                             #      http://localhost:8001/tests/web/apercu.html (aperçu des réponses)
-uv run python -m agent_admin.evals e2e --no-cache --label "…"   # évaluation de référence (≈ 0,60 $ sur 122 questions)
+uv run python -m agent_admin.evals e2e --no-cache --label "…"   # évaluation de référence (≈ 1 $ sur 200 questions)
 uv run python -m agent_admin.maj --nouvelle-reference           # après tout changement du jeu de test (≈ 0,03 $)
 ```
 Node n'est pas installé et n'est pas imposé : les tests JavaScript tournent dans le navigateur (OK/KO à l'écran).

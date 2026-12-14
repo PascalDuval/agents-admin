@@ -489,3 +489,19 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
   Rien ajouté au JSONL : relecture de Pascal pendant la marge.
 - Tests : pytest vert (569 réussis, 2 ignorés ; 32 nouveaux).
 - Coût de la séance ≈ 1,40 $ (2 e2e 1,23 $ ; 3 recherches complètes et la référence 0,16 $ ; essais 0,005 $).
+
+## Rattrapage J23 – 14/12 – Jeu de test : 200 questions (2/2)
+
+- Relecture de Pascal : 78 candidates sur 78 marquées OK, aucune correction. Conversion par ajout en fin de fichier :
+  **Q123-Q200, lot `J23`** (déclaré dans `evals/dataset.LOTS`) ; Q001-Q122 intactes octet pour octet.
+  `evals check` : 200 questions, 0 erreur (normal 105, aidant 45, fautes 29, hors périmètre 21).
+- Recherche (sans cache) : **93,3 %** en top 5 sur 179 ; J7-J8 95,6 %, J22 93,8 %, J23 91,4 % ; 0,065 $.
+- Référence de la MAJ recréée : **92,2 %** sur 200 questions ; 0,054 $.
+- **Bout en bout : 90,5 %** (181/200) ; J7-J8 98 %, J22 87,5 %, J23 88,5 % ; hors périmètre **21/21** ; 0 chiffre sans
+  source ; 6 clarifications (3 %) ; 1,00 $.
+- Nouveau type d'échec : 3 « Je n'ai pas trouvé de fiche officielle » à tort (Q149, Q165, Q182). Urgences du lot J23 :
+  contrôles OK mais pas de bandeau pour « a avalé », « ne répond plus », enfant frappé (119), « se jeter par la
+  fenêtre », fugue. Annotations à proposer à Pascal : Q158 (F32748 acceptable), Q131 (F34308), Q136, Q139.
+  Bilan dans `evals/relecture_J23.md`, section « Rattrapage ».
+- Le `--e2e` du dimanche coûte maintenant ≈ 1 $ (200 questions), soit ≈ 4,3 $ par mois.
+- Coût du rattrapage ≈ 1,12 $.
