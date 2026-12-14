@@ -45,14 +45,14 @@ Le serveur **refuse de démarrer** avec `ENV=production` tant qu'il en reste (`c
 |---|---|
 | `mentions-legales.html` | Éditeur (nom, ou mention prévue par la loi pour un éditeur non professionnel) |
 | `mentions-legales.html` | Directeur de la publication |
-| `mentions-legales.html` | Contact : adresse e-mail dédiée |
+| ~~`mentions-legales.html`~~ | ~~Contact~~ : **dao-zest@proton.me**, rempli le 14/12/2026 |
 | `mentions-legales.html` | Hébergeur : nom, adresse, téléphone (J25) |
 | `donnees-personnelles.html` | Durée des journaux chez l'hébergeur (J25) |
 | ~~`donnees-personnelles.html`~~ | ~~Durée de conservation chez Mistral~~ : **30 jours**, rempli le 14/12/2026 |
 | ~~`donnees-personnelles.html`~~ | ~~Refus de l'entraînement revérifié~~ : **fait le 14/12/2026** (voir ci-dessous) |
 | `donnees-personnelles.html` | Base légale (à faire valider) |
-| `donnees-personnelles.html` | Contact : adresse e-mail dédiée |
-| `accessibilite.html` | Contact : adresse e-mail dédiée |
+| ~~`donnees-personnelles.html`~~ | ~~Contact~~ : **dao-zest@proton.me**, rempli le 14/12/2026 |
+| ~~`accessibilite.html`~~ | ~~Contact~~ : **dao-zest@proton.me**, rempli le 14/12/2026 |
 
 **Refus de l'entraînement chez Mistral (14/12/2026)** : dans l'administration Mistral, menu « Confidentialité »,
 « Autoriser l'utilisation de vos appels API pour entraîner les modèles d'IA de Mistral » est **désactivé**, ainsi
@@ -62,6 +62,9 @@ pas été fait) : les appels API envoyés jusqu'au 14/12 (essais de développeme
 service pas encore en ligne) ont pu servir à l'entraînement. Selon le texte de Mistral, la désactivation vaut pour
 les **nouvelles** interactions. **Ne jamais activer les modèles Labs** : Mistral écrit que leurs données peuvent servir
 à l'entraînement « quel que soit [le] paramètre de désinscription ».
+
+Hébergeur choisi par Pascal (14/12/2026) : **Koyeb**, instance gratuite (512 Mo), région Frankfurt (comme Neon) ;
+nom, adresse, téléphone et durée des journaux à remplir au J25 depuis les pages de Koyeb.
 
 Commande pour les retrouver : `grep -n "À COMPLÉTER" src/agent_admin/web/static/*.html`.
 

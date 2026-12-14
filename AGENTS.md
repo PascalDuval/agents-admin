@@ -18,6 +18,8 @@ Agent conversationnel qui répond aux questions des particuliers sur les démarc
   - Accès Python : `psycopg` (v3) + `pgvector`, via `src/agent_admin/db.py`
   - Schéma : `src/agent_admin/index/schema.sql`
   - Taille actuelle : 452 Mo (J21, fiches du 08/12/2026), pour une limite de 1 Go (offre gratuite) ; `halfvec` : pas de migration sous 700 Mo (décision J21, gain estimé ≈ 150 Mo)
+- Hébergement (choisi le 14/12/2026, mise en ligne au J25) : Koyeb, instance gratuite (512 Mo, Frankfurt, veille
+  après 1 h sans visite), passage en payant ensuite ; contact public du service : dao-zest@proton.me
 - IA : API Mistral via le SDK Python officiel `mistralai`
   - Génération des réponses : Mistral Medium (alias `mistral-medium-latest`, sans réflexion ; décision J11, `config.MODEL_ANSWER`) ; Mistral Large en réserve
   - Tâches simples (reformulation, classement hors périmètre) : Mistral Small (alias `mistral-small-latest`)

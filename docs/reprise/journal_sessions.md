@@ -542,3 +542,7 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
 - Conservation chez Mistral : la politique de confidentialité (§ 5, texte trouvé dans le code source de la page)
   donne **30 jours** après la réponse pour la surveillance des abus (sauf « zero data retention ») ; page remplie
   (8 emplacements restants). Courriel envoyé par Pascal à privacy@mistral.ai (confirmation, ZDR).
+- Hébergeur choisi par Pascal : **Koyeb** (offres gratuites comparées le 14/12 : Koyeb 512 Mo, Frankfurt, veille
+  après 1 h ; Render veille après 15 min et ≈ 1 min de réveil ; Alwaysdata 256 Mo ; Clever Cloud sans offre gratuite
+  fixe ; Scaleway illisible). Compte créé. Contact du service : dao-zest@proton.me (3 pages + courriel DILA) ;
+  5 emplacements restants.

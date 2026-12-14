@@ -38,8 +38,10 @@ J24 fait (`docs/legal-J24.md`) : 4 pages légales dans l'appli (`mentions-legale
 `donnees-personnelles.html`, `accessibilite.html`), liées depuis le pied de chaque écran, « service indépendant, non
 officiel », déclaration d'accessibilité « non conforme » (pas d'audit) ; `retours` purgés après 12 mois par `maj` ;
 brouillon du courriel à la DILA (`docs/courriel-DILA-J24.md`, **à envoyer par Pascal**). Coût 0 $.
-**À compléter au J25** : 8 emplacements `[À COMPLÉTER : …]` (éditeur, directeur de publication, adresse e-mail
-dédiée, hébergeur, durée des journaux, base légale) ; conservation chez Mistral : 30 jours (politique de
+**À compléter au J25** : 5 emplacements `[À COMPLÉTER : …]` (éditeur, directeur de publication, hébergeur,
+durée des journaux, base légale) ; contact du service : **dao-zest@proton.me** (rempli le 14/12) ; hébergeur choisi :
+**Koyeb** (instance gratuite 512 Mo, Frankfurt, veille après 1 h sans visite ; compte créé par Pascal le 14/12 ; la
+MAJ quotidienne reste sur le PC, pas de tâche programmée en gratuit) ; conservation chez Mistral : 30 jours (politique de
 confidentialité, rempli le 14/12 ; courriel à privacy@mistral.ai envoyé, réponse attendue) ; refus de l'entraînement Mistral
 **désactivé le 14/12/2026** (il ne l'était pas avant ; capture dans `docs/captures/J24/`) ;
 le serveur refuse de démarrer avec `ENV=production` tant qu'il en reste. Liste : `docs/legal-J24.md` § 3.
@@ -185,7 +187,7 @@ Environnement Python hors OneDrive : variable utilisateur Windows `UV_PROJECT_EN
 - [ ] Envoyer le courriel à la DILA (`docs/courriel-DILA-J24.md`, compléter la signature) et noter la réponse.
 - [x] Vérifier les 4 pages légales (Lighthouse, lecteur d'écran sur le tableau, clavier, zoom 200 %, mode avion) :
       `docs/legal-J24.md` § 5.
-- [ ] Préparer pour le J25 : adresse e-mail dédiée au service, choix de l'hébergeur. (Fait le 14/12 : refus de
+- [x] Préparer pour le J25 : adresse e-mail dédiée au service (dao-zest@proton.me), hébergeur (Koyeb). (Fait le 14/12 : refus de
       l'entraînement Mistral ; durée de conservation = 30 jours ; courriel à privacy@mistral.ai envoyé, noter la
       réponse et la « zero data retention » si accordée.)
 - [ ] Laisser le PC allumé ou s'y connecter le matin : la mise à jour tourne à 7 h (ou dès l'ouverture de la

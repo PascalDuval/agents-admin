@@ -36,4 +36,4 @@ Je vous remercie par avance de votre réponse et reste à votre disposition pour
 Bien cordialement,
 
 [À COMPLÉTER : prénom et nom]
-[À COMPLÉTER : adresse e-mail de contact du service]
+dao-zest@proton.me
