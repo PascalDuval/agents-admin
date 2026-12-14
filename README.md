@@ -15,7 +15,7 @@ Voir [AGENTS.md](AGENTS.md) pour les règles, la stack, la structure et les conv
 | C – `agent/` | Orchestration Mistral, format de réponse, citations | 🟡 première réponse sourcée (J11), citations vérifiées et mode aidant (J12), clarification et conversation (J13), orientation (J15), prompt C8 (J20) |
 | D – `tools/` | Outil Annuaire de l'administration | ✅ guichet compétent par commune, bloc « Où aller » (J14), France Services quand l'agent oriente (J15) |
 | E – `web/` | API FastAPI + PWA | 🟡 API (flux SSE, sessions en mémoire, limites) (J16) ; PWA écrans accueil et réponse, voix (J17) ; checklist, partage, PDF (J18) ; installation, hors-ligne, historique local (J19) ; retours des usagers, revue de code (J20) |
-| F – `evals/` | Jeu de questions et évaluation | 122 questions (50 au J8, 72 au J22), recherche : 95,6 % en top 5 sur Q001-Q050, 90,6 à 93,8 % sur Q051-Q122 (J22) ; bout en bout sur 50 questions : 94 % (J15), 96 % avec C8 (J20) |
+| F – `evals/` | Jeu de questions et évaluation | 122 questions (50 au J8, 72 au J22), recherche (reformulation R3, J23) : 95,4 à 97,2 % en top 5 ; **bout en bout sur 122 questions : 90,2 %** (J23 ; J7-J8 96 %, hors périmètre 13/13) ; 78 candidates Q123-Q200 à relire |
 
 ## Installation
 
@@ -149,7 +149,21 @@ J22 (jeu de test porté à **122 questions** : Q051-Q122, `lot: "J22"`, relues p
 | J22 (Q051-Q122) | 64 | 93,8 % (90,6 % dans une 2e mesure : reformulations différentes) |
 | Global | 109 | 94,5 % (top 5 acceptable 99,1 %, top 1 82,6 %) |
 
-Échecs classés dans [evals/relecture_J22.md](evals/relecture_J22.md). `evals check` vérifie aussi le champ `lot` (lots
+Échecs classés dans [evals/relecture_J22.md](evals/relecture_J22.md).
+
+J23 (reformulation **R3** : circonstances décisives gardées, mot courant + terme officiel ; bandeau « urgence
+médicale » ; bilan complet dans [evals/relecture_J23.md](evals/relecture_J23.md)) :
+
+| Mesure | Global | J7-J8 | J22 |
+|---|---:|---:|---:|
+| Recherche R3, top 5 (2 mesures) | 95,4 / 97,2 % | 93,3 / 95,6 % | 96,9 / 98,4 % |
+| Bout en bout, départ (R2) | 88,5 % | 98,0 % | 81,9 % |
+| **Bout en bout, final (R3)** | **90,2 %** | **96,0 %** | 86,1 % |
+
+Bout en bout final : hors périmètre 13/13, 0 chiffre sans source (le seul relevé, « 8 ans », reprenait la question),
+6 clarifications (4,9 %). Candidates Q123-Q200 : [evals/questions_candidates_J23.md](evals/questions_candidates_J23.md).
+
+`evals check` vérifie aussi le champ `lot` (lots
 connus : `evals/dataset.LOTS`) et affiche la répartition par lot.
 
 Options d'évaluation : `--options aucune` (sans reclassement), `--options rerank,titre_ideal` (2e recherche
@@ -498,11 +512,11 @@ Déroulé (`src/agent_admin/maj/`) :
    copie vers `data/processed/` (version précédente dans `data/processed.prec/`).
 6. Recherche sur le jeu de test avec le cache de reformulation : alerte si le top 5 perd plus de 2 points par
    rapport à `data/maj/reference.json` (créée au premier passage : 95,6 % sur 50 questions le 08/12/2026 ;
-   recréée au J22 : **92,7 % sur 122 questions** le 14/12/2026). La référence stocke le nombre de questions : si le
+   recréée au J22 : 92,7 % sur 122 questions ; recréée au J23 avec la reformulation R3 : **94,5 % sur 122 questions** le 14/12/2026). La référence stocke le nombre de questions : si le
    jeu de test change, pas de comparaison mais l'alerte « jeu de test modifié : recréez la référence » ; la recréer
    avec `uv run python -m agent_admin.maj --nouvelle-reference` (≈ 0,03 $, base non touchée, ancienne référence
    gardée dans `reference.prec.json`). Bruit observé : ± 1 point (le reclassement n'est pas en cache).
-7. `--e2e` (≈ 0,60 $ sur 122 questions) : alerte sous 92 % ou si le hors périmètre n'est plus complet (13/13) ; tourne aussi quand l'archive n'a pas changé
+7. `--e2e` (≈ 0,60 $ sur 122 questions) : alerte sous 92 % (seuil du J21 sur 50 questions ; 90,2 % sur 122 au J23 : seuil à revoir, voir `evals/relecture_J23.md`) ou si le hors périmètre n'est plus complet (13/13) ; tourne aussi quand l'archive n'a pas changé
    (le dimanche, la DILA ne publie pas).
 8. Taille Neon : avertissement à 700 Mo, alerte à 850 Mo (limite gratuite : 1 Go).
 9. Ménage : les 3 dernières archives datées sont gardées dans `data/raw/`.

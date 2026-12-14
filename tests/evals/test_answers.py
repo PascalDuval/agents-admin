@@ -77,3 +77,13 @@ def test_short_answer_figure_found_in_context_is_sourced():
     a.debug = {"contexte": "[F1] Titre\n\nVous avez au moins 18 ans et vos ressources sont modestes."}
     row = check_answer(question(), a, 1.0)
     assert row["chiffres_sans_source"] == 0 and row["chiffres_hors_elements"] == ["18 ans"]
+
+
+def test_figure_repeated_from_the_question_is_not_unsourced():
+    """J23 (Q095) : « votre enfant de 8 ans » reprend la question, ce n'est pas un chiffre inventé."""
+    q = question()
+    q.question = "Mon fils de 8 ans est autiste, quelle aide ?"
+    row = check_answer(q, answer(short="Demandez l'AEEH pour votre enfant de 8 ans."), 1.0)
+    assert row["chiffres_sans_source"] == 0
+    other = check_answer(q, answer(short="L'aide dure 3 ans."), 1.0)
+    assert other["chiffres_sans_source"] == 1

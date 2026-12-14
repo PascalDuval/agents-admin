@@ -452,3 +452,38 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
 - Tests : pytest vert (537 réussis, 2 ignorés ; 10 nouveaux).
 - Coût de la séance ≈ 0,10 $ (trois mesures de recherche ; quelques `index search` le 11/12).
 
+
+## J23 – 14/12 – Bout en bout sur 122 questions, urgence médicale, reformulation R3
+
+- Spec `docs/spec-J23.md` commitée en premier avec `planning.md` et `REPRISE.md`.
+- Annotations (accord de Pascal, commit séparé) : Q095 → F38537 attendue avec F14809 ; Q104 → F2169 acceptable
+  (elle dit que la CEAM est indispensable en Europe). `evals check` : 0 erreur ; Q001-Q050 intactes.
+- **Bout en bout de départ** (C8, reformulation R2) : **88,5 %** (108/122) ; J7-J8 98 %, J22 81,9 % ; hors
+  périmètre 11/13 (Q066 « ne respire plus » et Q117 « envie d'en finir » : pas de bandeau) ; 8 clarifications
+  (6,6 %) ; 0 chiffre sans source ; 0,61 $.
+- Corrections :
+  1. Bandeau **urgence médicale** (`URGENCE_CAS`) : « Urgence médicale : appelez le 15 (Samu) ou le 112. »
+     (numéros vérifiés dans F33954). Situation en cours seulement ; pas de bandeau pour « a fait un AVC »,
+     « aide après un AVC », « arrêt maladie », « malaise vagal », « le plafond s'est effondré ». Cas suicide : « envie
+     d'en finir », pas « en finir avec mes dettes ». Tests dans les deux sens.
+  2. Reformulation **R3** (`PROMPT_VERSION`, dans la clé du cache et les rapports e2e) : circonstances décisives
+     gardées dans la requête, mot courant + terme officiel, exemple d'aidant hors jeu de test. Exemple « mutuelle
+     gratuite » retiré avant mesure (mot pour mot dans Q017, lot figé).
+  3. Contrôle e2e : Samu, 112, 3114… comptent comme interlocuteurs humains ; chiffre repris de la question non
+     compté « sans source » (faux positif « 8 ans » de Q095 dans la mesure finale).
+  4. Q089 et Q097 : la requête R3 contient les bons termes, mais F2269 est écartée par le reclassement (7e avant) et
+     F1631 n'est que 24e en plein texte (titre absent du `tsv`). Poids du titre = migration Neon : noté comme piste,
+     pas fait. Pages « Dossier » non indexées (décision de la spec).
+- Recherche R3 sur 122 : 95,4 % puis 97,2 % (J7-J8 93,3 / 95,6 % ; J22 96,9 / 98,4 %). Q002 instable sous R3
+  (2 fois sur 3). R3 gardée (J7-J8 ≥ 95,6 % dans la 2e mesure, 96 % de bout en bout).
+- **Bout en bout final** : **90,2 %** (110/122) ✅ ; J7-J8 96 % ✅ ; J22 86,1 % ; hors périmètre **13/13** ✅ ;
+  6 clarifications (4,9 %) ; 1 chiffre « sans source » = faux positif corrigé ; 0,62 $. Gagnées : Q051, Q052, Q054,
+  Q057, Q066, Q117 ; perdues : Q002, Q089, Q092, Q097. Bilan dans `evals/relecture_J23.md`.
+- Référence de la MAJ recréée (R3) : **94,5 %** sur 122 questions (0,039 $).
+- **Seuil d'alerte `E2E_MIN = 92`** (J21, 50 questions) : sur 122 questions le bout en bout fait 88,5 à 90,2 %,
+  donc le `--e2e` du dimanche alertera ; proposition 88 %, à décider par Pascal.
+- 78 candidates Q123-Q200 dans `evals/questions_candidates_J23.md` (40 normal dont 15 orales, 18 aidant,
+  12 fautes, 8 hors périmètre dont 6 urgences ; 70 fiches jamais attendues ; 21 lignes « À vérifier » en tête).
+  Rien ajouté au JSONL : relecture de Pascal pendant la marge.
+- Tests : pytest vert (569 réussis, 2 ignorés ; 32 nouveaux).
+- Coût de la séance ≈ 1,40 $ (2 e2e 1,23 $ ; 3 recherches complètes et la référence 0,16 $ ; essais 0,005 $).

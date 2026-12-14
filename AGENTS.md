@@ -157,8 +157,16 @@ Accents dans le terminal : chaque ligne de commande appelle `console.use_utf8_ou
 - Orientation (J15, `agent/orientation.py`, règles dans `docs/orientation.md`) : interlocuteurs humains, bandeau
   d'urgence par cas et avertissements fixes viennent du code, jamais du modèle ; aucune fiche → message fixe +
   France Services (Annuaire si la commune est connue, sinon simple proposition, pas de question obligatoire).
+- Bandeaux d'urgence (`URGENCE_CAS` dans `agent/answer.py`) : urgence médicale (J23 : 15 / 112, situation **en
+  cours** seulement : « ne respire plus », « fait un AVC »… ; rien pour « a fait un AVC », « arrêt maladie »),
+  violences, sans-abri, suicide (J23 : « envie d'en finir », pas « en finir avec mes dettes »). Toute nouvelle
+  expression est testée dans les deux sens (vrais cas et faux positifs, `tests/agent/test_orientation.py`).
+- Reformulation (module B, `index/reformulate.py`) versionnée : `PROMPT_VERSION` (R3 au J23 : circonstances
+  décisives gardées, mot courant + terme officiel) ; la version entre dans la clé du cache de reformulation et
+  figure dans les rapports e2e. Changer le prompt = changer la version, puis `maj --nouvelle-reference`.
 - Contexte : fiches n° 1 et 2 développées ; fiche « Comment faire si » lue dans l'ordre des étapes.
-- Évaluation de référence de l'agent : `evals e2e --no-cache` (122 questions depuis le J22, scores par lot) ; stabilité de la recherche :
+- Évaluation de référence de l'agent : `evals e2e --no-cache` (122 questions depuis le J22, scores par lot ; J23 :
+  90,2 %, J7-J8 96 %, hors périmètre 13/13 ; un chiffre repris de la question n'est pas « sans source ») ; stabilité de la recherche :
   `evals retrieval --repetitions 3`. Graine fixe `config.RANDOM_SEED` sur Mistral Small.
 
 ## Mise à jour des fiches (J21) : règles en place
@@ -176,7 +184,7 @@ Accents dans le terminal : chaque ligne de commande appelle `console.use_utf8_ou
   (avertissement à 700 Mo). Erreur technique : code 1. Rapports dans `data/maj/` (jamais écrasés).
 - **Référence liée au jeu de test** (J22) : `reference.json` stocke le nombre de questions ; s'il change, aucune
   comparaison (alerte « jeu de test modifié : recréez la référence ») ; la recréer avec `maj --nouvelle-reference`
-  (ancienne gardée dans `reference.prec.json`). Référence actuelle : 92,7 % sur 122 questions (14/12/2026).
+  (ancienne gardée dans `reference.prec.json`). Référence actuelle : 94,5 % sur 122 questions (14/12/2026, reformulation R3, J23).
 - Message d'erreur sans chaîne de connexion (`safe_error`) ; `/api/health?complet=1` : `fiches_du`, `maj`.
 
 ## Outil Annuaire (module D) : règles en place

@@ -54,7 +54,9 @@ def check_answer(question: Question, answer: Answer, seconds: float, search_cost
     outside_elements = unsourced_figures(answer.short_answer, sourced_texts)
     # J13 : un chiffre de la réponse courte est sourcé s'il figure dans un élément ou dans les fiches envoyées
     # au modèle (le contrôle des citations du J12 l'a déjà vérifié contre les fiches citées).
-    unsourced = unverified_figures(answer.short_answer, [*sourced_texts, answer.debug.get("contexte", "")])
+    # J23 : un chiffre repris de la question de l'usager (« mon fils de 8 ans ») n'est pas inventé (comme verify.py).
+    unsourced = unverified_figures(answer.short_answer,
+                                   [*sourced_texts, answer.debug.get("contexte", ""), question.question])
     return {
         "id": question.id,
         "question": question.question,

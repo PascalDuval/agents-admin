@@ -2,8 +2,8 @@
 
 Point d'entrée pour reprendre le projet « Agent administratif » (palier 1) dans une nouvelle conversation Claude,
 sous un **nouveau compte Anthropic** ou avec un autre assistant. Ce fichier se suffit à lui-même : rien d'utile ne
-reste dans l'ancien compte. État au **14/12/2026, fin de J22**. Prochaine séance : **J23** (spec à écrire ; dates
-de J23 à J26 à recaler dans `docs/reprise/planning.md`).
+reste dans l'ancien compte. État au **14/12/2026, fin de J23**. Prochaine séance : **J24** (spec à écrire : mentions
+légales, CGU, RGAA ; voir `docs/reprise/planning.md`).
 
 ## 1. Le projet en 5 lignes
 
@@ -13,7 +13,7 @@ numérique et leurs aidants. Palier 1 = MVP « l'agent qui répond » : PWA mobi
 conservée, IA 100 % Mistral. Porteur : Pascal, solo, 3 h par jour, Windows, VS Code + Claude Code. Budget : aucune
 dépense hors crédits Mistral (pay-as-you-go, plafond 11 €/mois).
 
-## 2. Démarrer la prochaine séance (J23) sans heurt
+## 2. Démarrer la prochaine séance (J24) sans heurt
 
 ### 2.1 Changement de compte Claude
 1. Dans VS Code, extension Claude Code : se déconnecter, puis se connecter avec le nouveau compte. Le code, `.env`,
@@ -28,25 +28,22 @@ dépense hors crédits Mistral (pay-as-you-go, plafond 11 €/mois).
 ```
 git pull
 uv sync
-uv run pytest                                  # attendu : 537 réussis, 2 ignorés
+uv run pytest                                  # attendu : 569 réussis, 2 ignorés
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple, sans Mistral : http://127.0.0.1:8000
 ```
 
-### 2.3 Spec J23 écrite (14/12) : `docs/spec-J23.md`
-Les specs sont écrites par Claude (claude.ai) puis données à Claude Code, sur le modèle de `docs/spec-J22.md`.
-**J23 = jeu de test vers 200 questions (2/2) + score de bout en bout** – voir `docs/reprise/planning.md`.
-Point de départ (fin du J22) : `evals/questions.jsonl` = **122 questions** (Q001-Q050 lot `J7-J8`, **figées** par un
-test d'empreinte ; Q051-Q122 lot `J22`) ; **ne jamais le modifier sans demande explicite** (la spec J23 doit le
-demander et déclarer le nouveau lot dans `evals/dataset.LOTS`). Recherche : 95,6 % en top 5 sur Q001-Q050, 90,6 à
-93,8 % sur Q051-Q122. À trancher au début du J23 : les décisions d'annotation (Q095, Q104) et les défauts de
-recherche listés dans `evals/relecture_J22.md` ; bout en bout sur 122 questions jamais mesuré (≈ 0,60 $) ; le
-bandeau d'urgence ne couvre pas Q066 (malaise, « ne respire plus »). Aucune candidate J22 en attente.
-Référence de la MAJ `data/maj/reference.json` : 92,7 % sur 122 questions (14/12) ; à recréer avec
-`uv run python -m agent_admin.maj --nouvelle-reference` dès que le jeu de test change (sinon alerte « jeu de test
-modifié »). Conventions d'annotation (questions orales, clarification attendue, pages « Dossier », lots) dans
-`docs/reprise/conventions.md`. Les avis des usagers se lisent avec `uv run python -m agent_admin.web.retours`.
-Points reportés à la mise en ligne (J25) : voir `docs/revue-J20.md` (IP derrière un proxy, durée de conservation
-des retours).
+### 2.3 Fin du J23 (14/12) et suite
+J23 fait (`evals/relecture_J23.md`) : **90,2 % de bout en bout sur 122 questions** (départ 88,5 %), J7-J8 96 %,
+hors périmètre 13/13, 0 chiffre sans source ; reformulation **R3** (recherche 95,4 à 97,2 % en top 5) ; bandeau
+« urgence médicale » (15 / 112) et « envie d'en finir » (3114). Référence de la MAJ : **94,5 %** (R3, 14/12).
+**À décider par Pascal** : seuil d'alerte du bout en bout de la MAJ (`maj/quality.py`, `E2E_MIN = 92`, fixé sur
+50 questions) : sur 122 questions, le `--e2e` du dimanche alertera ; proposition 88 %.
+**Marge (18-22/12)** : Pascal relit `evals/questions_candidates_J23.md` (78 candidates Q123-Q200, 21 « À vérifier »
+en tête, colonne « Pascal » : OK / supprimer), puis courte séance de rattrapage : ajout au JSONL (lot `J23` à
+déclarer dans `evals/dataset.LOTS`), `evals check`, mesure sur 200 questions, `maj --nouvelle-reference`.
+`evals/questions.jsonl` = 122 questions ; **ne jamais le modifier sans demande explicite**. Pistes de recherche
+notées (poids du titre dans le plein texte, Q089 / Q097 ; pages « Dossier ») : spec dédiée si besoin.
+Points reportés à la mise en ligne (J25) : voir `docs/revue-J20.md`.
 
 ### 2.4 Premier message conseillé
 - **À Claude (claude.ai)** :
@@ -54,9 +51,9 @@ des retours).
   > docs/reprise/journal_sessions.md. Tu me guides pas à pas (je travaille seul, 3 h par jour, sous Windows, avec
   > Claude Code dans VS Code) et tu écris les specs de séance que je donne à Claude Code, sur le modèle de
   > docs/spec-J21.md. Contraintes : IA uniquement Mistral, aucune dépense, jamais de secret dans les fichiers ou la
-  > conversation. On en est au J23 : lis aussi evals/relecture_J22.md, puis écris docs/spec-J23.md.
+  > conversation. On en est au J24 : lis aussi evals/relecture_J23.md, puis écris docs/spec-J24.md.
 - **À Claude Code (VS Code)**, une fois la spec déposée :
-  > Lis AGENTS.md, docs/REPRISE.md et docs/spec-J23.md, puis fais le J23. Commite d'abord la spec avec planning.md et REPRISE.md.
+  > Lis AGENTS.md, docs/REPRISE.md et docs/spec-J24.md, puis fais le J24. Commite d'abord la spec avec planning.md et REPRISE.md.
 
 ## 3. Où est quoi
 
@@ -76,19 +73,20 @@ des retours).
 | `docs/donnees.md` | Flux DILA v3.5 et champs des API Annuaire. |
 | `docs/captures/J17/` à `docs/captures/J21/` | Captures des essais sur Android. |
 | `evals/questions.jsonl` | Jeu de référence : 122 questions (Q001-Q050 figées, Q051-Q122 lot `J22`). **Ne jamais le modifier sans demande explicite.** |
+| `evals/questions_candidates_J23.md` | 78 candidates Q123-Q200 à relire par Pascal (colonne « Pascal »). |
 | `evals/questions_candidates_J22.md` | Candidates du J22 avec la relecture de Pascal (colonne « Pascal »). |
-| `evals/rapports/` | Rapports de mesure ; `evals/relecture_J11.md` : bilan et points ouverts de l'agent ; `evals/relecture_J22.md` : échecs de la recherche sur Q051-Q122. |
+| `evals/rapports/` | Rapports de mesure ; `evals/relecture_J11.md` : bilan et points ouverts de l'agent ; `evals/relecture_J22.md` : échecs de la recherche sur Q051-Q122 ; `evals/relecture_J23.md` : bout en bout sur 122 questions, corrections, échecs restants. |
 | `tests/fixtures/web/` | 7 vraies réponses JSON de l'API (pour la démo et les tests de l'interface). |
 
-## 4. Avancement (fin de J22)
+## 4. Avancement (fin de J23)
 
 | Module | État |
 |---|---|
 | A – ingestion | ✅ 2 911 fiches (archive du 08/12/2026), 0 erreur ; **mise à jour quotidienne** (`python -m agent_admin.maj`, tâche planifiée Windows à 7 h, `--e2e` le dimanche) |
-| B – index | ✅ Neon + pgvector (452 Mo / 1 Go), 25 430 morceaux, recherche hybride + reformulation + reclassement Mistral Small : 95,6 % en top 5 |
-| C – agent | ✅ réponse sourcée (Mistral Medium), chiffres vérifiés contre la fiche, mode aidant, clarification, conversation, orientation, urgences ; prompt C8 (J20 : « son département » en mode aidant, réponse courte cohérente avec les étapes) |
+| B – index | ✅ Neon + pgvector (452 Mo / 1 Go), 25 430 morceaux, recherche hybride + reformulation + reclassement Mistral Small ; reformulation R3 (J23) : 95,4 à 97,2 % en top 5 sur 122 questions |
+| C – agent | ✅ réponse sourcée (Mistral Medium), chiffres vérifiés contre la fiche, mode aidant, clarification, conversation, orientation, urgences (J23 : urgence médicale 15 / 112) ; prompt C8 (J20 : « son département » en mode aidant, réponse courte cohérente avec les étapes) |
 | D – Annuaire | ✅ guichet compétent (adresse, horaires, téléphone), cache 7 j |
-| F – évaluation | ✅ 96 % de bout en bout sur 50 questions avec C8 (94 % avec C7), hors périmètre 5/5, aidant 12/12 ; inchangé sur les fiches du 08/12 (J21). J22 : **122 questions** (lot J22 : Q051-Q122), recherche 95,6 % (Q001-Q050) et 90,6 à 93,8 % (Q051-Q122) en top 5 ; bout en bout sur 122 au J23 |
+| F – évaluation | ✅ 96 % de bout en bout sur 50 questions avec C8 (94 % avec C7), hors périmètre 5/5, aidant 12/12 ; inchangé sur les fiches du 08/12 (J21). J22 : **122 questions** (lot J22 : Q051-Q122), recherche 95,6 % (Q001-Q050) et 90,6 à 93,8 % (Q051-Q122) en top 5 ; **J23 : 90,2 % de bout en bout sur 122 questions** (J7-J8 96 %, hors périmètre 13/13) ; 78 candidates Q123-Q200 à relire |
 | E – API web | ✅ FastAPI : `/api/chat` (flux SSE), `/api/health` (`fiches_du`, `maj` depuis le J21), `DELETE /api/session/{id}`, `/api/retour` (J20, table Neon `retours` sans donnée personnelle) ; sessions en mémoire ; 10/min, 100/jour ; budget du jour |
 | E – PWA | 🟡 J17 fait : écrans accueil et réponse, voix, aidant ; 8/8 essais sur Android, Lighthouse 100. J18 fait : écran 3 checklist, partage (SMS, WhatsApp), PDF ; 8/8 essais sur Android, Lighthouse 100. J19 fait : appli installée sur le Honor, hors-ligne (mode avion), historique local effaçable ; 8/8 essais, Lighthouse 100. J20 fait : « Utile ? Oui / Non », « Signaler une erreur », bouton 🗑, revue de code ; 6/6 essais, 4G lente + CPU 4x : 1,6 s, Lighthouse Performance 93 et Accessibilité 100. **Reste : J25 mise en ligne HTTPS** |
 
