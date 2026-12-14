@@ -74,7 +74,7 @@ Commande pour les retrouver : `grep -n "À COMPLÉTER" src/agent_admin/web/stati
 - Aucun script ni style en ligne (CSP inchangée) ; aucune image, Marianne ou logo ; titre des pages « … – Mes
   démarches ».
 - Service worker : 4 pages en pré-cache, `CACHE = "mes-demarches-v2"`. Poids : **99 923 octets** hors icônes
-  (< 102 400) : **la marge n'est plus que de 2,5 Ko** (voir § 6).
+  (< 102 400) : **la marge n'était plus que de 2,5 Ko** (voir § 6, décision prise).
 
 ## 5. Reste à vérifier par Pascal (PC et téléphone)
 
@@ -88,9 +88,10 @@ Avec la démo gratuite (`uv run python -m agent_admin.web.demo`, puis `http://lo
 4. Clavier seul (Tab) et zoom 200 % sur les 4 pages.
 5. Appli installée, mode avion : les pages légales s'ouvrent (nouvelle version `v2` du cache).
 
-## 6. Décision à prendre
+## 6. Décision prise : poids de la PWA
 
-Le budget de 100 Ko (fixé au J17 pour le premier affichage) compte aussi les pages légales, qui ne sont pas
-chargées à l'ouverture. Marge restante : 2,5 Ko. Proposition : au prochain ajout, ne compter que les fichiers du
-premier affichage (`index.html`, `app.css`, `app.js`, `manifest.webmanifest`) dans la limite de 100 Ko, et
-plafonner chaque page légale à 6 Ko. À valider par Pascal.
+Le budget de 100 Ko (fixé au J17 pour le premier affichage) comptait aussi les pages légales, qui ne sont pas
+chargées à l'ouverture : marge tombée à 2,5 Ko. **Décision de Pascal (14/12)** : seuls les fichiers de l'ouverture
+(`index.html`, `app.css`, `app.js`, `manifest.webmanifest`) comptent dans la limite de 100 Ko (≈ 80 Ko, marge
+≈ 20 Ko) ; chaque autre page (pages légales) est limitée à 6 Ko (la plus grosse : 4,6 Ko). Tests dans
+`tests/web/test_pwa.py`.

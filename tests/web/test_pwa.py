@@ -89,10 +89,22 @@ def test_security_headers_on_the_page(client):
     assert "default-src 'self'" in csp and "script-src 'self'" in csp and "frame-ancestors 'none'" in csp
 
 
+# Fichiers chargés à l'ouverture de l'appli (décision de Pascal, J24) : les pages légales n'en font pas partie.
+FIRST_DISPLAY = ("index.html", "app.css", "app.js", "manifest.webmanifest")
+LEGAL_PAGE_MAX = 6 * 1024
+
+
 def test_page_weight_is_under_100_kb():
-    total = sum(p.stat().st_size for p in STATIC_DIR.rglob("*") if p.is_file() and p.suffix in
-                {".html", ".css", ".js", ".webmanifest"})
+    total = sum((STATIC_DIR / name).stat().st_size for name in FIRST_DISPLAY)
     assert total < 100 * 1024
+
+
+def test_every_other_page_is_small():
+    """Pages légales (J24) et autres pages hors ouverture : 6 Ko au plus chacune."""
+    others = [p for p in STATIC_DIR.glob("*.html") if p.name not in FIRST_DISPLAY]
+    assert len(others) >= 4
+    for page in others:
+        assert page.stat().st_size <= LEGAL_PAGE_MAX, page.name
 
 
 def test_no_inline_script_or_style_and_no_innerhtml():

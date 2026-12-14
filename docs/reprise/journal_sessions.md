@@ -534,3 +534,5 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
   **à envoyer par Pascal**.
 - Tests : pytest vert (598 réussis, 2 ignorés ; 29 nouveaux) ; tests JavaScript : 6 nouveaux.
 - Coût : **0 $** (aucun appel Mistral).
+- Décision de Pascal (après la séance) : le budget de 100 Ko ne compte que les fichiers de l'ouverture (≈ 80 Ko) ;
+  chaque page légale ≤ 6 Ko. Tests mis à jour.

@@ -28,7 +28,7 @@ dépense hors crédits Mistral (pay-as-you-go, plafond 11 €/mois).
 ```
 git pull
 uv sync
-uv run pytest                                  # attendu : 598 réussis, 2 ignorés
+uv run pytest                                  # attendu : 599 réussis, 2 ignorés
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple, sans Mistral : http://127.0.0.1:8000
 ```
 
@@ -42,7 +42,8 @@ brouillon du courriel à la DILA (`docs/courriel-DILA-J24.md`, **à envoyer par 
 dédiée, hébergeur, durée des journaux, conservation chez Mistral, refus de l'entraînement revérifié, base légale) ;
 le serveur refuse de démarrer avec `ENV=production` tant qu'il en reste. Liste : `docs/legal-J24.md` § 3.
 **À vérifier par Pascal** (`docs/legal-J24.md` § 5) : Lighthouse et lecteur d'écran sur les 4 pages, mode avion.
-**Poids de la PWA** : 99,9 Ko sur 100 (marge 2,5 Ko) ; décision à prendre (§ 6 de `docs/legal-J24.md`).
+**Poids de la PWA** (décision de Pascal, 14/12) : seuls les fichiers de l'ouverture comptent dans les 100 Ko
+(≈ 80 Ko) ; chaque page légale ≤ 6 Ko.
 
 Rappel J23 :
 J23 fait (`evals/relecture_J23.md`) : **90,2 % de bout en bout sur 122 questions** (départ 88,5 %), J7-J8 96 %,

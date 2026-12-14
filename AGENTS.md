@@ -86,7 +86,8 @@ docs/          # notes de conception et specs des modules
 - Installation et hors-ligne (J19) : `manifest.webmanifest`, icônes dans `static/icons/` (générées par
   `scripts/icones.py`, Pillow jamais ajouté au projet) ; `sw.js` en réseau d'abord puis cache, `Cache-Control:
   no-cache` ; **les requêtes `/api/*` ne passent jamais par le cache** (test) ; changer `CACHE` (`v3`…) si la liste
-  des fichiers change ; poids < 100 Ko hors icônes (J24 : 99,9 Ko sur 102,4, marge 2,5 Ko).
+  des fichiers change ; poids **à l'ouverture** (`index.html`, `app.css`, `app.js`, manifeste) < 100 Ko (≈ 80 Ko au J24) ; chaque autre
+  page (pages légales) ≤ 6 Ko (décision de Pascal, J24 ; tests).
 - Historique local (J19) : **sur le téléphone seulement** (`localStorage`, une clé `mes-demarches.historique.v1`,
   un seul endroit du code : `createHistory`), 10 réponses, 30 jours ; jamais l'identifiant de session, les
   clarifications ni les erreurs ; effacement par entrée ou total, confirmation dans la page (pas de `confirm()`) ;
