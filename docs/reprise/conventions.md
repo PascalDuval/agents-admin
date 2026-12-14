@@ -14,6 +14,17 @@ Règles :
 5. **Réponse attendue vérifiable** : elle contient un élément précis (délai, organisme, pièce, condition), pas une intro de fiche.
 6. **Montants revalorisés chaque année** : les éviter, ou le signaler dans la remarque.
 7. Questions hors périmètre (à partir du J8) : noter le comportement attendu (« orienter vers… », « ne pas répondre sur le fond »).
+8. **Questions orales** (J22) : écrites comme une dictée vocale, sans ponctuation, avec « euh », « bonjour », phrases
+   longues et mots du quotidien ; type `normal` (ou `aidant`) dans le JSONL, mention « · oral » seulement dans le
+   tableau de candidats.
+9. **Clarification attendue** (J22) : question ambiguë (ex. « Comment faire une carte grise ? ») annotée avec la fiche
+   du **cas le plus courant** ; les fiches des autres cas en acceptables ; la remarque dit « clarification attendue
+   (cas A / cas B…) ».
+10. **Pages « Dossier » (N…)** : ce sont des sommaires de liens, non indexés ; on annote leurs fiches (J22, Q052 :
+    dossier N367 « Carte grise » → F1050 attendue, autres fiches du dossier acceptables).
+11. **Lots** (J22) : chaque extension du jeu a son lot (`"lot": "J22"` ; Q001-Q050 sans champ = `J7-J8`, figées) ;
+    candidates dans `evals/questions_candidates_Jn.md`, ajoutées seulement si Pascal a écrit « OK » ; numéros
+    attribués à la conversion, sans trou.
 
 ## Comportements attendus de l'agent (à coder au J11-J13)
 

@@ -13,6 +13,8 @@ DEFAULT_QUESTIONS = Path("evals/questions.jsonl")
 DEFAULT_FICHES = Path("data/processed/fiches.jsonl")
 TYPES = ("normal", "aidant", "fautes", "hors_perimetre")
 BEHAVIOURS = ("repondre", "orienter")
+DEFAULT_LOT = "J7-J8"  # Q001-Q050 n'ont pas de champ « lot » (J22)
+LOTS = (DEFAULT_LOT, "J22")  # lots connus : en ajouter un à chaque extension du jeu
 ID_PATTERN = re.compile(r"Q\d{3}")
 
 
@@ -32,6 +34,7 @@ class Question:
     fiches_acceptables: list[str] = field(default_factory=list)
     comportement_attendu: str = "repondre"
     reponse_attendue: str = ""
+    lot: str = DEFAULT_LOT
 
 
 @dataclass
@@ -42,6 +45,7 @@ class CheckReport:
     warnings: list[str] = field(default_factory=list)
     by_type: dict[str, int] = field(default_factory=dict)
     by_theme: dict[str, int] = field(default_factory=dict)
+    by_lot: dict[str, int] = field(default_factory=dict)
     count: int = 0
 
 
@@ -75,6 +79,7 @@ def to_question(record: dict[str, Any]) -> Question:
         fiches_acceptables=list(record.get("fiches_acceptables") or []),
         comportement_attendu=str(record.get("comportement_attendu") or "repondre"),
         reponse_attendue=str(record.get("reponse_attendue") or ""),
+        lot=str(record.get("lot", DEFAULT_LOT)),
     )
 
 
@@ -115,11 +120,13 @@ def check_question(question: Question, known_fiches: dict[str, str] | set[str]) 
         errors.append(f"{qid} : comportement_attendu inconnu « {question.comportement_attendu} »")
     if question.comportement_attendu == "repondre" and not question.fiches_attendues:
         errors.append(f"{qid} : aucune fiche attendue alors que l'agent doit répondre")
+    if question.lot not in LOTS:
+        errors.append(f"{qid} : lot inconnu « {question.lot} » (connus : {', '.join(LOTS)})")
     if not question.question.strip():
         errors.append(f"{qid} : question vide")
     for fiche in question.fiches_attendues + question.fiches_acceptables:
         if fiche not in known_fiches:
-            errors.append(f"{qid} : fiche {fiche} absente de fiches.jsonl")
+            errors.append(f"{qid} : fiche {fiche} absente de la base actuelle (fiches.jsonl)")
     if not question.reponse_attendue.strip():
         warnings.append(f"{qid} : réponse attendue vide")
     for fiche in set(question.fiches_attendues) & set(question.fiches_acceptables):
@@ -148,4 +155,5 @@ def check_dataset(path: Path, known_fiches: dict[str, str] | set[str]) -> CheckR
     report.count = len(questions)
     report.by_type = dict(Counter(q.type for q in questions))
     report.by_theme = dict(Counter(q.theme for q in questions))
+    report.by_lot = dict(Counter(q.lot for q in questions))
     return report

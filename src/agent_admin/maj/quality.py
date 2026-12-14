@@ -19,6 +19,16 @@ def retrieval_alert(top5: float, reference: float | None) -> str | None:
             f"({reference - top5:.1f} points de moins). Regarder le rapport de recherche.")
 
 
+def reference_mismatch(questions: int, reference_questions: int | None) -> str | None:
+    """J22 : la référence ne vaut que pour le jeu de test sur lequel elle a été mesurée (même nombre de questions)."""
+    if reference_questions == questions:
+        return None
+    before = f"{reference_questions} questions" if reference_questions else "un nombre de questions inconnu"
+    return (f"Jeu de test modifié : recréez la référence ({questions} questions aujourd'hui, {before} pour la "
+            "référence ; aucune comparaison faite). Commande : uv run python -m agent_admin.maj "
+            "--nouvelle-reference")
+
+
 def e2e_alerts(summary: dict[str, Any]) -> list[str]:
     """Alertes de l'évaluation de bout en bout : score sous 92 %, hors périmètre pas à 5/5."""
     alerts = []

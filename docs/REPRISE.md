@@ -2,7 +2,8 @@
 
 Point d'entrée pour reprendre le projet « Agent administratif » (palier 1) dans une nouvelle conversation Claude,
 sous un **nouveau compte Anthropic** ou avec un autre assistant. Ce fichier se suffit à lui-même : rien d'utile ne
-reste dans l'ancien compte. État au **08/12/2026, fin de J21**. Prochaine séance : **J22** (ven. 11/12).
+reste dans l'ancien compte. État au **14/12/2026, fin de J22**. Prochaine séance : **J23** (spec à écrire ; dates
+de J23 à J26 à recaler dans `docs/reprise/planning.md`).
 
 ## 1. Le projet en 5 lignes
 
@@ -12,7 +13,7 @@ numérique et leurs aidants. Palier 1 = MVP « l'agent qui répond » : PWA mobi
 conservée, IA 100 % Mistral. Porteur : Pascal, solo, 3 h par jour, Windows, VS Code + Claude Code. Budget : aucune
 dépense hors crédits Mistral (pay-as-you-go, plafond 11 €/mois).
 
-## 2. Démarrer la prochaine séance (J22) sans heurt
+## 2. Démarrer la prochaine séance (J23) sans heurt
 
 ### 2.1 Changement de compte Claude
 1. Dans VS Code, extension Claude Code : se déconnecter, puis se connecter avec le nouveau compte. Le code, `.env`,
@@ -27,19 +28,23 @@ dépense hors crédits Mistral (pay-as-you-go, plafond 11 €/mois).
 ```
 git pull
 uv sync
-uv run pytest                                  # attendu : 527 réussis, 2 ignorés
+uv run pytest                                  # attendu : 537 réussis, 2 ignorés
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple, sans Mistral : http://127.0.0.1:8000
 ```
 
-### 2.3 Spec J22 écrite (08/12, pour le ven. 11/12) : `docs/spec-J22.md`
-Les specs sont écrites par Claude (claude.ai) puis données à Claude Code, sur le modèle de `docs/spec-J21.md`.
-**J22 = jeu de test vers 200 questions (1/2) : 125 questions** – voir `docs/reprise/planning.md`.
-Points d'entrée pour le J22 : `evals/questions.jsonl` (50 questions, **ne jamais le modifier sans demande
-explicite** : la spec J22 doit le demander) ; `uv run python -m agent_admin.evals check` valide le jeu ;
-conventions d'annotation dans `docs/reprise/conventions.md`. Les fiches sont maintenant celles du **08/12/2026**
-(mise à jour quotidienne en place, J21) : vérifier les fiches attendues sur cette version. Référence de recherche
-`data/maj/reference.json` (95,6 %) : à recréer (la supprimer) quand le jeu de test change, sinon la comparaison n'a
-plus de sens. Les avis des usagers se lisent avec `uv run python -m agent_admin.web.retours`.
+### 2.3 Spec J23 à écrire (sur le modèle de `docs/spec-J22.md`)
+Les specs sont écrites par Claude (claude.ai) puis données à Claude Code, sur le modèle de `docs/spec-J22.md`.
+**J23 = jeu de test vers 200 questions (2/2) + score de bout en bout** – voir `docs/reprise/planning.md`.
+Point de départ (fin du J22) : `evals/questions.jsonl` = **122 questions** (Q001-Q050 lot `J7-J8`, **figées** par un
+test d'empreinte ; Q051-Q122 lot `J22`) ; **ne jamais le modifier sans demande explicite** (la spec J23 doit le
+demander et déclarer le nouveau lot dans `evals/dataset.LOTS`). Recherche : 95,6 % en top 5 sur Q001-Q050, 90,6 à
+93,8 % sur Q051-Q122. À trancher au début du J23 : les décisions d'annotation (Q095, Q104) et les défauts de
+recherche listés dans `evals/relecture_J22.md` ; bout en bout sur 122 questions jamais mesuré (≈ 0,60 $) ; le
+bandeau d'urgence ne couvre pas Q066 (malaise, « ne respire plus »). Aucune candidate J22 en attente.
+Référence de la MAJ `data/maj/reference.json` : 92,7 % sur 122 questions (14/12) ; à recréer avec
+`uv run python -m agent_admin.maj --nouvelle-reference` dès que le jeu de test change (sinon alerte « jeu de test
+modifié »). Conventions d'annotation (questions orales, clarification attendue, pages « Dossier », lots) dans
+`docs/reprise/conventions.md`. Les avis des usagers se lisent avec `uv run python -m agent_admin.web.retours`.
 Points reportés à la mise en ligne (J25) : voir `docs/revue-J20.md` (IP derrière un proxy, durée de conservation
 des retours).
 
@@ -49,9 +54,9 @@ des retours).
   > docs/reprise/journal_sessions.md. Tu me guides pas à pas (je travaille seul, 3 h par jour, sous Windows, avec
   > Claude Code dans VS Code) et tu écris les specs de séance que je donne à Claude Code, sur le modèle de
   > docs/spec-J21.md. Contraintes : IA uniquement Mistral, aucune dépense, jamais de secret dans les fichiers ou la
-  > conversation. On en est au J22 : écris docs/spec-J22.md.
+  > conversation. On en est au J23 : lis aussi evals/relecture_J22.md, puis écris docs/spec-J23.md.
 - **À Claude Code (VS Code)**, une fois la spec déposée :
-  > Lis AGENTS.md, docs/REPRISE.md et docs/spec-J22.md, puis fais le J22. Commite d'abord la spec avec planning.md et REPRISE.md.
+  > Lis AGENTS.md, docs/REPRISE.md et docs/spec-J23.md, puis fais le J23. Commite d'abord la spec avec planning.md et REPRISE.md.
 
 ## 3. Où est quoi
 
@@ -70,11 +75,12 @@ des retours).
 | `docs/orientation.md` | Règles d'orientation (interlocuteurs humains, urgences). |
 | `docs/donnees.md` | Flux DILA v3.5 et champs des API Annuaire. |
 | `docs/captures/J17/` à `docs/captures/J21/` | Captures des essais sur Android. |
-| `evals/questions.jsonl` | Jeu de référence : 50 questions (Q001-Q050). **Ne jamais le modifier sans demande explicite.** |
-| `evals/rapports/` | Rapports de mesure ; `evals/relecture_J11.md` : bilan et points ouverts de l'agent. |
+| `evals/questions.jsonl` | Jeu de référence : 122 questions (Q001-Q050 figées, Q051-Q122 lot `J22`). **Ne jamais le modifier sans demande explicite.** |
+| `evals/questions_candidates_J22.md` | Candidates du J22 avec la relecture de Pascal (colonne « Pascal »). |
+| `evals/rapports/` | Rapports de mesure ; `evals/relecture_J11.md` : bilan et points ouverts de l'agent ; `evals/relecture_J22.md` : échecs de la recherche sur Q051-Q122. |
 | `tests/fixtures/web/` | 7 vraies réponses JSON de l'API (pour la démo et les tests de l'interface). |
 
-## 4. Avancement (fin de J21)
+## 4. Avancement (fin de J22)
 
 | Module | État |
 |---|---|
@@ -82,7 +88,7 @@ des retours).
 | B – index | ✅ Neon + pgvector (452 Mo / 1 Go), 25 430 morceaux, recherche hybride + reformulation + reclassement Mistral Small : 95,6 % en top 5 |
 | C – agent | ✅ réponse sourcée (Mistral Medium), chiffres vérifiés contre la fiche, mode aidant, clarification, conversation, orientation, urgences ; prompt C8 (J20 : « son département » en mode aidant, réponse courte cohérente avec les étapes) |
 | D – Annuaire | ✅ guichet compétent (adresse, horaires, téléphone), cache 7 j |
-| F – évaluation | ✅ 96 % de bout en bout sur 50 questions avec C8 (94 % avec C7), hors périmètre 5/5, aidant 12/12 ; inchangé sur les fiches du 08/12 (J21) |
+| F – évaluation | ✅ 96 % de bout en bout sur 50 questions avec C8 (94 % avec C7), hors périmètre 5/5, aidant 12/12 ; inchangé sur les fiches du 08/12 (J21). J22 : **122 questions** (lot J22 : Q051-Q122), recherche 95,6 % (Q001-Q050) et 90,6 à 93,8 % (Q051-Q122) en top 5 ; bout en bout sur 122 au J23 |
 | E – API web | ✅ FastAPI : `/api/chat` (flux SSE), `/api/health` (`fiches_du`, `maj` depuis le J21), `DELETE /api/session/{id}`, `/api/retour` (J20, table Neon `retours` sans donnée personnelle) ; sessions en mémoire ; 10/min, 100/jour ; budget du jour |
 | E – PWA | 🟡 J17 fait : écrans accueil et réponse, voix, aidant ; 8/8 essais sur Android, Lighthouse 100. J18 fait : écran 3 checklist, partage (SMS, WhatsApp), PDF ; 8/8 essais sur Android, Lighthouse 100. J19 fait : appli installée sur le Honor, hors-ligne (mode avion), historique local effaçable ; 8/8 essais, Lighthouse 100. J20 fait : « Utile ? Oui / Non », « Signaler une erreur », bouton 🗑, revue de code ; 6/6 essais, 4G lente + CPU 4x : 1,6 s, Lighthouse Performance 93 et Accessibilité 100. **Reste : J25 mise en ligne HTTPS** |
 
@@ -96,7 +102,8 @@ uv run python -m agent_admin.agent "question"               # agent en ligne de 
 uv run python -m agent_admin.web.retours                    # avis et signalements des usagers (--depuis JJ/MM/AAAA)
 uv run python -m http.server 8001                           # puis http://localhost:8001/tests/web/test_app.html (tests JS)
                                                             #      http://localhost:8001/tests/web/apercu.html (aperçu des réponses)
-uv run python -m agent_admin.evals e2e --no-cache --label "…"   # évaluation de référence (≈ 0,25 $)
+uv run python -m agent_admin.evals e2e --no-cache --label "…"   # évaluation de référence (≈ 0,60 $ sur 122 questions)
+uv run python -m agent_admin.maj --nouvelle-reference           # après tout changement du jeu de test (≈ 0,03 $)
 ```
 Node n'est pas installé et n'est pas imposé : les tests JavaScript tournent dans le navigateur (OK/KO à l'écran).
 Claude Code peut aussi les lancer dans Chrome sans fenêtre (`chrome.exe --headless=new --virtual-time-budget=10000

@@ -23,7 +23,7 @@ from agent_admin import config
 from agent_admin.agent.models import Answer
 from agent_admin.agent.prompts import PROMPT_VERSION
 from agent_admin.evals.answers import check_answer
-from agent_admin.evals.dataset import Question
+from agent_admin.evals.dataset import DEFAULT_LOT, Question
 from agent_admin.evals.report import free_base, git_commit
 
 E2E_SUFFIX = "_e2e"
@@ -87,6 +87,7 @@ def verdict(question: Question, answer: Answer, row: dict[str, Any]) -> str:
 def check_e2e(question: Question, answer: Answer, seconds: float, repetition: int = 1) -> dict[str, Any]:
     row = check_answer(question, answer, seconds)
     row["repetition"] = repetition
+    row["lot"] = question.lot
     row["comportement_attendu"] = question.comportement_attendu
     row["reponse_attendue"] = question.reponse_attendue
     row["citee"] = bool(answer.cited_ids() & set(question.fiches_attendues + question.fiches_acceptables))
@@ -109,6 +110,7 @@ def run_e2e(questions: Sequence[Question], answer_fn: Callable[[str], Answer], r
             except Exception as error:  # noqa: BLE001 - on note l'erreur et on continue
                 row = {"id": question.id, "question": question.question, "type": question.type,
                        "comportement_attendu": question.comportement_attendu, "repetition": repetition,
+                       "lot": question.lot,
                        "verdict": "erreur", "erreur": f"{type(error).__name__}: {error}",
                        "duree_s": round(time.perf_counter() - start, 2)}
             if on_result:
@@ -142,6 +144,11 @@ def summary(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
         subset = [r for r in rows if r.get("type") == kind]
         by_type[kind] = {"n": len(subset), "succes": sum(map(is_success, subset)),
                          "score": _rate(sum(map(is_success, subset)), len(subset))}
+    by_lot = {}
+    for lot in sorted({r.get("lot", DEFAULT_LOT) for r in rows}):
+        subset = [r for r in rows if r.get("lot", DEFAULT_LOT) == lot]
+        by_lot[lot] = {"n": len(subset), "succes": sum(map(is_success, subset)),
+                       "score": _rate(sum(map(is_success, subset)), len(subset))}
     return {
         "n": len(rows), "erreurs": len(rows) - len(ok),
         "score_e2e": _rate(sum(map(is_success, rows)), len(rows)),
@@ -155,6 +162,7 @@ def summary(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
         "taux_clarification": _rate(sum(r.get("kind") == "clarification" for r in ok), len(ok)),
         "chiffres_sans_source": sum(r.get("chiffres_sans_source", 0) for r in ok),
         "par_type": by_type,
+        "par_lot": by_lot,
         "duree_moyenne_s": round(sum(durations) / len(durations), 2) if durations else 0.0,
         "duree_p90_s": percentile(durations, 90),
         "cout_total_dollars": round(sum(r.get("cout_estime_dollars", 0.0) for r in ok), 4),
@@ -209,6 +217,9 @@ def render_e2e_md(run: dict[str, Any]) -> str:
         "## Par type", "", "| Type | Succès | Score |", "|---|---:|---:|",
     ]
     lines += [f"| {kind} | {t[kind]['succes']}/{t[kind]['n']} | {t[kind]['score']} % |" for kind in TYPES]
+    if "par_lot" in s:  # J22 : comparaison avec les mesures sur les 50 premières questions (lot J7-J8)
+        lines += ["", "## Par lot", "", "| Lot | Succès | Score |", "|---|---:|---:|"]
+        lines += [f"| {lot} | {m['succes']}/{m['n']} | {m['score']} % |" for lot, m in s["par_lot"].items()]
     if run.get("instables"):
         lines += ["", f"Questions instables (réussies dans certaines répétitions seulement) : {', '.join(run['instables'])}"]
     lines += ["", "## Détail", "", "| Question | Type | Verdict | Type renvoyé | Source principale | Attendues / acceptables | Durée |",

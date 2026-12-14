@@ -86,3 +86,14 @@ def test_errors_are_isolated_and_repetitions_detect_unstable_questions():
 
 def test_percentile():
     assert percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 90) == 9 and percentile([], 90) == 0.0
+
+
+def test_summary_and_markdown_give_the_score_by_lot():
+    new = q("Q051")
+    new.lot = "J22"
+    answers = {"Question Q1 ?": reponse("F1"), "Question Q051 ?": reponse("F9")}
+    run = build_e2e_run(run_e2e([q("Q1"), new], lambda t: answers[t]), label="J22", repetitions=1, cache=False)
+    assert run["resume"]["par_lot"] == {"J22": {"n": 1, "succes": 0, "score": 0.0},
+                                        "J7-J8": {"n": 1, "succes": 1, "score": 100.0}}
+    md = render_e2e_md(run)
+    assert "## Par lot" in md and "| J22 | 0/1 | 0.0 % |" in md

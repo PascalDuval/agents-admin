@@ -112,3 +112,16 @@ def test_cost_counts_reranking_and_cache_misses():
     assert without["meta"]["appels"] == {"mistral_small": 0, "embeddings": 2}
     assert with_rerank["meta"]["cout_estime_dollars"] > without["meta"]["cout_estime_dollars"] > 0
     assert without["meta"]["options"] == {"rerank": False}
+
+
+def test_markdown_shows_the_score_by_lot_and_old_reports_still_render():
+    old, new = _result("Q001", 1), _result("Q051", None)
+    new.lot = "J22"
+    run = _run([old, new])
+    text = render_markdown(run, None)
+    assert "### Par lot" in text and "| J7-J8 | 1 | 100.0 %" in text and "| J22 | 1 | 0.0 %" in text
+    assert "### Q051 (normal, papiers, lot J22)" in text
+    del run["metriques"]["par_lot"]  # rapport d'avant le J22
+    for row in run["resultats"]:
+        del row["lot"]
+    assert "pas de score par lot" in render_markdown(run, None)

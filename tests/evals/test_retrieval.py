@@ -132,3 +132,15 @@ def test_rappel_counts_ranks_up_to_twenty_while_top_k_ignores_them():
 def test_rappel_metric_is_in_group_metrics():
     results = _run(k=5)
     assert compute_metrics(results)["global"]["rappel20"] == 50.0
+
+
+def test_metrics_by_lot_keep_the_old_score_comparable():
+    """J22 : score par lot ; les questions sans lot comptent dans « J7-J8 » (Q001-Q050)."""
+    questions = QUESTIONS[:2] + [Question(id="Q051", question="question Q051", theme="caf", type="normal",
+                                          fiches_attendues=["F51"], lot="J22")]
+    answers = {**ANSWERS, "question Q051": ["F9", "F8", "F7", "F6", "F5"]}
+    results = run_retrieval(questions, search_fn=_fake_search(answers), sleep_fn=lambda s: None)
+    assert [r.lot for r in results] == ["J7-J8", "J7-J8", "J22"]
+    by_lot = compute_metrics(results)["par_lot"]
+    assert by_lot["J7-J8"]["n"] == 2 and by_lot["J7-J8"]["top5_attendue"] == 100.0
+    assert by_lot["J22"]["n"] == 1 and by_lot["J22"]["top5_attendue"] == 0.0

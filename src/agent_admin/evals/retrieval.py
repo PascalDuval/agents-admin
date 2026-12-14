@@ -7,7 +7,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from agent_admin.evals.dataset import Question
+from agent_admin.evals.dataset import DEFAULT_LOT, Question
 from agent_admin.index.models import SearchResult
 from agent_admin.index.reformulate import Reformulation
 
@@ -35,6 +35,7 @@ class QuestionResult:
     requete_recherche: str = ""
     duree: float = 0.0
     erreur: str | None = None
+    lot: str = DEFAULT_LOT  # J22 : score par lot (J7-J8 = Q001-Q050)
 
     @property
     def scored(self) -> bool:
@@ -70,6 +71,7 @@ def evaluate_question(question: Question, search_fn: SearchFn, k: int,
         id=question.id, question=question.question, type=question.type, theme=question.theme,
         comportement_attendu=question.comportement_attendu,
         fiches_attendues=list(question.fiches_attendues), fiches_acceptables=list(question.fiches_acceptables),
+        lot=question.lot,
     )
     start = time.perf_counter()
     try:
@@ -126,11 +128,12 @@ def group_metrics(results: Sequence[QuestionResult]) -> dict[str, Any]:
 
 
 def compute_metrics(results: Sequence[QuestionResult]) -> dict[str, Any]:
-    """Métriques globales, par type et par thème (hors périmètre exclu du score)."""
+    """Métriques globales, par lot, par type et par thème (hors périmètre exclu du score)."""
     answerable = [r for r in results if r.comportement_attendu == "repondre"]
 
     def by(key: str) -> dict[str, Any]:
         values = sorted({getattr(r, key) for r in answerable})
         return {v: group_metrics([r for r in answerable if getattr(r, key) == v]) for v in values}
 
-    return {"global": group_metrics(answerable), "par_type": by("type"), "par_theme": by("theme")}
+    return {"global": group_metrics(answerable), "par_lot": by("lot"), "par_type": by("type"),
+            "par_theme": by("theme")}

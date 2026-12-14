@@ -1,5 +1,6 @@
 """Tests de la lecture et de la validation du jeu de questions."""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -86,6 +87,44 @@ def test_load_questions_defaults_and_errors(tmp_path):
     bad = _write(tmp_path / "bad.jsonl", ["{pas du json"])
     with pytest.raises(DatasetError):
         load_questions(bad)
+
+
+def test_lot_absent_is_read_as_the_first_lot(tmp_path):
+    path = _write(tmp_path / "q.jsonl", [_q("Q001"), _q("Q051", lot="J22")])
+    questions = load_questions(path)
+    assert [q.lot for q in questions] == ["J7-J8", "J22"]
+    report = check_dataset(path, KNOWN)
+    assert report.errors == []
+    assert report.by_lot == {"J7-J8": 1, "J22": 1}
+
+
+def test_unknown_lot_is_an_error(tmp_path):
+    path = _write(tmp_path / "q.jsonl", [_q(lot="J99"), _q("Q002", lot="")])
+    errors = check_dataset(path, KNOWN).errors
+    assert any("Q001" in e and "lot inconnu" in e and "J99" in e for e in errors)
+    assert any("Q002" in e and "lot inconnu" in e for e in errors)
+
+
+# Empreinte de Q001-Q050 au J22 (spec J22, § 4) : ces 50 lignes ne doivent plus changer (texte, fiches, ordre).
+FROZEN_50 = "386fbe40ba1a3a18ba8c077fcb74ebd2cc026e6c0335361ebbd272ead0ec0b8e"
+
+
+def fingerprint(rows: list[dict]) -> str:
+    text = "\n".join(json.dumps(r, ensure_ascii=False, sort_keys=True) for r in rows)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def test_first_50_questions_are_frozen():
+    path = Path(__file__).resolve().parents[2] / "evals" / "questions.jsonl"
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert [r["id"] for r in rows[:50]] == [f"Q{n:03d}" for n in range(1, 51)]
+    assert all("lot" not in r for r in rows[:50])
+    assert fingerprint(rows[:50]) == FROZEN_50
+
+
+def test_fingerprint_detects_a_change():
+    row = _q()
+    assert fingerprint([row]) != fingerprint([{**row, "question": "Comment faire ?!"}])
 
 
 def test_load_fiche_titles(tmp_path):

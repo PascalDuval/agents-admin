@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from agent_admin import config
+from agent_admin.evals.dataset import DEFAULT_LOT
 from agent_admin.evals.retrieval import QuestionResult, compute_metrics
 
 DEFAULT_REPORTS = Path("evals/rapports")
@@ -142,6 +143,13 @@ def _metrics_table(rows: dict[str, dict[str, Any]], first: str) -> list[str]:
     return lines
 
 
+def _by_lot(metrics: dict[str, Any]) -> list[str]:
+    """Tableau par lot (J22) ; les rapports d'avant le J22 n'en ont pas."""
+    if "par_lot" not in metrics:
+        return ["Rapport antérieur au J22 : pas de score par lot (toutes les questions sont du lot J7-J8)."]
+    return _metrics_table(metrics["par_lot"], "Lot")
+
+
 def _fiches(ids: Sequence[str], titles: dict[str, str]) -> str:
     return ", ".join(f"{f} {titles.get(f, '')}".strip() for f in ids) or "–"
 
@@ -177,6 +185,7 @@ def render_markdown(run: dict[str, Any], previous: dict[str, Any] | None,
         "## Métriques", "",
         f"**Score principal (fiche attendue dans le top {meta['k']}) : {g['top5_attendue']:.1f} %**", "",
         *_metrics_table({"global": g}, "Ensemble"), "",
+        "### Par lot", "", *_by_lot(metrics), "",
         "### Par type", "", *_metrics_table(metrics["par_type"], "Type"), "",
         "### Par thème", "", *_metrics_table(metrics["par_theme"], "Thème"), "",
         f"## Échecs ({len(failures)})", "",
@@ -184,7 +193,7 @@ def render_markdown(run: dict[str, Any], previous: dict[str, Any] | None,
     ]
     for r in failures:
         lines += [
-            f"### {r['id']} ({r['type']}, {r['theme']})", "",
+            f"### {r['id']} ({r['type']}, {r['theme']}, lot {r.get('lot', DEFAULT_LOT)})", "",
             f"- Question : {r['question']}",
             f"- Question corrigée : {r['question_corrigee']}",
             f"- Requête : {r['requete_recherche']}",

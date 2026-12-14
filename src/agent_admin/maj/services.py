@@ -42,7 +42,8 @@ def build(fiches_path: Path) -> dict[str, Any]:
 
 
 def retrieval(reports_dir: Path) -> dict[str, Any]:
-    """``evals retrieval`` avec le cache de reformulation (≈ 0,005 $) ; rapport dans ``data/maj/rapports/``."""
+    """``evals retrieval`` avec le cache de reformulation (≈ 0,01 $ sur 125 questions) ; rapport dans
+    ``data/maj/rapports/``."""
     from agent_admin.evals.dataset import load_fiche_titles, load_questions
     from agent_admin.evals.reformulation_cache import ReformulationCache
     from agent_admin.evals.report import build_run, git_commit, write_run
@@ -58,12 +59,12 @@ def retrieval(reports_dir: Path) -> dict[str, Any]:
     run = build_run(results, k=5, label="maj", commit=git_commit(), titles=load_fiche_titles(FICHES),
                     options=asdict(options), cache_stats={"hits": cache.hits, "misses": cache.misses})
     _, md_path = write_run(run, reports_dir)
-    return {"top5": run["metriques"]["global"]["top5_attendue"], "cost": run["meta"]["cout_estime_dollars"],
-            "rapport": str(md_path)}
+    return {"top5": run["metriques"]["global"]["top5_attendue"], "questions": len(results),
+            "cost": run["meta"]["cout_estime_dollars"], "rapport": str(md_path)}
 
 
 def e2e(reports_dir: Path) -> dict[str, Any]:
-    """``evals e2e --no-cache`` (≈ 0,25 $) ; rapport dans ``data/maj/rapports/``."""
+    """``evals e2e --no-cache`` (≈ 0,60 $ sur 125 questions) ; rapport dans ``data/maj/rapports/``."""
     from agent_admin.agent.answer import answer_question
     from agent_admin.evals.dataset import load_questions
     from agent_admin.evals.e2e import build_e2e_run, run_e2e, write_e2e

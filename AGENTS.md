@@ -57,6 +57,9 @@ docs/          # notes de conception et specs des modules
 - Les tests unitaires n'appellent jamais l'API réelle (mocks) ; seuls les scripts de `evals/` le font.
 - Chaque module a ses tests dans `tests/<module>/`.
 - Ne jamais modifier `evals/questions.jsonl` sans qu'on le demande explicitement : c'est la référence d'évaluation.
+  **Q001-Q050 sont figées** (empreinte dans `tests/evals/test_dataset.py`) ; les questions ajoutées portent un champ
+  `lot` (`"J22"` pour Q051-Q122 ; absent = `"J7-J8"`) ; tout nouveau lot est déclaré dans `evals/dataset.LOTS`.
+  Ajout seulement après relecture de Pascal (colonne « Pascal » = OK dans `evals/questions_candidates_Jn.md`).
 - Avant de terminer une tâche : `uv run pytest` doit passer.
 - Toute nouvelle ligne de commande (`__main__.py`) appelle `use_utf8_output()` (module `agent_admin.console`) en premier, pour que les accents s'affichent correctement.
 
@@ -115,6 +118,7 @@ uv run pytest -m integration                  # seulement les tests sur la vraie
 uv run python -m agent_admin.ingestion        # flux DILA -> data/processed/fiches.jsonl
 uv run python -m agent_admin.maj              # mise à jour quotidienne (télécharge, base, contrôle ; --dry-run gratuit, --e2e)
 uv run python -m agent_admin.maj --taille     # taille Neon et gain estimé de halfvec
+uv run python -m agent_admin.maj --nouvelle-reference  # recréer la référence de l'alerte après un changement du jeu de test (~0,03 $)
 uv run python -m agent_admin.index init       # créer le schéma (relançable sans erreur)
 uv run python -m agent_admin.index load-fiches  # charger les fiches en base (sans morceaux)
 uv run python -m agent_admin.index build --dry-run  # découpage + coût estimé, sans API ni base
@@ -133,7 +137,7 @@ uv run python -m agent_admin.tools.annuaire "69003" mairie    # guichets compét
 uv run python -m agent_admin.agent --commune "Nantua" "Où refaire ma carte d'identité ?"  # bloc « Où aller »
 uv run python -m agent_admin.evals retrieval --options rerank,titre_ideal  # option titre_ideal (désactivée par défaut, J12)
 uv run python -m agent_admin.evals retrieval --repetitions 3 --label "…"  # stabilité : 3 passages sans cache (payant, ~0,05 $)
-uv run python -m agent_admin.evals e2e --no-cache --label "…"   # agent complet sur les 50 questions (payant, ~0,25 $)
+uv run python -m agent_admin.evals e2e --no-cache --label "…"   # agent complet sur le jeu de test (payant, ~0,60 $ sur 122 questions)
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple (gratuit, sans Mistral)
 uv run python -m agent_admin.web.retours --depuis 01/12/2026  # avis et signalements des usagers (J20)
 uv run uvicorn agent_admin.web.app:app --reload   # API web locale (http://127.0.0.1:8000/api/health) ; exemples curl dans le README
@@ -148,13 +152,13 @@ Accents dans le terminal : chaque ligne de commande appelle `console.use_utf8_ou
 - Prompt versionné dans `agent/prompts.py` (`PROMPT_VERSION`, C8 au J20) ; toute modification du prompt change la version et se mesure avec `evals answers` sur les 10 questions du J11.
 - Les chiffres (montants, %, durées) de chaque élément sont vérifiés contre la fiche citée (`agent/verify.py`) ; les titres, URL et dates des sources viennent de la base, jamais du modèle.
 - Mode aidant : la désignation de la personne aidée vient de la question (`agent/aidant.py`), pas du modèle.
-- Clarification (J13) : au plus 2 questions dans toute la conversation, une seule fois ; choix courts + « Je ne sais pas » (ajouté par le code). Questions ambiguës de test dans `evals/questions_J13_clarification.md`, jamais dans `questions.jsonl`.
+- Clarification (J13) : au plus 2 questions dans toute la conversation, une seule fois ; choix courts + « Je ne sais pas » (ajouté par le code). Questions ambiguës de test dans `evals/questions_J13_clarification.md` ; depuis le J22, 5 questions ambiguës (Q051-Q055, « clarification attendue », fiche du cas le plus courant) sont aussi dans `questions.jsonl`.
 - L'historique de conversation (`Tour`) reste en mémoire ; rien n'est écrit sur disque.
 - Orientation (J15, `agent/orientation.py`, règles dans `docs/orientation.md`) : interlocuteurs humains, bandeau
   d'urgence par cas et avertissements fixes viennent du code, jamais du modèle ; aucune fiche → message fixe +
   France Services (Annuaire si la commune est connue, sinon simple proposition, pas de question obligatoire).
 - Contexte : fiches n° 1 et 2 développées ; fiche « Comment faire si » lue dans l'ordre des étapes.
-- Évaluation de référence de l'agent : `evals e2e --no-cache` (50 questions) ; stabilité de la recherche :
+- Évaluation de référence de l'agent : `evals e2e --no-cache` (122 questions depuis le J22, scores par lot) ; stabilité de la recherche :
   `evals retrieval --repetitions 3`. Graine fixe `config.RANDOM_SEED` sur Mistral Small.
 
 ## Mise à jour des fiches (J21) : règles en place
@@ -168,8 +172,11 @@ Accents dans le terminal : chaque ligne de commande appelle `console.use_utf8_ou
   (OneDrive) ; ancienne version dans `data/processed.prec/`.
 - **Le jeu de test n'est jamais modifié automatiquement** : fiche attendue disparue → alerte, correction à la main.
 - Alertes (code 2, fenêtre Windows via `scripts/maj_quotidienne.ps1`) : top 5 en baisse de plus de 2 points
-  (`data/maj/reference.json`), bout en bout < 92 % ou hors périmètre ≠ 5/5 (`--e2e`), Neon ≥ 850 Mo
+  (`data/maj/reference.json`), bout en bout < 92 % ou hors périmètre incomplet (`--e2e`), Neon ≥ 850 Mo
   (avertissement à 700 Mo). Erreur technique : code 1. Rapports dans `data/maj/` (jamais écrasés).
+- **Référence liée au jeu de test** (J22) : `reference.json` stocke le nombre de questions ; s'il change, aucune
+  comparaison (alerte « jeu de test modifié : recréez la référence ») ; la recréer avec `maj --nouvelle-reference`
+  (ancienne gardée dans `reference.prec.json`). Référence actuelle : 92,7 % sur 122 questions (14/12/2026).
 - Message d'erreur sans chaîne de connexion (`safe_error`) ; `/api/health?complet=1` : `fiches_du`, `maj`.
 
 ## Outil Annuaire (module D) : règles en place

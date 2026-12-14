@@ -75,7 +75,7 @@ class Services:
     download: Callable[[Path], Path]
     estimate: Callable[[Path], dict[str, Any]]  # fiches.jsonl -> {"tokens", "cost", "created", "modified", ...}
     build: Callable[[Path], dict[str, Any]]  # fiches.jsonl -> bilan (created, modified, deleted, embedded, cost)
-    retrieval: Callable[[Path], dict[str, Any]]  # dossier des rapports -> {"top5" (%), "cost", "rapport"}
+    retrieval: Callable[[Path], dict[str, Any]]  # dossier des rapports -> {"top5" (%), "questions", "cost", "rapport"}
     e2e: Callable[[Path], dict[str, Any]]  # dossier des rapports -> résumé de l'évaluation (+ "rapport")
     sizes: Callable[[], dict[str, float]]  # tailles en Mo : base, fiches, chunks, retours
     today: Callable[[], date] = date.today
@@ -230,20 +230,24 @@ def _run(paths: Paths, options: Options, services: Services, result: MajResult, 
 
     # 6. Recherche (cache de reformulation : mesure comparable)
     if not options.sans_eval:
-        log("Contrôle de la recherche sur les 50 questions…")
+        log("Contrôle de la recherche sur le jeu de test…")
         measure = services.retrieval(paths.reports_dir)
         top5 = float(measure["top5"])
         result.top5, result.cout_reel = top5, result.cout_reel + float(measure.get("cost", 0.0))
         if measure.get("rapport"):
             result.rapports.append(str(measure["rapport"]))
+        questions = int(measure.get("questions", 0))
         reference = load_json(paths.reference)
-        if "top5" in reference:
+        mismatch = quality.reference_mismatch(questions, reference.get("questions")) if "top5" in reference else None
+        if mismatch:  # J22 : jamais de comparaison entre deux jeux de test différents
+            result.alertes.append(mismatch)
+        elif "top5" in reference:
             result.top5_reference = float(reference["top5"])
             alert = quality.retrieval_alert(top5, result.top5_reference)
             if alert:
                 result.alertes.append(alert)
         else:
-            save_json(paths.reference, {"top5": top5, "date": result.jour.isoformat(), "archive": result.archive})
+            save_reference(paths.reference, top5, questions, result.jour, result.archive)
             result.top5_reference, result.reference_creee = top5, True
 
     # 7. Bout en bout (une fois par semaine)
@@ -255,9 +259,34 @@ def _run(paths: Paths, options: Options, services: Services, result: MajResult, 
     result.archives_supprimees = prune_archives(paths.raw_dir, protect=zip_path)
 
 
+def save_reference(path: Path, top5: float, questions: int, day: date, archive: str) -> dict[str, Any]:
+    """Référence de la recherche : score top 5 et nombre de questions du jeu de test mesuré (J22)."""
+    reference = {"top5": top5, "questions": questions, "date": day.isoformat(), "archive": archive}
+    save_json(path, reference)
+    return reference
+
+
+def new_reference(paths: Paths, services: Services) -> dict[str, Any]:
+    """Recrée la référence après un changement du jeu de test, sans toucher à la base (J22).
+
+    L'ancienne référence est gardée dans ``reference.prec.json`` (fichier écrasé en place, jamais de dossier
+    supprimé : OneDrive).
+    """
+    services.log("Mesure de la recherche sur le jeu de test (nouvelle référence)…")
+    measure = services.retrieval(paths.reports_dir)
+    previous = load_json(paths.reference)
+    if previous:
+        save_json(paths.maj_dir / "reference.prec.json", previous)
+    archive = (load_json(paths.etat).get("archive") or {}).get("nom", "")
+    reference = save_reference(paths.reference, float(measure["top5"]), int(measure.get("questions", 0)),
+                               services.today(), archive)
+    return {**reference, "precedente": previous, "cost": float(measure.get("cost", 0.0)),
+            "rapport": measure.get("rapport")}
+
+
 def _e2e(paths: Paths, services: Services, result: MajResult) -> None:
     """Évaluation de bout en bout : alerte sous 92 % ou si le hors périmètre n'est pas complet."""
-    services.log("Évaluation de bout en bout (50 questions, ≈ 0,25 $)…")
+    services.log("Évaluation de bout en bout (jeu de test complet, ≈ 0,60 $ pour 125 questions)…")
     summary = services.e2e(paths.reports_dir)
     result.e2e = float(summary.get("score_e2e", 0.0))
     result.hors_perimetre = f"{summary.get('orientation_succes_auto', 0)}/{summary.get('orientation_n', 0)}"

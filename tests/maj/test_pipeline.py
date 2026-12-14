@@ -43,8 +43,9 @@ J1 = {"F1": ("2026-12-07", "Un, modifié"), "F2": ("2027-01-01", "Deux"), "F30":
 class Fake:
     """Services simulés : enregistrent les appels."""
 
-    def __init__(self, cost=0.002, top5=95.6, size=431.0, build_error=None, e2e_score=96.0):
+    def __init__(self, cost=0.002, top5=95.6, size=431.0, build_error=None, e2e_score=96.0, n_questions=50):
         self.calls: list[str] = []
+        self.n_questions = n_questions
         self.cost, self.top5, self.size, self.build_error, self.e2e_score = cost, top5, size, build_error, e2e_score
         self.questions = [Question(id="Q001", question="?", theme="t", type="normal", fiches_attendues=["F1"])]
 
@@ -65,7 +66,8 @@ class Fake:
 
         def retrieval(directory):
             self.calls.append("retrieval")
-            return {"top5": self.top5, "cost": 0.005, "rapport": "data/maj/rapports/x_retrieval.md"}
+            return {"top5": self.top5, "questions": self.n_questions, "cost": 0.005,
+                    "rapport": "data/maj/rapports/x_retrieval.md"}
 
         def e2e(directory):
             self.calls.append("e2e")
@@ -100,7 +102,8 @@ def test_first_run_updates_the_base_creates_the_reference_and_the_report(paths):
     assert (paths.processed_dir / "fiches.jsonl").read_text(encoding="utf-8").count("\n") == 3
     etat = json.loads(paths.etat.read_text(encoding="utf-8"))
     assert etat["archive"]["nom"] == archive.name and etat["dernier_passage"]["statut"] == "ok"
-    assert json.loads(paths.reference.read_text(encoding="utf-8"))["top5"] == 95.6 and result.reference_creee
+    reference = json.loads(paths.reference.read_text(encoding="utf-8"))
+    assert reference["top5"] == 95.6 and reference["questions"] == 50 and result.reference_creee
     report = (paths.maj_dir / "2026-12-08.md").read_text(encoding="utf-8")
     assert "✅ Mise à jour faite : 3 fiche(s) changée(s), score 95,6 % (référence créée)." in report
     assert abs(result.cout_reel - 0.0053) < 1e-9
@@ -257,3 +260,40 @@ def test_command_line_prints_the_headline_with_accents(paths, capsys):
     out = capsys.readouterr().out
     assert code == 0 and "✅ Mise à jour faite" in out and "Coût réel : 0.0053 $" in out
     assert main(["--zip", str(paths.raw_dir / "absente.zip")], services=Fake().services(), paths=paths) == 1
+
+
+def test_reference_is_refused_when_the_number_of_questions_changes(paths):
+    """J22 : 125 questions ne se comparent pas à une référence mesurée sur 50 (pas de fausse baisse)."""
+    first_run(paths)
+    archive = make_archive(paths.raw_dir / "fiches_particuliers_20261208.zip", J1)
+    result = run(paths, Options(zip_path=archive), Fake(top5=80.0, n_questions=125).services())
+    assert result.code == 2 and result.top5_reference is None
+    assert len(result.alertes) == 1 and "Jeu de test modifié : recréez la référence" in result.alertes[0]
+    assert "125 questions aujourd'hui, 50 questions" in result.alertes[0] and "--nouvelle-reference" in result.alertes[0]
+    assert json.loads(paths.reference.read_text(encoding="utf-8"))["questions"] == 50  # jamais écrasée seule
+
+
+def test_old_reference_without_number_of_questions_is_refused(paths):
+    paths.reference.parent.mkdir(parents=True)
+    paths.reference.write_text('{"top5": 95.6, "date": "2026-12-08"}', encoding="utf-8")
+    result, _ = first_run(paths)
+    assert result.code == 2 and "nombre de questions inconnu" in result.alertes[0]
+
+
+def test_new_reference_then_daily_runs_without_false_alert(paths, capsys):
+    first_run(paths)  # référence sur 50 questions
+    fake = Fake(top5=88.0, n_questions=125)
+    assert main(["--nouvelle-reference"], services=fake.services(), paths=paths) == 0
+    out = capsys.readouterr().out
+    assert "Ancienne référence : 95.6 % en top 5 sur 50 questions" in out
+    assert "Nouvelle référence : 88.0 % en top 5 sur 125 questions" in out
+    assert fake.calls == ["retrieval"]  # ni téléchargement, ni base
+    reference = json.loads(paths.reference.read_text(encoding="utf-8"))
+    assert reference == {"top5": 88.0, "questions": 125, "date": "2026-12-08",
+                         "archive": "fiches_particuliers_20261130.zip"}
+    assert json.loads((paths.maj_dir / "reference.prec.json").read_text(encoding="utf-8"))["questions"] == 50
+    archive = make_archive(paths.raw_dir / "fiches_particuliers_20261208.zip", J1)
+    assert run(paths, Options(zip_path=archive, sans_eval=True), fake.services()).code == 0
+    archive = make_archive(paths.raw_dir / "fiches_particuliers_20261209.zip", J0)
+    result = run(paths, Options(zip_path=archive), Fake(top5=87.5, n_questions=125).services())
+    assert result.code == 0 and result.top5_reference == 88.0 and result.alertes == []

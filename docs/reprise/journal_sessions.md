@@ -422,3 +422,33 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
 - Tests : pytest vert (527 réussis, 2 ignorés ; 43 nouveaux).
 - Coût de la séance ≈ 0,33 $ (embeddings 0,031 $, contrôles de recherche 2 × 0,012 $, e2e 0,254 $).
 
+## J22 – 11/12 et 14/12 – Jeu de test : 122 questions (1/2)
+
+- Spec `docs/spec-J22.md` commitée en premier (11/12). Candidates préparées le 11/12 dans
+  `evals/questions_candidates_J22.md` (75 lignes, 17 « À vérifier » en tête, lien cliquable vers chaque fiche,
+  23 questions des tuiles de l'accueil mot pour mot), à l'aide de `index search`.
+- Code (11/12) : champ facultatif `lot` (`evals/dataset.py`, `LOTS = ("J7-J8", "J22")`, absent = `J7-J8`, valeur
+  inconnue = erreur de `evals check`), répartition par lot dans `evals check`, scores par lot dans les rapports
+  `retrieval` et `e2e` ; `maj` : la référence stocke le nombre de questions et refuse de comparer s'il change
+  (`quality.reference_mismatch`), nouvelle option `--nouvelle-reference` (ancienne gardée dans `reference.prec.json`).
+  Test d'empreinte SHA-256 de Q001-Q050 (`tests/evals/test_dataset.py`).
+- Relecture de Pascal (14/12) : 72 OK, 3 supprimées (n° 58 doublon APL, 68, 77 doublon RSA). Corrections :
+  n° 52 « carte grise » → dossier N367, page sommaire non indexée : traduit par ses fiches (F1050 attendue, F10293,
+  F12118, F1726, F1707 acceptables) ; n° 56 → F14128 attendue (chapitre énergie), F18116 acceptable ; n° 66 → F34421
+  (Coup de pouce Chauffage, la plus récente, 11/12/2026) attendue, F35083 acceptable. Conversion par ajout en fin de
+  fichier (Q001-Q050 intactes octet pour octet) : **Q051-Q122, lot J22**. Le jeu compte 122 questions, pas 125.
+- `evals check` : 122 questions, 0 erreur (4 avertissements anciens : Q001-Q004 sans réponse attendue) ; par type
+  normal 65, aidant 27, fautes 17, hors périmètre 13 ; par lot J7-J8 50, J22 72.
+- Mesures (fiches de l'archive du 14/12/2026) :
+  1. `evals retrieval --label "J22 122 questions"` (sans cache) : **94,5 %** en top 5 sur 109 ; J7-J8 **95,6 %**
+     (inchangé, mêmes échecs Q029 et Q042), J22 **93,8 %** ; top 5 acceptable 99,1 % ; 0,039 $.
+  2. `maj --nouvelle-reference` (72 reformulations nouvelles) : **92,7 %** (J22 : 90,6 %) ; 0,035 $. Même rien
+     réglé, le lot J22 varie de 3 points selon la reformulation (Q059, Q089, Q097 contre Q095).
+  3. `maj --sans-eval` puis `maj` : « Rien de nouveau » (archive déjà traitée, aucun contrôle) ; `maj --force`
+     (0 fiche changée, 0 $ d'embeddings) : 93,6 %, stable, code 0 : **pas de fausse alerte** ; 0,029 $.
+- Échecs du lot J22 classés dans `evals/relecture_J22.md` : aucune fiche attendue absente de l'index ; défauts de
+  recherche (Q052 question générique, Q085 et Q097 détail perdu par la reformulation, Q089 trop-perçu Caf, Q059) ;
+  annotation à trancher par Pascal (Q095 F38537, Q104 F2169). Type `aidant` : 81,5 % en top 5 dans la référence.
+- Tests : pytest vert (537 réussis, 2 ignorés ; 10 nouveaux).
+- Coût de la séance ≈ 0,10 $ (trois mesures de recherche ; quelques `index search` le 11/12).
+

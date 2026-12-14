@@ -54,6 +54,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     print(f"{report.count} questions dans {args.questions}")
     print("Par type : " + ", ".join(f"{k} {v}" for k, v in sorted(report.by_type.items())))
     print("Par thème : " + ", ".join(f"{k} {v}" for k, v in sorted(report.by_theme.items())))
+    print("Par lot : " + ", ".join(f"{k} {v}" for k, v in sorted(report.by_lot.items())))
     for warning in report.warnings:
         print(f"  avertissement : {warning}")
     for error in report.errors:
@@ -118,6 +119,8 @@ def cmd_retrieval(args: argparse.Namespace) -> int:
     print(f"Score principal (top {args.k} attendue) : {g['top5_attendue']:.1f} % sur {g['n']} questions")
     print(f"Top {args.k} acceptable : {g['top5_acceptable']:.1f} % · top 1 : {g['top1']:.1f} % · "
           f"rappel@20 : {g['rappel20']:.1f} % · MRR : {g['mrr']:.3f}")
+    for lot, m in run["metriques"]["par_lot"].items():
+        print(f"  lot {lot} : {m['top5_attendue']:.1f} % en top {args.k} sur {m['n']} questions")
     print(f"Échecs : {failures} · erreurs : {g['erreurs']} · durée moyenne : {g['duree_moyenne']:.1f} s")
     print(f"Coût estimé : {run['meta']['cout_estime_dollars']:.4f} $")
     print(f"Rapport : {md_path}")
