@@ -14,7 +14,7 @@ DEFAULT_FICHES = Path("data/processed/fiches.jsonl")
 TYPES = ("normal", "aidant", "fautes", "hors_perimetre")
 BEHAVIOURS = ("repondre", "orienter")
 DEFAULT_LOT = "J7-J8"  # Q001-Q050 n'ont pas de champ « lot » (J22)
-LOTS = (DEFAULT_LOT, "J22")  # lots connus : en ajouter un à chaque extension du jeu
+LOTS = (DEFAULT_LOT, "J22", "J23")  # lots connus : en ajouter un à chaque extension du jeu
 ID_PATTERN = re.compile(r"Q\d{3}")
 
 
