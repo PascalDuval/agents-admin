@@ -18,7 +18,7 @@ sources ci-dessous. Les points incertains sont à faire valider par un juriste a
 | Mistral AI, sous-traitance | [legal.mistral.ai – Data Processing Addendum](https://legal.mistral.ai/terms/data-processing-addendum) (en vigueur au 27/07/2026) | Mistral est sous-traitant pour les données des clients ; responsable de traitement pour la surveillance des abus (sauf « zero data retention »). |
 | Mistral AI, entraînement | Conditions commerciales, § 4.2 ; aide Mistral, article 347617 | Pas d'entraînement sur les données clients, sauf cas d'opt-in / opt-out ; pour le paiement à l'usage, « droit de refuser à tout moment » (pas écrit « désactivé par défaut »). |
 | Mistral AI, ZDR | Aide Mistral, article 347612 | « Zero data retention » : seulement pour des appels sans état, sur demande, à la discrétion de Mistral. |
-| Mistral AI, conservation | — | **Durée de conservation des données de l'API : non trouvée** dans les pages publiques. |
+| Mistral AI, conservation | [legal.mistral.ai/terms/privacy-policy](https://legal.mistral.ai/terms/privacy-policy/?lang=en), § 5 « How long do we keep your personal data? » (lu le 14/12/2026 dans le code source de la page : le texte est chargé par JavaScript) | « Data we use to provide our APIs to you: Except for specific APIs, we keep your Input and Output for the period necessary to generate the Output and then for thirty (30) rolling days to monitor abuse (unless zero data retention is activated). » Exceptions : Agents API (jusqu'à la fermeture du compte) et Fine-Tuning API ; nous utilisons seulement `chat/completions` et `embeddings` → **30 jours**. Version française : « … puis pour trente (30) jours additionnels pour des raisons de modération. » Contact données personnelles : privacy@mistral.ai (DPA, annexe 1). |
 | Mistral AI, société et sous-traitants | trust.mistral.ai | Siège : 15 rue des Halles, 75001 Paris. Sous-traitants : Mistral Compute France, Azure (Suède, Norvège), Google (Pays-Bas, Belgique ; États-Unis pour le point d'accès US), CoreWeave (EEE). **Pas de garantie « tout dans l'UE »** : la page le dit. |
 | Voix (Web Speech API) | MDN, `SpeechRecognition` | « Sur certains navigateurs… la reconnaissance passe par un serveur : l'audio est envoyé à un service web. » Que Chrome Android envoie la voix à Google **n'est pas écrit** dans une source officielle consultée : la page dit « peut être envoyée… (avec Chrome : Google) ». |
 
@@ -29,7 +29,8 @@ sources ci-dessous. Les points incertains sont à faire valider par un juriste a
    page de mentions indique v2.0. → question posée dans le courriel à la DILA.
 3. **Usage commercial futur** (palier 2) et **usage par une IA** (extraits reformulés) → courriel à la DILA.
 4. **Base légale** des traitements (intérêt légitime ou consentement) : non tranchée, emplacement à remplir.
-5. **Durée de conservation chez Mistral** : non publiée ; à demander à Mistral (ou passer en « zero data retention »).
+5. **Durée de conservation chez Mistral** : 30 jours après la réponse (politique de confidentialité, § 5) ; question
+   envoyée à privacy@mistral.ai le 14/12 (confirmation, et « zero data retention » possible ?).
 6. **Transferts hors UE** possibles par les sous-traitants de Mistral : faut-il une mention plus précise ?
 7. **Voix dans Chrome** : formulation prudente (« peut être envoyée ») faute de source officielle.
 8. **Responsabilité limitée** (« fourni tel quel ») : portée réelle pour un service gratuit à des particuliers.
@@ -47,7 +48,7 @@ Le serveur **refuse de démarrer** avec `ENV=production` tant qu'il en reste (`c
 | `mentions-legales.html` | Contact : adresse e-mail dédiée |
 | `mentions-legales.html` | Hébergeur : nom, adresse, téléphone (J25) |
 | `donnees-personnelles.html` | Durée des journaux chez l'hébergeur (J25) |
-| `donnees-personnelles.html` | Durée de conservation chez Mistral (à demander) |
+| ~~`donnees-personnelles.html`~~ | ~~Durée de conservation chez Mistral~~ : **30 jours**, rempli le 14/12/2026 |
 | ~~`donnees-personnelles.html`~~ | ~~Refus de l'entraînement revérifié~~ : **fait le 14/12/2026** (voir ci-dessous) |
 | `donnees-personnelles.html` | Base légale (à faire valider) |
 | `donnees-personnelles.html` | Contact : adresse e-mail dédiée |

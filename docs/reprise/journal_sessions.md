@@ -539,3 +539,6 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
 - Mistral, menu « Confidentialité » (14/12) : « Autoriser l'utilisation de vos appels API pour entraîner les modèles »
   était **resté activé** depuis le J1 (l'opt-out noté au J1 n'avait pas été fait) ; **désactivé** par Pascal ; modèles
   Labs désactivés. Capture `docs/captures/J24/` ; page « Données personnelles » mise à jour (9 emplacements restants).
+- Conservation chez Mistral : la politique de confidentialité (§ 5, texte trouvé dans le code source de la page)
+  donne **30 jours** après la réponse pour la surveillance des abus (sauf « zero data retention ») ; page remplie
+  (8 emplacements restants). Courriel envoyé par Pascal à privacy@mistral.ai (confirmation, ZDR).

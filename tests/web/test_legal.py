@@ -100,6 +100,7 @@ def test_personal_data_table_matches_the_code():
     assert "30 jours au plus" in text and "Seulement sur votre téléphone" in text
     assert "sans question, réponse, commune ni IP" in text
     assert "Mistral AI" in text and 'id="voix"' in html
+    assert "puis 30 jours pour détecter les abus" in text  # politique de confidentialité de Mistral, § 5
     assert 'href="https://www.cnil.fr/fr/plaintes"' in html
 
 
