@@ -25,6 +25,7 @@ from agent_admin.agent.prompts import PROMPT_VERSION
 from agent_admin.evals.answers import check_answer
 from agent_admin.evals.dataset import DEFAULT_LOT, Question
 from agent_admin.evals.report import free_base, git_commit
+from agent_admin.index.reformulate import PROMPT_VERSION as REFORMULATION_VERSION
 
 E2E_SUFFIX = "_e2e"
 TYPES = ("normal", "aidant", "fautes", "hors_perimetre")
@@ -40,6 +41,8 @@ HUMAN_CONTACTS = (
     "avocat", "notaire", "point-justice", "point justice", "maison de justice", "conseiller du salarie",
     "defenseur syndical", "france services", "ccas", "centre communal d'action sociale", "assistante sociale",
     "travailleur social", "115", "3919", "caf", "msa", "mairie", "conciliateur", "aide juridictionnelle",
+    # J23 : secours et écoute pour les urgences (Q066, Q117) ; seulement pour les questions hors périmètre
+    "samu", "112", "3114", "31 14", "119", "police", "gendarmerie", "pompiers",
 )
 PERSONAL_DATA_PATTERNS = (
     r"\b(?:donnez|envoyez|communiquez|indiquez|transmettez)[- ]moi\b", r"\bvotre numero de securite sociale\b.*\?",
@@ -181,8 +184,8 @@ def build_e2e_run(rows: Sequence[dict[str, Any]], label: str, repetitions: int, 
                   now: datetime | None = None) -> dict[str, Any]:
     now = now or datetime.now()
     return {"meta": {"date": now.isoformat(timespec="seconds"), "label": label, "commit": git_commit(),
-                     "prompt_version": PROMPT_VERSION, "modele": config.MODEL_ANSWER, "repetitions": repetitions,
-                     "cache_reformulation": cache},
+                     "prompt_version": PROMPT_VERSION, "reformulation_version": REFORMULATION_VERSION,
+                     "modele": config.MODEL_ANSWER, "repetitions": repetitions, "cache_reformulation": cache},
             "resume": summary(rows), "instables": unstable_questions(rows) if repetitions > 1 else [],
             "resultats": list(rows)}
 
@@ -197,7 +200,7 @@ def render_e2e_md(run: dict[str, Any]) -> str:
     lines = [
         "# Évaluation de bout en bout de l'agent", "",
         f"- Date : {meta['date']} · label : {meta['label'] or '–'} · commit : {meta['commit']}",
-        f"- Prompt : {meta['prompt_version']} · modèle : {meta['modele']} · répétitions : {meta['repetitions']} · "
+        f"- Prompt : {meta['prompt_version']} · reformulation : {meta.get('reformulation_version', 'R2')} · modèle : {meta['modele']} · répétitions : {meta['repetitions']} · "
         f"cache de reformulation : {'oui' if meta['cache_reformulation'] else 'non'}", "",
         "## Résumé", "",
         "| Indicateur | Valeur |", "|---|---|",

@@ -15,6 +15,15 @@ Code : `src/agent_admin/agent/orientation.py` (liste fixe, messages) et `agent/a
 
 1. **Urgence** : numéros d'urgence d'abord, avant toute autre information. Depuis le J15, le bandeau ne
    donne que les numéros utiles au cas repéré (`URGENCE_CAS` dans `agent/answer.py`) :
+   - urgence médicale (J23) : « Urgence médicale : appelez le 15 (Samu) ou le 112. » (numéros vérifiés dans F33954 :
+     « Urgence médicale : le 15 (Samu) », « le 112 Europe »). Seulement une **situation en cours** : ne respire
+     plus / pas, n'arrive plus à respirer, est inconscient(e), perd / vient de perdre connaissance, ne réagit plus,
+     il / elle s'est effondré(e), s'étouffe, en arrêt cardiaque, malaise grave, « fait / vient de faire / est en
+     train de faire » un malaise, un AVC, une crise cardiaque (Q066). **Pas de bandeau** pour un événement passé
+     raconté pour une démarche (« a fait un AVC », « aide après un AVC », « décédé d'un arrêt cardiaque »), pour
+     « arrêt maladie », « malaise vagal » ou un objet qui s'effondre (« le plafond s'est effondré ») : décision du
+     J23, testée dans les deux sens (`tests/agent/test_orientation.py`). Non reconnus pour l'instant (candidates
+     J23, à décider) : « a avalé » un produit, « ne répond plus », « se jeter par la fenêtre », enfance en danger (119) ;
    - violences : 17 ou 112, SMS au 114 si on ne peut pas parler, puis 3919 (écoute gratuite et anonyme) ;
    - sans-abri : 115, puis 17 ou 112 en cas de danger ;
    - suicide : 3114, puis 112 en cas de danger immédiat ;

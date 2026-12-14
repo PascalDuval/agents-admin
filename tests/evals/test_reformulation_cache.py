@@ -69,3 +69,9 @@ def test_file_is_plain_json(tmp_path):
     data = json.loads(path.read_text(encoding="utf-8"))
     (entry,) = data.values()
     assert set(entry) == set(cache_mod.CACHED_FIELDS)
+
+
+def test_key_changes_with_reformulation_version(monkeypatch):
+    before = cache_key("question")
+    monkeypatch.setattr(reformulate_module, "PROMPT_VERSION", "R99")
+    assert cache_key("question") != before

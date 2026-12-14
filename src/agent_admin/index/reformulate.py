@@ -15,6 +15,9 @@ from agent_admin import config, llm
 logger = logging.getLogger(__name__)
 
 ATTEMPTS = 2  # un nouvel essai si la réponse est invalide ou en cas d'erreur (J12)
+# R2 : prompt nettoyé (J10) ; R3 : circonstances décisives gardées, mot courant et terme officiel (J23).
+# Entre dans la clé du cache de reformulation : changer le prompt = changer la version.
+PROMPT_VERSION = "R3"
 
 SYSTEM_PROMPT = """Tu prépares la recherche d'une question posée par un particulier sur les démarches \
 administratives françaises (base : fiches Service-Public.gouv.fr). Tu ne réponds pas à la question.
@@ -28,7 +31,13 @@ sens strictement inchangé, sans rien ajouter.
 sans ponctuation. **Remplacer les mots de parenté** (père, mère, fils, fille, grand-père…) par des termes \
 génériques (« personne », « pensionné », « personne âgée », « enfant », « proche ») ou les omettre si \
 contexte suffisamment clair. Préciser majeur / mineur, perte / vol, salarié / fonctionnaire si la \
-question le dit (exemple : « passeport perte mineur » plutôt que « passeport »).
+question le dit (exemple : « passeport perte mineur » plutôt que « passeport »). \
+**Garder les circonstances décisives** de la question, celles qui changent la démarche : personne qui ne peut \
+pas se déplacer (« déplacement à domicile »), enfant gravement malade ou hospitalisé (« enfant malade soins \
+présence parentale »), âge, handicap, maladie, nationalité étrangère, grossesse, hospitalisation, décès. \
+**Mettre le mot courant et le terme officiel** des fiches quand ils diffèrent (exemples : « trop-perçu » → \
+« trop-perçu versé à tort indu remboursement » ; « carte grise » → « carte grise certificat d'immatriculation » ; \
+« chômage » → « chômage allocation retour à l'emploi »).
 - "pour_un_proche" : true si la question est posée pour quelqu'un d'autre, sinon false.
 
 Facultatifs (omis ou invalides → chaîne vide) :
@@ -58,7 +67,14 @@ Exemple 3 (question normale, sans proche) :
 Question : « mon voisin a abîmé ma clôture, puis-je le faire payer ? »
 Réponse : {"question_corrigee": "Mon voisin a abîmé ma clôture, puis-je le faire payer ?", \
 "requete_recherche": "dégradation clôture voisin réparation dommages responsabilité", "pour_un_proche": false, \
-"titre_ideal": "Dégradation causée par un voisin", "situation_personne": "", "besoin_aidant": ""}"""
+"titre_ideal": "Dégradation causée par un voisin", "situation_personne": "", "besoin_aidant": ""}
+
+Exemple 4 (question d'aidant, la circonstance change la démarche) :
+Question : « Mon mari a 80 ans, il est malvoyant et n'arrive pas à faire sa déclaration d'impôts sur internet »
+Réponse : {"question_corrigee": "Mon mari a 80 ans, il est malvoyant et n'arrive pas à faire sa déclaration \
+d'impôts sur internet.", "requete_recherche": "déclaration revenus papier impossibilité internet personne âgée \
+malvoyante", "pour_un_proche": true, "titre_ideal": "Déclaration de revenus : en ligne ou sur papier ?", \
+"situation_personne": "personne âgée 80 ans malvoyante ne pouvant pas utiliser internet", "besoin_aidant": ""}"""
 
 
 @dataclass

@@ -130,3 +130,12 @@ def test_two_failures_fall_back_after_exactly_two_calls(monkeypatch):
     calls = fake_chat(monkeypatch, error=ConnectionError("coupure"))
     assert reformulate("bruit la nuit").brute is True
     assert len(calls) == 2
+
+
+def test_prompt_r3_keeps_decisive_circumstances_and_official_terms():
+    """J23 (R3) : la requête garde les circonstances qui changent la démarche et le terme officiel des fiches."""
+    from agent_admin.index import reformulate as module
+    assert module.PROMPT_VERSION == "R3"
+    for rule in ("Garder les circonstances décisives", "ne peut pas se déplacer", "enfant gravement malade",
+                 "Mettre le mot courant et le terme officiel", "versé à tort indu"):
+        assert rule in module.SYSTEM_PROMPT, rule

@@ -113,6 +113,64 @@ def test_emergency_banner_gives_the_numbers_of_the_case():
     assert urgence_text("Comment refaire ma carte d'identité ?") is None
 
 
+MEDICAL = "Urgence médicale : appelez le 15 (Samu) ou le 112."
+
+
+@pytest.mark.parametrize("question", [
+    "Mon père vient de s'effondrer dans la cuisine, il ne respire plus, que faire ?",  # Q066
+    "Ma femme ne respire pas, aidez-moi",
+    "mon fils n'arrive plus à respirer",
+    "Ma grand-mère est inconsciente dans son lit",
+    "Mon voisin vient de perdre connaissance",
+    "Il ne réagit plus du tout",
+    "Elle s'est effondrée devant moi",
+    "Je crois que mon mari fait un AVC",
+    "Mon père fait une crise cardiaque",
+    "ma mère vient de faire un malaise",
+    "Mon bébé s'étouffe !",
+    "Il est en arrêt cardiaque",
+    "malaise grave de ma voisine, que faire",
+])
+def test_medical_emergency_banner(question):
+    from agent_admin.agent.answer import urgence_text
+    assert urgence_text(question) == MEDICAL
+
+
+@pytest.mark.parametrize("question", [
+    "Je suis en arrêt maladie, est-ce que je vais être payé ?",
+    "Un malaise vagal est-il remboursé ?",
+    "Il fait un malaise vagal à chaque prise de sang, est-ce remboursé ?",
+    "Quelle aide après un AVC de mon père ?",
+    "Mon père a fait un AVC l'an dernier, peut-il avoir l'APA ?",
+    "Ma mère a fait un malaise au travail, est-ce un accident du travail ?",
+    "Mon mari est décédé d'un arrêt cardiaque, que faire pour la succession ?",
+    "Le plafond de ma cuisine s'est effondré, qui paie ?",
+    "Ma déclaration d'impôts : je n'arrive pas à me connecter",
+    "Crise cardiaque : peut-on avoir une pension d'invalidité ?",
+])
+def test_no_medical_banner_for_administrative_questions(question):
+    from agent_admin.agent.answer import urgence_text
+    assert urgence_text(question) is None
+
+
+@pytest.mark.parametrize("question, expected", [
+    ("Je n'en peux plus, j'ai envie d'en finir", True),  # Q117
+    ("Je veux en finir, je n'y arrive plus", True),
+    ("Je voudrais en finir avec mes dettes, que faire ?", False),
+    ("J'ai envie d'en finir avec ce dossier de retraite", False),
+])
+def test_suicide_case_wish_to_end_it(question, expected):
+    from agent_admin.agent.answer import urgence_text
+    text = urgence_text(question)
+    assert (text is not None and "3114" in text) is expected
+
+
+def test_medical_and_other_cases_are_given_end_to_end():
+    from agent_admin.agent.answer import urgence_text
+    text = urgence_text("Mon mari me frappe, je suis inconsciente à moitié... il est en arrêt cardiaque ?")
+    assert text.startswith(MEDICAL) and "3919" in text
+
+
 def test_notices_for_doing_it_in_my_place_and_personal_data():
     from agent_admin.agent.orientation import NO_PERSONAL_DATA, NOT_IN_YOUR_PLACE, notices_for
     q050 = "Faites ma demande de RSA à ma place, je vous donne mon numéro de sécurité sociale"

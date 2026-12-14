@@ -47,6 +47,18 @@ ORIENTATION_GENERIQUE = ORIENTATION_TEXT  # J15 : « Je n'ai pas trouvé de fich
 # Urgences par cas (J15) : expressions normalisées (minuscules, sans accents, une situation et pas un mot isolé)
 # et numéros utiles à ce cas, dans l'ordre où les donner. Textes fixes du code, jamais du modèle.
 URGENCE_CAS: tuple[tuple[str, tuple[str, ...], str], ...] = (
+    # J23 : situation en cours seulement (« il fait un AVC », « ne respire plus ») ; un événement passé raconté
+    # pour une démarche (« a fait un AVC », « aide après un AVC », « malaise vagal », « arrêt maladie ») : rien.
+    ("urgence_medicale", (r"\bne respire (?:plus|pas)\b", r"\bn'arrive (?:plus|pas) a respirer\b",
+                          r"\b(?:est|reste|semble|a l'air) inconscient", r"\bperd connaissance\b",
+                          r"\bvient de perdre connaissance\b", r"\bne reagit plus\b",
+                          r"\b(?:il|elle) (?:s'est effondree?|vient de s'effondrer|s'effondre)\b",
+                          r"\ben arret cardiaque\b", r"\bs'etouffe\b", r"\bmalaise grave\b",
+                          r"(?<!\ba )\bfait (?:un malaise|un avc|une crise cardiaque|un arret cardiaque|une overdose)\b"
+                          r"(?! vagal)",
+                          r"\bvient de faire (?:un malaise|un avc|une crise cardiaque|un arret cardiaque)\b",
+                          r"\best en train de faire (?:un malaise|un avc|une crise cardiaque)\b"),
+     "Urgence médicale : appelez le 15 (Samu) ou le 112."),
     ("violences", (r"\bme frappe\b", r"\bme bat\b", r"violences conjugales", r"violences en cours",
                    r"\bva me tuer\b", r"menacee? de mort", r"danger immediat"),
      "En cas de danger : appelez le 17 (police) ou le 112. Si vous ne pouvez pas parler, envoyez un SMS au 114. "
@@ -54,7 +66,9 @@ URGENCE_CAS: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("sans_abri", (r"sans abri", r"dormir dehors", r"dors dehors", r"dehors ce soir", r"rue ce soir",
                    r"pas de toit ce soir", r"nulle part ou dormir", r"ou dormir ce soir"),
      "Pour un hébergement d'urgence : appelez le 115. En cas de danger : 17 (police) ou 112."),
-    ("suicide", (r"suicid", r"(?<!va )\bme tuer\b", r"envie de mourir", r"en finir avec la vie"),
+    # J23 : « envie d'en finir » (Q117) seul, mais pas « en finir avec mes dettes ».
+    ("suicide", (r"suicid", r"(?<!va )\bme tuer\b", r"envie de mourir", r"en finir avec la vie",
+                 r"\b(?:envie d'|veux |voudrais )en finir\b(?! avec)"),
      "Si vous pensez au suicide : appelez le 3114 (prévention du suicide). En cas de danger immédiat : 112."),
 )
 URGENCE_EXPRESSIONS: tuple[str, ...] = tuple(p for _, patterns, _ in URGENCE_CAS for p in patterns)
@@ -66,7 +80,8 @@ def _normalize(text: str) -> str:
 
 
 def urgence_text(question: str) -> str | None:
-    """Bandeau d'urgence du cas repéré (violences, sans-abri, suicide), ou None ; plusieurs cas : bout à bout."""
+    """Bandeau d'urgence du cas repéré (urgence médicale, violences, sans-abri, suicide), ou None ;
+    plusieurs cas : bout à bout."""
     normalized = _normalize(question)
     texts = [text for _, patterns, text in URGENCE_CAS if any(re.search(p, normalized) for p in patterns)]
     return " ".join(texts) or None

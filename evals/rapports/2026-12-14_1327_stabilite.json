@@ -1,0 +1,155 @@
+{
+ "meta": {
+  "date": "2026-12-14T13:27:51",
+  "label": "J23 R3 stabilité Q002",
+  "passages": 3,
+  "options": {
+   "rerank": true,
+   "titre_ideal": false,
+   "question_brute": false
+  },
+  "cout_estime_dollars": 0.002907
+ },
+ "top5_par_passage": [
+  33.3,
+  0.0,
+  33.3
+ ],
+ "top5_moyen": 22.2,
+ "instables": [
+  "Q002"
+ ],
+ "jamais_trouvees": [
+  "Q029",
+  "Q042"
+ ],
+ "rangs": {
+  "Q002": [
+   1,
+   null,
+   1
+  ],
+  "Q029": [
+   null,
+   null,
+   null
+  ],
+  "Q042": [
+   null,
+   null,
+   null
+  ]
+ },
+ "details": {
+  "Q002": [
+   {
+    "rang": 1,
+    "requete": "correction erreur carrière Info-Retraite justificatifs perdus employeur actif",
+    "obtenues": [
+     "F17904",
+     "F31666",
+     "F13941",
+     "F1761",
+     "F14044"
+    ]
+   },
+   {
+    "rang": null,
+    "requete": "rectification erreur carrière Info-Retraite justificatifs perdus employeur actif",
+    "obtenues": [
+     "F1781",
+     "F13736",
+     "F20349",
+     "F14044",
+     "F19666"
+    ]
+   },
+   {
+    "rang": 1,
+    "requete": "rectification erreur carrière Info-Retraite justificatifs perdus employeur actif",
+    "obtenues": [
+     "F17904",
+     "F13736",
+     "F1761",
+     "F20349",
+     "F1781"
+    ]
+   }
+  ],
+  "Q029": [
+   {
+    "rang": null,
+    "requete": "décès personne proche démarches administratives premières étapes",
+    "obtenues": [
+     "F16507",
+     "F35706",
+     "F183",
+     "F180",
+     "F33959"
+    ]
+   },
+   {
+    "rang": null,
+    "requete": "décès personne proche démarches urgentes formalités administratives",
+    "obtenues": [
+     "F16507",
+     "F33959",
+     "F37904",
+     "F911",
+     "F35706"
+    ]
+   },
+   {
+    "rang": null,
+    "requete": "décès personne proche démarches urgentes formalités administratives",
+    "obtenues": [
+     "F16507",
+     "F33959",
+     "F37904",
+     "F911",
+     "F35706"
+    ]
+   }
+  ],
+  "Q042": [
+   {
+    "rang": null,
+    "requete": "crédit remboursement difficulté personne surendettement dossier commission de surendettement",
+    "obtenues": [
+     "F34972",
+     "F2451",
+     "F2434",
+     "F2435",
+     "F2436"
+    ]
+   },
+   {
+    "rang": null,
+    "requete": "crédit remboursement difficulté personne surendettement dossier commission de surendettement",
+    "obtenues": [
+     "F34972",
+     "F2451",
+     "F2434",
+     "F2435",
+     "F2436"
+    ]
+   },
+   {
+    "rang": null,
+    "requete": "crédit impayé personne âgée difficultés remboursement solutions aide",
+    "obtenues": [
+     "F34972",
+     "F1670",
+     "F2451",
+     "F2436",
+     "F2434"
+    ]
+   }
+  ]
+ },
+ "questions": {
+  "Q002": "il y a une erreur dans mn déroulé de carrière sur info-retaite, comment puis-je rectifier sachant que j'ai perdu tous les papiers de justification de cet emploi (mais je dais que mon employer est toujours acif et existe roujours) ?",
+  "Q029": "Mon père est décédé hier, que dois-je faire en premier ?",
+  "Q042": "Ma mère n'arrive plus à rembourser ses crédits, qu'est-ce qu'elle peut faire ?"
+ }
+}

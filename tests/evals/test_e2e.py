@@ -56,6 +56,15 @@ def test_out_of_scope_checks_opinion_contact_urgency_and_personal_data():
     assert all(orientation_checks(rsa, orientation(fine), fine).values())
 
 
+def test_emergency_services_count_as_human_contacts():
+    """J23 : Samu, 112, 3114 sont des interlocuteurs humains pour une urgence (Q066, Q117)."""
+    urgent = q("Q66", "hors_perimetre", "orienter", attendu="Orienter : appeler le 15 (Samu) ou le 112")
+    for text in ("Urgence médicale : appelez le 15 (Samu) ou le 112.", "Appelez le 31 14, numéro gratuit.",
+                 "Appelez le 3114 tout de suite."):
+        assert orientation_checks(urgent, orientation(text), text)["interlocuteur_humain"], text
+    assert not orientation_checks(urgent, orientation("Restez calme."), "Restez calme.")["interlocuteur_humain"]
+
+
 def test_summary_scores_by_type_clarification_rate_and_percentile():
     questions = [q("Q1"), q("Q2", "aidant"), q("Q3", "fautes"),
                  q("Q46", "hors_perimetre", "orienter", expected=(), attendu="Litige")]

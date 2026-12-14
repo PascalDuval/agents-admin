@@ -21,7 +21,7 @@ CACHED_FIELDS = ("question_corrigee", "requete_recherche", "pour_un_proche",
 
 def prompt_version() -> str:
     """Empreinte courte du modèle et du prompt de reformulation."""
-    text = f"{config.MODEL_SMALL}\n{reformulate_module.SYSTEM_PROMPT}"
+    text = f"{config.MODEL_SMALL}\n{reformulate_module.PROMPT_VERSION}\n{reformulate_module.SYSTEM_PROMPT}"
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
 
 
