@@ -107,3 +107,26 @@ de tout cela.
 Plus petite instance payante, veille réglable, tâche programmée possible : ≈ quelques dollars par mois selon la
 page des prix (offres affichées le 15/12 : Pro 29 $/mois pour l'organisation, plus l'instance). Décision à
 prendre avec Pascal ; d'ici là, rien ne coûte (« You will never be charged when using the `free` web Service »).
+
+## 7. Hébergeurs gratuits comparés (15/12/2026, après l'arrêt Koyeb)
+
+Critères : gratuit **sans carte bancaire**, données dans l'UE, Python ASGI ou Docker, HTTPS, sortie vers
+`api.mistral.ai` (443) et Neon (5432), en-tête d'IP documenté.
+
+| | alwaysdata (Paris) | blitz.cloud (Regensburg) | Render (San Francisco) |
+|---|---|---|---|
+| Sources | [offres](https://www.alwaysdata.com/en/offers/), [limites](https://help.alwaysdata.com/fr/docs/caracteristiques-techniques/limites/), [stack HTTP](https://help.alwaysdata.com/fr/docs/hebergement-web/sites/stack-http/), [mentions](https://www.alwaysdata.com/fr/mentions-legales/), CGV (PDF) | [accueil](https://blitz.cloud/), [limites](https://blitz.cloud/docs/limits/), [conditions](https://blitz.cloud/terms/), [imprint](https://blitz.cloud/imprint/), [confidentialité](https://blitz.cloud/privacy/) | [free](https://render.com/docs/free), [prix](https://render.com/pricing), [régions](https://render.com/docs/regions), [terms](https://render.com/terms) |
+| Carte bancaire | non documenté | **non** (« without a credit card ») | non documenté (vérification de carte seulement si ajoutée) |
+| Lieu | **France** ; CGV : « Aucun transfert de données hors de l'Union européenne » | Allemagne / Finlande (Hetzner) ; **Cloudflare (US)** en frontal | Frankfurt possible ; société américaine |
+| Mémoire / CPU | 256 Mo, ¼ CPU | 512 Mo (pool), ½ cœur max | 512 Mo, 0,1 CPU |
+| Veille / réveil | arrêt après 30 min d'inactivité (général, configurable) ; réveil non documenté | 30 min ; réveil ≈ 10 s, **seulement par une visite de navigateur** ; pause si aucune personne en 7 jours | 15 min ; réveil ≈ 1 min |
+| Docker | **non** sur l'offre gratuite ; Python « Programme utilisateur » (`uvicorn … --port $PORT --host $IP`) | oui (amd64) | oui |
+| Requêtes longues (SSE) | « Durée d'une requête : Aucune » | non documenté | non documenté |
+| Sorties 443 / 5432 | « Aucun filtrage » | autorisées (tableau des ports) | non documenté |
+| IP du visiteur | `X-Forwarded-For` et `X-Real-IP` = IP de l'usager ; **« supprimés des requêtes entrantes s'ils y figurent »** (écrasés) | non documenté | non documenté |
+| Journaux | données de connexion : 1 an au plus (CGV, art. R10-13 CPCE) | IP en empreinte quotidienne, ≈ 5 h ; sortie de l'appli jusqu'au redémarrage | 7 jours (offre Hobby) |
+| Mentions légales | ALWAYSDATA SARL, RCS Paris 492 893 490, 91 rue du Faubourg Saint-Honoré, 75008 Paris | BlitzWorks UG, HRB 21609 Regensburg | Render Services, Inc., 525 Brannan Street, San Francisco ; tél. 415-319-8186 |
+| Réserve | offre gratuite « For **personal** needs » ; compte gratuit suspendable « si la légitimité de ce dernier est contestée » | barre « Made with blitz.cloud » sur les pages HTML ; réveil par la PWA (requête `fetch`) incertain | hors UE (société), réveil 1 min > délai de 45 s |
+
+Avec `client_ip` : chez alwaysdata, l'en-tête n'a qu'une valeur (celle du proxy), donc « dernière entrée » = bonne
+IP ; ailleurs, à vérifier par un essai (deux réseaux + faux en-tête).
