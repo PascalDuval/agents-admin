@@ -1,4 +1,4 @@
-# Planning du palier 1 (état au 14/12/2026, fin de J24)
+# Planning du palier 1 (état au 14/12/2026, fin de J24, spec J25 écrite)
 
 Rythme : séances de 3 h, du lundi au vendredi, créneau par défaut 9 h 30 – 12 h 30. Le planning a été avancé plusieurs fois (le travail va plus vite que prévu) : J1 à J7 ont été faits du 30/11 au 02/12.
 Agenda Google : événements titrés « [Agent admin] Jn – … » dans le calendrier lacsaplavud@gmail.com (identifiants en bas de page).
@@ -29,7 +29,7 @@ Agenda Google : événements titrés « [Agent admin] Jn – … » dans le cale
 | J22 | 11/12 → 14/12 | ✅ fait | Jeu de test vers 200 questions (1/2) : 75 candidates préparées par Claude Code (11/12), relues par Pascal (72 OK, 3 supprimées), champ `lot`, Q001-Q050 figées, référence de la MAJ liée au nombre de questions | 122 questions ; top 5 : 95,6 % (Q001-Q050), 90,6 à 93,8 % (Q051-Q122) |
 | J23 | lun. 14/12 | ✅ fait | Bout en bout sur 122 questions, urgence médicale, reformulation R3 (aidants), annotations Q095 / Q104, 78 candidates Q123-Q200 préparées, relues par Pascal (78 OK) et ajoutées au rattrapage du 14/12 | **90,2 %** de bout en bout sur 122 (départ 88,5 %) ; **rattrapage : 200 questions, 90,5 %** de bout en bout, hors périmètre 21/21, recherche 93,3 % |
 | J24 | lun. 14/12 (15 h 30) | ✅ fait | Mentions légales (licence DILA), conditions, données personnelles, déclaration d'accessibilité, purge des `retours` à 12 mois, brouillon du courriel à la DILA (usage commercial) | 4 pages légales (emplacements `[À COMPLÉTER]` pour le J25), `docs/legal-J24.md`, 0 $ |
-| J25 | mar. 15/12 | à faire | Mise en ligne chez Koyeb (instance gratuite, Frankfurt ; choix de Pascal le 14/12), pages légales complétées | URL publique de test |
+| J25 | mar. 15/12 | à faire (spec écrite : docs/spec-J25.md) | Mise en ligne chez Koyeb (instance gratuite, Frankfurt ; choix de Pascal le 14/12), pages légales complétées | URL publique de test |
 | J26 | mer. 16/12 | à faire | Recruter 10-20 testeurs (France Services, association d'aide au numérique, aidants) | Testeurs confirmés |
 | J27 | lun. 04/01 | à faire | Sessions de test (1) | Notes |
 | J28 | mar. 05/01 | à faire | Sessions de test (2) + tri des retours | Corrections priorisées |

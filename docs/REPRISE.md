@@ -32,7 +32,7 @@ uv run pytest                                  # attendu : 599 réussis, 2 ignor
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple, sans Mistral : http://127.0.0.1:8000
 ```
 
-### 2.3 Fin du J24 (14/12) et suite – spec J25 à écrire
+### 2.3 Fin du J24 (14/12) et suite – spec J25 écrite : `docs/spec-J25.md`
 
 J24 fait (`docs/legal-J24.md`) : 4 pages légales dans l'appli (`mentions-legales.html`, `conditions.html`,
 `donnees-personnelles.html`, `accessibilite.html`), liées depuis le pied de chaque écran, « service indépendant, non
@@ -42,7 +42,7 @@ brouillon du courriel à la DILA (`docs/courriel-DILA-J24.md`, **à envoyer par 
 durée des journaux, base légale) ; contact du service : **dao-zest@proton.me** (rempli le 14/12) ; hébergeur choisi :
 **Koyeb** (instance gratuite 512 Mo, Frankfurt, veille après 1 h sans visite ; compte créé par Pascal le 14/12 ; la
 MAJ quotidienne reste sur le PC, pas de tâche programmée en gratuit) ; conservation chez Mistral : 30 jours (politique de
-confidentialité, rempli le 14/12 ; courriel à privacy@mistral.ai envoyé, réponse attendue) ; refus de l'entraînement Mistral
+confidentialité, rempli le 14/12 ; courriel à privacy@mistral.ai envoyé, réponse attendue ; **demande de ZDR envoyée via le formulaire d'assistance le 15/12/2026, en attente** : si accordée, mettre à jour `donnees-personnelles.html`, `docs/legal-J24.md` et `tests/web/test_legal.py`) ; refus de l'entraînement Mistral
 **désactivé le 14/12/2026** (il ne l'était pas avant ; capture dans `docs/captures/J24/`) ;
 le serveur refuse de démarrer avec `ENV=production` tant qu'il en reste. Liste : `docs/legal-J24.md` § 3.
 Vérifié par Pascal (14/12) : Lighthouse Accessibilité 100 sur les 4 pages, clavier, zoom 200 %, lecteur d'écran,
