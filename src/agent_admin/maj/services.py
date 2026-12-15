@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-from datetime import date
+from datetime import date, datetime
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -13,6 +13,7 @@ from agent_admin.index import build as build_mod
 from agent_admin.index import store
 from agent_admin.index.chunking import estimate_tokens
 from agent_admin.ingestion.download import download_archive
+from agent_admin.maj import etat as etat_mod
 from agent_admin.maj.pipeline import Services
 
 REFORMULATION_CACHE = Path("data/cache/reformulations.json")
@@ -105,6 +106,12 @@ def purge_retours(today: date) -> int:
         return purge_old(conn, today)
 
 
+def save_etat(passage: datetime, statut: str, date_archive: str | None) -> None:
+    """Écrit le dernier passage dans Neon (table ``maj_etat``, J25), lu par l'appli en ligne."""
+    with db.connect(with_vector=False) as conn:
+        etat_mod.save_state(conn, passage, statut, date_archive)
+
+
 def real_services() -> Services:
     return Services(download=download_archive, estimate=estimate, build=build, retrieval=retrieval, e2e=e2e,
-                    sizes=sizes, purge_retours=purge_retours)
+                    sizes=sizes, purge_retours=purge_retours, save_etat=save_etat)

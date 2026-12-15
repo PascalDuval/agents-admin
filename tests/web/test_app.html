@@ -185,6 +185,28 @@ async function run() {
     init.signal.addEventListener("abort", () => reject(new DOMException("abort", "AbortError")));
   }), 50));
   check("flux : délai dépassé → « La réponse tarde »", error.message === UI.MESSAGES.slow);
+  // J25 : serveur en veille : message d'attente, puis le délai repart quand le serveur répond
+  const wakeStatuses = [];
+  // faux serveur qui respecte l'annulation : en-têtes à 80 ms, réponse 80 ms plus tard (160 ms > délai de 100 ms)
+  const slowServer = (url, init) => new Promise((resolve, reject) => {
+    init.signal.addEventListener("abort", () => reject(new DOMException("abort", "AbortError")));
+    setTimeout(() => {
+      const encoder = new TextEncoder();
+      resolve(new Response(new ReadableStream({ start(controller) {
+        init.signal.addEventListener("abort", () => controller.error(new DOMException("abort", "AbortError")));
+        setTimeout(() => {
+          try { controller.enqueue(encoder.encode(answerEvent + sse("fin"))); controller.close(); } catch (e) { }
+        }, 80);
+      } }), { status: 200, headers: { "Content-Type": "text/event-stream" } }));
+    }, 80);
+  });
+  const late = await UI.postChat({ question: "x" }, (m) => wakeStatuses.push(m), slowServer, 100, 30);
+  check("réveil : « Le service démarre » affiché", wakeStatuses[0] === UI.MESSAGES.waking);
+  check("réveil : réponse reçue malgré un démarrage plus long que le délai", late.short_answer === reponse.short_answer);
+  const quick = [];
+  await UI.postChat({ question: "x" }, (m) => quick.push(m), async () => streamResponse([answerEvent, sse("fin")]), 100, 30);
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  check("réveil : rien si le serveur répond vite", !quick.includes(UI.MESSAGES.waking));
   error = await rejects(UI.postChat({ question: "x" }, null, async () => streamResponse([sse("fin")])));
   check("flux : fin sans réponse → message", error.message === UI.MESSAGES.unavailable);
 

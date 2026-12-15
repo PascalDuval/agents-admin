@@ -325,3 +325,31 @@ def test_purge_failure_only_warns(paths):
     result = run(paths, Options(zip_path=paths.raw_dir / "fiches_particuliers_20261130.zip"), services)
     assert result.erreur is None and result.code == 0
     assert any("Purge des retours" in w for w in result.avertissements)
+
+
+# --- J25 : état de la mise à jour dans Neon (table maj_etat, lue par l'appli en ligne) ---------------------------
+
+def test_state_is_written_to_neon_after_each_run_but_not_in_dry_run(paths):
+    saved = []
+    services = Fake().services()
+    services.save_etat = lambda passage, statut, date_archive: saved.append((statut, date_archive))
+    archive = make_archive(paths.raw_dir / "fiches_particuliers_20261130.zip", J0)
+    run(paths, Options(zip_path=archive), services)
+    assert saved == [("ok", "2026-11-30")]
+    run(paths, Options(zip_path=archive), services)  # rien de nouveau : date de l'archive reprise de etat.json
+    assert saved[-1] == ("rien de nouveau", "2026-11-30")
+    run(paths, Options(zip_path=archive, dry_run=True), services)
+    assert len(saved) == 2
+
+
+def test_neon_state_failure_only_warns_and_keeps_the_local_file(paths):
+    services = Fake().services()
+
+    def broken(passage, statut, date_archive):
+        raise RuntimeError("postgresql://user:secret@host/db injoignable")
+    services.save_etat = broken
+    archive = make_archive(paths.raw_dir / "fiches_particuliers_20261130.zip", J0)
+    result = run(paths, Options(zip_path=archive), services)
+    assert result.code == 0 and any("non écrit dans Neon" in w for w in result.avertissements)
+    assert not any("secret" in w for w in result.avertissements)
+    assert json.loads(paths.etat.read_text(encoding="utf-8"))["dernier_passage"]["statut"] == "ok"

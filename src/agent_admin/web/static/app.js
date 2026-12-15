@@ -5,7 +5,9 @@
 
 (function () {
   const TIMEOUT_MS = 45000;
+  const WAKE_MS = 8000;  // J25 : sans réponse du serveur après 8 s, « Le service démarre »
   const MESSAGES = {
+    waking: "Le service démarre, quelques secondes…",
     network: "Pas de connexion internet. Vérifiez votre réseau, puis réessayez.",
     slow: "La réponse tarde, réessayez.",
     unavailable: "Le service est momentanément indisponible. Vous pouvez être aidé dans une France Services.",
@@ -816,9 +818,12 @@
 
   /** POST /api/chat en flux SSE (fetch + ReadableStream) ; renvoie l'objet « reponse ».
       Les erreurs sont des UserError dont le message est prêt à afficher. */
-  async function postChat(body, onStatus, fetchFn, timeoutMs) {
+  async function postChat(body, onStatus, fetchFn, timeoutMs, wakeMs) {
     const controller = new AbortController();
-    const timer = setTimeout(function () { controller.abort(); }, timeoutMs || TIMEOUT_MS);
+    const abort = function () { controller.abort(); };
+    let timer = setTimeout(abort, timeoutMs || TIMEOUT_MS);
+    // J25 : serveur en veille (offre gratuite) : réveil d'environ 30 s, on le dit au lieu d'une erreur.
+    const wake = setTimeout(function () { if (onStatus) onStatus(MESSAGES.waking); }, wakeMs || WAKE_MS);
     const fail = function () { return new UserError(controller.signal.aborted ? MESSAGES.slow : MESSAGES.network); };
     try {
       let response;
@@ -826,6 +831,9 @@
         response = await (fetchFn || fetch)("/api/chat", { method: "POST", signal: controller.signal,
           headers: { "Content-Type": "application/json", "Accept": "text/event-stream" }, body: JSON.stringify(body) });
       } catch (error) { throw fail(); }
+      clearTimeout(wake);
+      clearTimeout(timer);  // le serveur répond : le délai de 45 s repart pour la réponse elle-même
+      timer = setTimeout(abort, timeoutMs || TIMEOUT_MS);
       if (!response.ok) throw new UserError(await errorMessage(response));
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
@@ -847,6 +855,7 @@
       if (!answer) throw new UserError(MESSAGES.unavailable);
       return answer;
     } finally {
+      clearTimeout(wake);
       clearTimeout(timer);
     }
   }

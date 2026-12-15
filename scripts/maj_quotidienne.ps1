@@ -1,7 +1,7 @@
 ﻿# Mise à jour quotidienne des fiches (J21), lancée par le Planificateur de tâches Windows.
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\maj_quotidienne.ps1          # tous les jours
-#   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\maj_quotidienne.ps1 -E2e     # le dimanche
+#   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\maj_quotidienne.ps1 -E2e     # le 1er dimanche du mois (J25)
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\maj_quotidienne.ps1 -Zip <archive> -DryRun  # essai
 #
 # Écrit la sortie dans data\maj\derniere_execution.log (UTF-8) et affiche une fenêtre seulement si le code de
@@ -21,6 +21,15 @@ $env:PYTHONUTF8 = "1"
 $dossier = Join-Path $depot "data\maj"
 New-Item -ItemType Directory -Force -Path $dossier | Out-Null
 $journal = Join-Path $dossier "derniere_execution.log"
+
+# J25 (décision de Pascal, 15/12/2026) : l'évaluation de bout en bout (≈ 1 $) une fois par mois seulement, le
+# 1er dimanche (jours 1 à 7). Les autres dimanches, rien : la mise à jour de 7 h a déjà tourné.
+# À la main, à tout moment : uv run python -m agent_admin.maj --e2e
+if ($E2e -and (Get-Date).Day -gt 7) {
+    $ligne = "Évaluation du dimanche sautée le $((Get-Date).ToString('dd/MM/yyyy')) : une fois par mois (1er dimanche)."
+    [System.IO.File]::WriteAllLines($journal, [string[]]@($ligne), (New-Object System.Text.UTF8Encoding($true)))
+    exit 0
+}
 
 $arguments = @("run", "python", "-m", "agent_admin.maj")
 if ($E2e) { $arguments += "--e2e" }

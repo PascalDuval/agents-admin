@@ -55,6 +55,9 @@ SESSION_MAX_TOURS: int = _env_int("SESSION_MAX_TOURS", 8)  # tours par session
 SESSION_MAX: int = _env_int("SESSION_MAX", 500)  # sessions gardées en mémoire
 WEB_MAX_BODY_BYTES: int = _env_int("WEB_MAX_BODY_BYTES", 10 * 1024)  # taille maximale du corps d'une requête
 WEB_CORS_ORIGINS: list[str] = _env_list("WEB_CORS_ORIGINS")  # vide : aucune origine externe autorisée
+# J25 : derrière le proxy de Koyeb, l'IP du visiteur est la dernière entrée de X-Forwarded-For (web/limits.py,
+# client_ip). Faux par défaut (en local, l'en-tête serait inventé par le client) ; « 1 » sur Koyeb seulement.
+TRUST_PROXY_HEADERS: bool = os.environ.get("TRUST_PROXY_HEADERS", "").strip().lower() in ("1", "true", "oui")
 
 # Mise à jour quotidienne des fiches (J21) : au-delà, arrêt avant de dépenser (relance à la main avec --force).
 MAJ_PLAFOND_DOLLARS: float = _env_float("MAJ_PLAFOND_DOLLARS", 0.30)

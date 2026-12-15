@@ -196,7 +196,12 @@ def save_json(path: Path, data: dict[str, Any]) -> None:
 
 def maj_status(etat_path: Path, today: date) -> str:
     """État de la mise à jour pour ``/api/health`` : ``ok``, ``alerte`` ou ``inconnu`` (sans détail)."""
-    passage = load_json(etat_path).get("dernier_passage") or {}
+    return passage_status(load_json(etat_path).get("dernier_passage"), today)
+
+
+def passage_status(passage: dict[str, Any] | None, today: date) -> str:
+    """``ok``, ``alerte`` ou ``inconnu`` d'après le dernier passage (fichier ``etat.json`` ou table ``maj_etat``)."""
+    passage = passage or {}
     if not passage.get("date"):
         return "inconnu"
     try:

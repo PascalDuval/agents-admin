@@ -83,6 +83,8 @@ class Services:
     questions: Callable[[Path], list[Question]] = field(default=load_questions)
     # J24 : supprime les retours des usagers de plus de 12 mois (jour -> lignes supprimées) ; None = pas de purge
     purge_retours: Callable[[date], int] | None = None
+    # J25 : écrit le dernier passage dans Neon (table maj_etat, lue par l'appli en ligne) ; None = rien
+    save_etat: Callable[[datetime, str, str | None], None] | None = None
 
 
 class Stop(Exception):
@@ -157,7 +159,7 @@ def run(paths: Paths, options: Options, services: Services) -> MajResult:
         result.erreur = safe_error(error)
     if not options.dry_run:
         _purge_retours(services, result)
-    _finish(paths, options, result, etat)
+    _finish(paths, options, services, result, etat)
     return result
 
 
@@ -331,9 +333,12 @@ def report_file(directory: Path, day: date, dry_run: bool) -> Path:
     return path
 
 
-def _finish(paths: Paths, options: Options, result: MajResult, etat: dict[str, Any]) -> None:
+def _finish(paths: Paths, options: Options, services: Services, result: MajResult, etat: dict[str, Any]) -> None:
     """Rapport du jour (sauf « rien de nouveau »), historique, dernier passage (sauf essai)."""
     paths.maj_dir.mkdir(parents=True, exist_ok=True)
+    passage = datetime.now().replace(microsecond=0)
+    if not options.dry_run:
+        _save_etat_neon(services, result, passage, load_json(paths.etat) or etat)
     if not result.rien_de_nouveau or result.e2e is not None:
         report_path = report_file(paths.maj_dir, result.jour, options.dry_run)
         report_path.write_text(render_markdown(result), encoding="utf-8")
@@ -341,5 +346,16 @@ def _finish(paths: Paths, options: Options, result: MajResult, etat: dict[str, A
     append_history(paths.history, result)
     if not options.dry_run:
         etat = load_json(paths.etat) or etat  # relu : l'archive a pu être enregistrée pendant le passage
-        etat["dernier_passage"] = {"date": datetime.now().isoformat(timespec="seconds"), "statut": result.statut}
+        etat["dernier_passage"] = {"date": passage.isoformat(timespec="seconds"), "statut": result.statut}
         save_json(paths.etat, etat)
+
+
+def _save_etat_neon(services: Services, result: MajResult, passage: datetime, etat: dict[str, Any]) -> None:
+    """J25 : statut du passage dans Neon pour ``/api/health`` en ligne ; un échec n'est qu'un avertissement."""
+    if services.save_etat is None:
+        return
+    date_archive = result.date_archive or (etat.get("archive") or {}).get("date_archive")
+    try:
+        services.save_etat(passage, result.statut, date_archive)
+    except Exception as error:  # noqa: BLE001 - la base des fiches est déjà à jour, seul l'affichage manquerait
+        result.avertissements.append(f"État de la mise à jour non écrit dans Neon : {safe_error(error)}")

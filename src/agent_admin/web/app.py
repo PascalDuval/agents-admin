@@ -40,8 +40,9 @@ from agent_admin.agent.prompts import PROMPT_VERSION
 from agent_admin.agent.render import LICENCE, MENTION_IA, render_speech
 from agent_admin.tools.annuaire import LICENCE_ANNUAIRE
 from agent_admin.web import sse
-from agent_admin.maj.report import maj_status
-from agent_admin.web.limits import BUDGET_MESSAGE, BudgetGuard, RateLimiter
+from agent_admin.maj.etat import read_state
+from agent_admin.maj.report import maj_status, passage_status
+from agent_admin.web.limits import BUDGET_MESSAGE, BudgetGuard, RateLimiter, client_ip
 from agent_admin.web.retours import (COMMENT_ERROR, RETOUR_ERROR, RETOUR_LIMIT, NeonRetourStore, RetourRequest,
                                      RetourStore, build_retour)
 from agent_admin.web.sessions import SessionStore
@@ -131,7 +132,13 @@ class ChatRequest(BaseModel):
 
 
 def short_commit() -> str:
-    """Commit court du dépôt (« inconnu » hors dépôt git) ; lu une seule fois au démarrage."""
+    """Commit court du dépôt (« inconnu » hors dépôt git) ; lu une seule fois au démarrage.
+
+    Sur Koyeb (J25), pas de git dans l'image : ``KOYEB_GIT_SHA`` (« The SHA of deployed Git commit », fourni pour
+    un déploiement depuis GitHub).
+    """
+    if os.environ.get("KOYEB_GIT_SHA", "").strip():
+        return os.environ["KOYEB_GIT_SHA"].strip()[:7]
     try:
         out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=5,
                              cwd=Path(__file__).parent)
@@ -153,6 +160,45 @@ def source_mentions() -> dict[str, str]:
     return mentions
 
 
+def file_name_for(day: str) -> tuple[str, str] | None:
+    """« JJ/MM/AAAA » -> (``fiches_particuliers_AAAAMMJJ.zip``, ``AAAA-MM-JJ``), comme les pages légales (J24)."""
+    parts = day.split("/") if day else []
+    if len(parts) != 3 or not all(p.isdigit() for p in parts):
+        return None
+    dd, mm, yyyy = parts
+    return f"fiches_particuliers_{yyyy}{mm}{dd}.zip", f"{yyyy}-{mm}-{dd}"
+
+
+class SourceMentions:
+    """Mention des données pour chaque réponse ; nom et date du fichier lus dans Neon (J25), gardés 1 h.
+
+    En ligne, ``data/processed/`` n'existe pas : la date de l'archive vient de la base (mise à jour chaque matin
+    par ``maj`` sur le PC). Repli sur le rapport d'ingestion local si la base ne répond pas.
+    """
+
+    TTL_SECONDS = 3600
+
+    def __init__(self, fiches_date: Callable[[], str | None], clock: Callable[[], float] = time.monotonic) -> None:
+        self._fiches_date = fiches_date
+        self._clock = clock
+        self._value: dict[str, str] | None = None
+        self._at = 0.0
+
+    def get(self) -> dict[str, str]:
+        if self._value is not None and self._clock() - self._at < self.TTL_SECONDS:
+            return self._value
+        value = source_mentions()
+        try:
+            found = file_name_for(self._fiches_date() or "")
+        except Exception:  # noqa: BLE001 - base injoignable : on garde le rapport local (ou rien)
+            found = None
+        if found:
+            value["fichier_source"], value["date_source"] = found
+        # sans date de la base : nouvel essai dans une minute, pas dans une heure
+        self._value, self._at = value, self._clock() - (0 if found else self.TTL_SECONDS - 60)
+        return value
+
+
 def check_database() -> bool:
     with db.connect() as conn:
         conn.execute("SELECT 1")
@@ -166,9 +212,25 @@ def archive_date_in_db() -> str | None:
     return day.strftime("%d/%m/%Y") if day else None
 
 
-def update_status() -> str:
-    """État de la mise à jour quotidienne des fiches (J21) : ok, alerte ou inconnu."""
-    return maj_status(MAJ_ETAT, date.today())
+def update_status(read_neon: Callable[[], dict[str, Any] | None] | None = None,
+                  etat_path: Path = MAJ_ETAT) -> str:
+    """État de la mise à jour quotidienne des fiches (J21) : ok, alerte ou inconnu.
+
+    J25 : lu dans Neon (table ``maj_etat``, écrite par ``maj`` sur le PC) ; repli sur ``data/maj/etat.json`` si
+    la table est absente ou la base injoignable (en ligne, le fichier n'existe pas : « inconnu »).
+    """
+    try:
+        passage = (read_neon or read_maj_state_in_db)()
+    except Exception:  # noqa: BLE001 - aucun détail technique dans /api/health
+        passage = None
+    if passage:
+        return passage_status(passage, date.today())
+    return maj_status(etat_path, date.today())
+
+
+def read_maj_state_in_db() -> dict[str, Any] | None:
+    with db.connect(with_vector=False) as conn:
+        return read_state(conn)
 
 
 def notice_answer(text: str) -> Answer:
@@ -190,12 +252,14 @@ def create_app(answer_fn: AnswerFn = answer_question, store: SessionStore | None
                today: Callable[[], date] = date.today,
                health_fiches: Callable[[], str | None] = archive_date_in_db,
                health_maj: Callable[[], str] = update_status,
-               environment: str | None = None) -> FastAPI:
+               environment: str | None = None, trust_proxy: bool | None = None) -> FastAPI:
     """Application FastAPI ; chaque dépendance est injectable (tests sans réseau).
 
     ``environment`` : valeur de la variable ``ENV`` par défaut ; ``production`` exige des pages légales remplies.
+    ``trust_proxy`` : ``TRUST_PROXY_HEADERS`` par défaut ; vrai sur Koyeb (IP lue par ``client_ip``).
     """
     check_production_pages(os.environ.get("ENV") if environment is None else environment)
+    trust_proxy = config.TRUST_PROXY_HEADERS if trust_proxy is None else trust_proxy
     app = FastAPI(title="Agent administratif", docs_url=None, redoc_url=None, openapi_url=None)
     # Le journal d'accès d'uvicorn écrit l'adresse IP du client : désactivé (spec J16, § 4).
     logging.getLogger("uvicorn.access").disabled = True
@@ -211,7 +275,7 @@ def create_app(answer_fn: AnswerFn = answer_question, store: SessionStore | None
     # Retours : compteur séparé des questions, 20 par jour et par IP (l'IP reste en mémoire seulement).
     retour_limiter = RateLimiter(per_minute=10, per_day=20) if retour_limiter is None else retour_limiter
     version = short_commit()
-    mentions = source_mentions()
+    mentions = SourceMentions(health_fiches)
     origins = config.WEB_CORS_ORIGINS if cors_origins is None else cors_origins
     if origins:
         app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST", "DELETE"],
@@ -259,7 +323,7 @@ def create_app(answer_fn: AnswerFn = answer_question, store: SessionStore | None
                 result["fiches_du"] = (await run_in_threadpool(health_fiches)) or "inconnu"
             except Exception:  # noqa: BLE001 - même règle : aucun détail technique
                 result["fiches_du"] = "inconnu"
-            result["maj"] = health_maj()
+            result["maj"] = await run_in_threadpool(health_maj)  # J25 : lu dans Neon
         return result
 
     @app.delete("/api/session/{session_id}", status_code=204)
@@ -293,7 +357,7 @@ def create_app(answer_fn: AnswerFn = answer_question, store: SessionStore | None
         payload = answer.to_dict()
         payload["session"] = session_id
         payload["texte_a_lire"] = render_speech(answer)
-        payload["mentions"] = {**mentions, **({"annuaire": LICENCE_ANNUAIRE}
+        payload["mentions"] = {**mentions.get(), **({"annuaire": LICENCE_ANNUAIRE}
                                              if answer.ou_aller and answer.ou_aller.guichets else {})}
         return payload, answer
 
@@ -308,7 +372,7 @@ def create_app(answer_fn: AnswerFn = answer_question, store: SessionStore | None
     @app.post("/api/chat", response_model=None)
     async def chat(body: ChatRequest, request: Request, flux: int = 1) -> Response:
         request_id, start = uuid.uuid4().hex[:8], time.perf_counter()
-        refused = limiter.check(request.client.host if request.client else "inconnu")
+        refused = limiter.check(client_ip(request, trust_proxy))
         if refused:
             log(request_id, start, None, 429)
             return JSONResponse({"erreur": refused}, status_code=429)
@@ -359,7 +423,7 @@ def create_app(answer_fn: AnswerFn = answer_question, store: SessionStore | None
     async def retour(body: RetourRequest, request: Request) -> Response:
         """Avis « Utile ? » ou signalement : jamais la question, la réponse, l'IP ni la session."""
         request_id = uuid.uuid4().hex[:8]
-        if retour_limiter.check(request.client.host if request.client else "inconnu"):
+        if retour_limiter.check(client_ip(request, trust_proxy)):
             logger.info("retour=%s type=%s http=429", request_id, body.type)
             return JSONResponse({"erreur": RETOUR_LIMIT}, status_code=429)
         record = build_retour(body, today=today(), prompt_version=PROMPT_VERSION, commit=version)
