@@ -18,8 +18,9 @@ Agent conversationnel qui répond aux questions des particuliers sur les démarc
   - Accès Python : `psycopg` (v3) + `pgvector`, via `src/agent_admin/db.py`
   - Schéma : `src/agent_admin/index/schema.sql`
   - Taille actuelle : 452 Mo (J21, fiches du 08/12/2026), pour une limite de 1 Go (offre gratuite) ; `halfvec` : pas de migration sous 700 Mo (décision J21, gain estimé ≈ 150 Mo)
-- Hébergement (choisi le 14/12/2026, mise en ligne au J25) : Koyeb, instance gratuite (512 Mo, Frankfurt, veille
-  après 1 h sans visite), passage en payant ensuite ; contact public du service : dao-zest@proton.me
+- Hébergement : **mise en ligne reportée** (J25, 15/12/2026) : Koyeb (choisi le 14/12) n'a plus d'offre gratuite
+  pour un nouveau compte (paiement obligatoire, Pro 29 $/mois) ; Pascal cherche un hébergeur gratuit (UE, sans
+  carte bancaire). Image prête : `Dockerfile` (voir « Mise en ligne ») ; contact public du service : dao-zest@proton.me
 - IA : API Mistral via le SDK Python officiel `mistralai`
   - Génération des réponses : Mistral Medium (alias `mistral-medium-latest`, sans réflexion ; décision J11, `config.MODEL_ANSWER`) ; Mistral Large en réserve
   - Tâches simples (reformulation, classement hors périmètre) : Mistral Small (alias `mistral-small-latest`)
@@ -199,6 +200,23 @@ Accents dans le terminal : chaque ligne de commande appelle `console.use_utf8_ou
   comparaison (alerte « jeu de test modifié : recréez la référence ») ; la recréer avec `maj --nouvelle-reference`
   (ancienne gardée dans `reference.prec.json`). Référence actuelle : 92,2 % sur 200 questions (14/12/2026, reformulation R3, rattrapage du J23).
 - Message d'erreur sans chaîne de connexion (`safe_error`) ; `/api/health?complet=1` : `fiches_du`, `maj`.
+
+## Mise en ligne (J25) : règles en place
+
+- `Dockerfile` (python:3.12-slim, `uv sync --frozen --no-dev`, utilisateur non root, `ENV=production`) et
+  `.dockerignore` (ni `.env`, ni `data/`, ni `evals/`, `docs/`, `tests/`) ; **un seul worker** (sessions, limites
+  et budget en mémoire) ; uvicorn `--no-proxy-headers --no-access-log` ; écoute sur `$PORT` (8000 par défaut).
+- **IP du visiteur : seulement par `client_ip`** (`web/limits.py`), pour `/api/chat` et `/api/retour` ; derrière
+  un proxy (`TRUST_PROXY_HEADERS=1`) : la **dernière** entrée de `X-Forwarded-For` (celle ajoutée par le proxy) ;
+  sinon l'adresse de la connexion. À revérifier dans la doc du nouvel hébergeur (en-tête, ajout ou remplacement).
+- Rien d'indispensable dans `data/` en production : nom et date du fichier source lus dans Neon
+  (`SourceMentions`, 1 h) ; état de la MAJ dans la table Neon `maj_etat` (écrite par `maj`, lue par
+  `/api/health?complet=1`, repli sur `data/maj/etat.json`) ; version = `KOYEB_GIT_SHA` ou git.
+- **Secrets** (`MISTRAL_API_KEY`, `DATABASE_URL`) seulement dans les secrets de l'hébergeur, collés par Pascal ;
+  jamais dans le dépôt, l'image ou les journaux.
+- PWA : « Le service démarre, quelques secondes… » après 8 s sans réponse (`WAKE_MS`) ; le délai de 45 s repart
+  quand le serveur répond (démarrage mesuré : 24,5 s sur 0,1 vCPU). Pas de « ping » anti-veille.
+- Construction locale : l'antivirus du PC (Avast) intercepte le HTTPS ; voir `docs/deploiement-J25.md` § 4.
 
 ## Outil Annuaire (module D) : règles en place
 

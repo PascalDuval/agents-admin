@@ -2,6 +2,21 @@
 
 Séance du 15/12/2026. Aucune valeur secrète dans ce fichier.
 
+## 0. ⛔ Arrêt du déploiement (15/12/2026) : plus d'offre gratuite pour un nouveau compte
+
+Le compte de Pascal (créé le 14/12/2026) n'affiche qu'un écran « Koyeb is joining Mistral! Stay tuned for a revamped
+Agentic experience », sans bouton « Create Web Service ». Koyeb l'explique dans son billet du 17/02/2026
+([Koyeb is joining Mistral AI](https://www.koyeb.com/blog/koyeb-is-joining-mistral-ai-to-build-the-future-of-ai-infrastructure)) :
+« New users will only be able to sign up for those plans » (Pro, Scale, Enterprise) ; « You'll need a valid payment
+method and must subscribe to one of our paid plans to get started ». La [page des prix](https://www.koyeb.com/pricing)
+ne propose plus d'instance web gratuite (Pro : 29 $/mois + calcul). Les pages de documentation citées au § 1
+(« Free Instance », « You will never be charged… ») décrivent une offre **réservée aux anciens comptes**.
+
+Règle de la spec (§ 1) : carte bancaire ou offre payante exigée → arrêt, décision de Pascal. Tout le travail
+préparé reste valable pour un autre hébergeur à conteneur (Dockerfile standard, `PORT`, `client_ip` à adapter à
+l'en-tête du proxy choisi, `TRUST_PROXY_HEADERS`, rien d'indispensable dans `data/`). Les pages légales nomment
+Koyeb : à changer si l'hébergeur change.
+
 ## 1. Sources Koyeb (lues le 15/12/2026)
 
 | Sujet | Page | Ce qu'elle dit |

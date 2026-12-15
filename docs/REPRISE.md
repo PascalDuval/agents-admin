@@ -2,8 +2,8 @@
 
 Point d'entrée pour reprendre le projet « Agent administratif » (palier 1) dans une nouvelle conversation Claude,
 sous un **nouveau compte Anthropic** ou avec un autre assistant. Ce fichier se suffit à lui-même : rien d'utile ne
-reste dans l'ancien compte. État au **14/12/2026, fin de J24**. Prochaine séance : **J25** (mise en ligne chez un
-hébergeur UE ; spec à écrire ; voir `docs/reprise/planning.md`).
+reste dans l'ancien compte. État au **15/12/2026, J25 en partie fait**. Prochaine étape : **trouver un hébergeur gratuit**
+(UE, sans carte bancaire) puis finir la mise en ligne (J25 bis) ; voir § 2.3 et `docs/deploiement-J25.md`.
 
 ## 1. Le projet en 5 lignes
 
@@ -28,11 +28,31 @@ dépense hors crédits Mistral (pay-as-you-go, plafond 11 €/mois).
 ```
 git pull
 uv sync
-uv run pytest                                  # attendu : 599 réussis, 2 ignorés
+uv run pytest                                  # attendu : 626 réussis, 2 ignorés
 uv run python -m agent_admin.web.demo          # PWA avec réponses d'exemple, sans Mistral : http://127.0.0.1:8000
 ```
 
-### 2.3 Fin du J24 (14/12) et suite – spec J25 écrite : `docs/spec-J25.md`
+### 2.3 J25 (15/12) : mise en ligne reportée
+
+J25 fait (`docs/deploiement-J25.md`) : pages légales **complétées** (éditeur et directeur de la publication : Pascal
+Duval ; hébergeur Koyeb, téléphone non publié → dpo@koyeb.com ; durée des journaux non publiée par Koyeb ; base
+légale : intérêt légitime, à faire valider) : le serveur démarre avec `ENV=production`. Code prêt pour un hébergeur :
+`client_ip` (dernière entrée de `X-Forwarded-For` si `TRUST_PROXY_HEADERS=1`), table Neon `maj_etat`, nom et date
+du fichier source lus dans Neon, `Dockerfile` (un seul worker), message « Le service démarre » dans la PWA ;
+`--e2e` le **1er dimanche du mois** seulement (décision de Pascal). Mesures en local (0,1 vCPU, 512 Mo) :
+démarrage 24,5 s, 87 Mo au pic, image 293 Mo.
+**Arrêts** : (1) **Koyeb n'offre plus d'instance gratuite aux nouveaux comptes** (billet du 17/02/2026 : moyen de
+paiement et offre payante obligatoires, Pro 29 $/mois) ; décision de Pascal : **reporter la mise en ligne** tant
+qu'un hébergeur gratuit n'est pas trouvé. Les pages légales nomment Koyeb : à changer avec l'hébergeur. (2)
+**Plafond de dépenses Mistral du mois atteint** (erreur 402 le 15/12, après une question à 9 h 30) : Pascal le
+relève (Admin Panel > Billing > Limits, et Billing > Subscription) ; tant qu'il est atteint, la MAJ de 7 h échoue
+(`maj_etat` = erreur). Tâches planifiées : **restent sur le PC** (pas de tâche programmée chez un hébergeur
+gratuit) ; le PC doit être allumé ou ouvert le matin.
+Reste du J25 (spec § 6-7) : déploiement, IP réelle vérifiée en ligne (deux réseaux, faux en-tête), installation en
+HTTPS, réveil après veille, Lighthouse en ligne, journaux de l'hébergeur. Tests JavaScript du message de réveil
+écrits, **pas encore lancés** (`tests/web/test_app.html`).
+
+Rappel J24 (14/12) :
 
 J24 fait (`docs/legal-J24.md`) : 4 pages légales dans l'appli (`mentions-legales.html`, `conditions.html`,
 `donnees-personnelles.html`, `accessibilite.html`), liées depuis le pied de chaque écran, « service indépendant, non
@@ -91,7 +111,8 @@ Points reportés à la mise en ligne (J25) : voir `docs/revue-J20.md`.
 | `docs/mise-à-jour.md` | Mise à jour des fiches : rythme observé, coûts, taille Neon, décision `halfvec`. |
 | `docs/revue-J20.md` | Revue de code avant la mise en ligne : corrigé, vérifié, reporté au J25. |
 | `docs/orientation.md` | Règles d'orientation (interlocuteurs humains, urgences). |
-| `docs/legal-J24.md` | Pages légales : sources consultées, points à faire valider par un juriste, `[À COMPLÉTER]` pour le J25. |
+| `docs/legal-J24.md` | Pages légales : sources consultées, points à faire valider par un juriste, emplacements (tous remplis au J25). |
+| `docs/deploiement-J25.md` | Mise en ligne : sources Koyeb, arrêt (plus d'offre gratuite), choix (Dockerfile, IP), mesures locales, redéploiement. |
 | `docs/courriel-DILA-J24.md` | Brouillon du courriel à la DILA (licence, usage commercial), à envoyer par Pascal. |
 | `docs/donnees.md` | Flux DILA v3.5 et champs des API Annuaire. |
 | `docs/captures/J17/` à `docs/captures/J21/` | Captures des essais sur Android. |
@@ -192,8 +213,11 @@ Environnement Python hors OneDrive : variable utilisateur Windows `UV_PROJECT_EN
       réponse et la « zero data retention » si accordée.)
 - [ ] Laisser le PC allumé ou s'y connecter le matin : la mise à jour tourne à 7 h (ou dès l'ouverture de la
       session). Une fenêtre « Mes démarches : mise à jour à regarder » = lire `data\maj\` (rapport du jour).
-- [ ] Au J25 : supprimer les deux tâches planifiées (`Unregister-ScheduledTask -TaskName "Mes démarches – *"
-      -Confirm:$false`) quand l'hébergeur prend le relais.
+- [ ] Les tâches planifiées restent sur le PC tant que l'hébergeur gratuit n'a pas de tâche programmée ; le PC doit
+      être allumé ou ouvert le matin (`--e2e` : 1er dimanche du mois seulement, J25).
+- [ ] Relever le plafond de dépenses Mistral (Admin Panel > Billing > Limits) puis vérifier que la MAJ repasse
+      (`uv run python -m agent_admin.maj`).
+- [ ] Trouver un hébergeur gratuit (UE, sans carte bancaire), puis spec J25 bis.
 
 **Points ouverts de l'agent (texte des réponses, pas l'interface)**
 - Corrigés au J20 (C8) : « son département » en mode aidant ; passeport perdu (F21246 a deux cas : tout de suite

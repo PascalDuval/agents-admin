@@ -462,9 +462,9 @@ vérifier sur la fiche, urgences 112, limites, gratuité, droit français), `don
 
 - « Mes démarches » est un **service indépendant, non officiel** : dit sur chaque page légale et sous le pied de
   l'accueil ; ni Marianne ni logo (test).
-- Emplacements `[À COMPLÉTER : …]` (éditeur, contact, hébergeur…) à remplir au J25 : avec `ENV=production`, le
-  serveur **refuse de démarrer** tant qu'il en reste (`check_production_pages`). Liste :
-  `grep -n "À COMPLÉTER" src/agent_admin/web/static/*.html`.
+- Emplacements `[À COMPLÉTER : …]` : **tous remplis au J25** (choix de Pascal). Avec `ENV=production`, le
+  serveur **refuse de démarrer** s'il en reste (`check_production_pages`). Les pages nomment Koyeb comme
+  hébergeur : à changer si un autre hébergeur est choisi.
 - Les `retours` de plus de **12 mois** sont supprimés chaque jour par `python -m agent_admin.maj` (sauf `--dry-run`).
 - Sources consultées, points à faire valider par un juriste, emplacements à remplir :
   [docs/legal-J24.md](docs/legal-J24.md) ; brouillon du courriel à la DILA (usage commercial) :
@@ -561,13 +561,14 @@ traitée qu'une fois la base à jour). Sorties dans `data/maj/` (ignoré par Git
 (stable). » ou « ⚠️ À regarder : … » avec ce qu'il faut faire) ; puis les alertes, les fiches changées, le coût, la
 qualité, la taille de la base.
 
-### Tâche planifiée Windows (jusqu'à la mise en ligne du J25)
+### Tâche planifiée Windows (reste sur le PC)
 
 Le script `scripts/maj_quotidienne.ps1` lance la commande, écrit `data/maj/derniere_execution.log` et **affiche une
 fenêtre seulement s'il y a un problème** (code 1 ou 2). Options : `-E2e`, `-Zip <archive>`, `-DryRun`.
 
 1. Ouvrir **PowerShell** (normal, pas administrateur) et coller ces lignes (une tâche chaque jour à 7 h, une le
-   dimanche à 7 h 30 avec l'évaluation de bout en bout) :
+   dimanche à 7 h 30 avec l'évaluation de bout en bout ; depuis le J25, le script ne la lance que le **1er
+   dimanche du mois**, les autres dimanches il s'arrête aussitôt) :
    ```powershell
    $depot = "C:\Users\karap\OneDrive\Bureau\Projets\IA-admin\depot"
    $script = "$depot\scripts\maj_quotidienne.ps1"
@@ -583,10 +584,28 @@ fenêtre seulement s'il y a un problème** (code 1 ou 2). Options : `-E2e`, `-Zi
    Planificateur de tâches ») : les deux tâches « Mes démarches – … » sont là.
 3. Essai : clic droit sur « Mes démarches – mise à jour des fiches » → **Exécuter**. Après une minute environ,
    `data\maj\derniere_execution.log` est écrit (accents corrects) ; pas de fenêtre si tout va bien.
-4. Pour supprimer les tâches (au J25, quand l'hébergeur prendra le relais) :
+4. Les tâches **restent sur le PC** tant que l'hébergeur gratuit n'a pas de tâche programmée (décision J25) ; le
+   PC doit être allumé ou ouvert le matin. Pour les supprimer un jour :
    `Unregister-ScheduledTask -TaskName "Mes démarches – *" -Confirm:$false`.
+5. Depuis le J25, chaque passage écrit aussi son statut dans la table Neon `maj_etat`, que
+   `/api/health?complet=1` lit (`maj` : `ok`, `alerte` ou `inconnu`).
 
 La tâche ne tourne que si la session Windows de Pascal est ouverte (c'est ce qui permet d'afficher la fenêtre).
+
+## Image Docker et mise en ligne (J25)
+
+**Mise en ligne reportée** : Koyeb n'offre plus d'instance gratuite aux nouveaux comptes (15/12/2026) ; un
+hébergeur gratuit est à trouver. L'image est prête et marche chez tout hébergeur de conteneurs :
+
+```
+docker build -t mes-demarches .
+docker run --rm -p 8000:8000 --env-file .env mes-demarches     # ENV=production dans l'image
+```
+
+Réglages à donner à l'hébergeur : `ENV=production`, `TRUST_PROXY_HEADERS=1` (si son proxy **ajoute** l'IP à la fin
+de `X-Forwarded-For`, à vérifier dans sa doc), `BUDGET_JOUR_DOLLARS=0.50`, et en **secrets** `MISTRAL_API_KEY`,
+`DATABASE_URL` ; contrôle de santé `GET /api/health`. Mesures (0,1 vCPU, 512 Mo) : démarrage 24,5 s, 87 Mo au pic,
+image 293 Mo. Détails, sources Koyeb, poste avec antivirus : [docs/deploiement-J25.md](docs/deploiement-J25.md).
 
 ## Documentation
 

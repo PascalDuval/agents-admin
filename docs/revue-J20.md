@@ -44,8 +44,8 @@ Gravité : **haute** (fuite ou faille), **moyenne** (défaut visible ou risque �
 
 | Gravité | Fichier:ligne | Constat | À faire |
 |---|---|---|---|
-| Moyenne | `web/app.py:312` (et `/api/chat`) | Derrière un proxy (hébergeur), `request.client.host` sera l'adresse du proxy : tous les usagers partageraient les limites par IP. | Lire l'IP transmise par le proxy de confiance (`--proxy-headers` + `--forwarded-allow-ips` d'uvicorn), selon l'hébergeur choisi. |
-| Moyenne | `web/retours.sql` | Pas de durée de conservation des retours. | Fixer une durée (ex. 12 mois), l'écrire dans les conditions, purge simple (`DELETE … WHERE jour < …`). |
+| Moyenne | `web/app.py:312` (et `/api/chat`) | Derrière un proxy (hébergeur), `request.client.host` sera l'adresse du proxy : tous les usagers partageraient les limites par IP. | ✅ **Fait au J25 (code et tests)** : `client_ip` (`web/limits.py`), dernière entrée de `X-Forwarded-For` si `TRUST_PROXY_HEADERS=1` (doc Koyeb : le proxy ajoute l'IP à la fin) ; uvicorn `--no-proxy-headers`. **Vérification en ligne à faire** chez l'hébergeur retenu (mise en ligne reportée). |
+| Moyenne | `web/retours.sql` | Pas de durée de conservation des retours. | ✅ **Fait au J24** : 12 mois (`RETENTION_MONTHS`), purge quotidienne par `maj`, écrit dans les pages. |
 | Basse | `web/retours.py:42` | Le filtre ne voit pas un numéro écrit en lettres (« zéro six douze… ») ni un code postal (5 chiffres, gardé exprès). | Accepté : l'aide à l'écran demande de n'écrire aucun numéro ; relecture humaine des signalements. |
 | Basse | `web/retours.py:141` | Une connexion Neon par retour (≈ 1 s, dans un thread). | Suffisant au palier 1 ; pool de connexions si le volume augmente. |
 | Basse | `web/app.py:110` | `subprocess.run` sans `check` (lecture du commit) : voulu, un échec donne « inconnu ». | Rien. |

@@ -546,3 +546,31 @@ Prompt C2 (3 à 5 étapes, 3 pistes au plus, 2 « à savoir » au plus, phrases 
   après 1 h ; Render veille après 15 min et ≈ 1 min de réveil ; Alwaysdata 256 Mo ; Clever Cloud sans offre gratuite
   fixe ; Scaleway illisible). Compte créé. Contact du service : dao-zest@proton.me (3 pages + courriel DILA) ;
   5 emplacements restants.
+
+## J25 – 15/12 – Pages légales complétées, préparation de la mise en ligne (reportée)
+
+- Spec commitée avec planning et REPRISE. Documentation Koyeb lue le jour même (sources dans
+  `docs/deploiement-J25.md`) : le proxy **ajoute** l'IP du visiteur à la fin de `X-Forwarded-For` (« the last IP… is the
+  only IP we can certify as valid ») ; instance gratuite 0,1 vCPU, 512 Mo ; veille après 1 h ; pas de téléphone ni de
+  durée des journaux publiés ; Koyeb annonce son rachat par Mistral AI.
+- Pages légales (choix de Pascal, un par un) : éditeur et directeur de la publication **Pascal Duval** (l'anonymat
+  LCEN, art. 1-1, II, a été proposé ; texte de Légifrance illisible en automatique) ; hébergeur Koyeb (MSA : SAS, RCS
+  Nanterre 850 183 948, Boulogne-Billancourt), téléphone « non publié », dpo@koyeb.com ; journaux : « non publiée
+  par l'hébergeur » + l'hébergeur voit l'IP ; base légale : intérêt légitime (6.1.f), à faire valider. Serveur démarré
+  avec `ENV=production`. Commit séparé.
+- Code : `client_ip` + `TRUST_PROXY_HEADERS` ; table Neon `maj_etat` (écrite par `maj`, lue par `/api/health`) ;
+  `SourceMentions` (nom et date du fichier depuis Neon : sans cela, la mention obligatoire aurait été **vide** en ligne,
+  le rapport d'ingestion n'étant pas dans l'image) ; `KOYEB_GIT_SHA` pour la version ; Dockerfile (buildpack Python
+  sans `uv.lock`) ; PWA « Le service démarre » (8 s) et délai relancé.
+- Mesures Docker locales (0,1 vCPU, 512 Mo) : image 293 Mo ; démarrage **24,5 s** (imports FastAPI ≈ 11 s,
+  SDK Mistral ≈ 8 s) ; une réponse en 6,6 s ; **87 Mo** au pic. Piège : l'antivirus Avast intercepte le HTTPS
+  (construction et appels depuis le conteneur) → certificat ajouté en local seulement.
+- Décision de Pascal : `--e2e` le 1er dimanche du mois (script, tâche inchangée) ; budget du jour en ligne 0,50 $.
+- **Arrêt 1** : plafond de dépenses Mistral du mois atteint (402) vers 10 h 30 ; la MAJ échoue (`maj_etat` = erreur,
+  `/api/health` = alerte, comme prévu). Pascal relève la limite (pas encore effective à 11 h).
+- **Arrêt 2** : la console Koyeb du compte de Pascal n'offre pas de création de service ; Koyeb (billet du
+  17/02/2026) : nouveaux comptes = offre payante obligatoire (Pro 29 $/mois). Règle de la spec → arrêt. Décision de
+  Pascal : **mise en ligne reportée** tant qu'un hébergeur gratuit n'est pas trouvé.
+- Tests : pytest vert (626 réussis, 2 ignorés ; 27 nouveaux). Tests JavaScript du réveil écrits, non lancés
+  (exécution de Chrome sans fenêtre refusée par l'outil).
+- Coût : **0,0033 $** (une question dans le conteneur).
