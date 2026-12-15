@@ -165,3 +165,23 @@ def test_create_app_checks_the_environment_variable(monkeypatch):
     else:
         create_app(answer_fn=fake_agent)
     create_app(answer_fn=fake_agent, environment="dev")  # valeur explicite prioritaire
+
+
+# --- J25 : pages complétées (choix de Pascal, 15/12/2026) --------------------------------------------------------
+
+def test_every_placeholder_is_filled_for_production():
+    assert placeholders_left() == []
+    create_app(answer_fn=fake_agent, environment="production")  # démarre
+
+
+def test_mentions_name_the_publisher_and_the_host():
+    text = visible_text(read("mentions-legales.html"))
+    assert "Éditeur : Pascal Duval" in text and "Directeur de la publication : Pascal Duval" in text
+    assert "Koyeb" in text and "RCS Nanterre 850 183 948" in text and "92100 Boulogne-Billancourt" in text
+    assert "Francfort" in text
+
+
+def test_personal_data_page_gives_the_legal_basis_and_the_host_logs():
+    text = visible_text(read("donnees-personnelles.html"))
+    assert "Intérêt légitime (article 6.1.f du RGPD)" in text
+    assert "Non publiée par l'hébergeur" in text and "l'hébergeur la voit passer à chaque visite" in text

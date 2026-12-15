@@ -36,21 +36,25 @@ sources ci-dessous. Les points incertains sont à faire valider par un juriste a
 8. **Responsabilité limitée** (« fourni tel quel ») : portée réelle pour un service gratuit à des particuliers.
 9. **IA Act** : l'information « Vous parlez à une IA » suffit-elle (art. 50) ? Aucune autre obligation identifiée pour
    ce cas, à confirmer.
+10. **Téléphone de l'hébergeur** (J25) : la LCEN le demande ; Koyeb n'en publie aucun (contrat, site) : la page
+   donne « non publié » et l'adresse dpo@koyeb.com. Suffisant ?
+11. **Durée des journaux de l'hébergeur** (J25) : non publiée par Koyeb (son proxy voit l'IP de chaque visite) ;
+   la demander à dpo@koyeb.com ?
 
-## 3. Emplacements `[À COMPLÉTER : …]` à remplir au J25
+## 3. Emplacements `[À COMPLÉTER : …]` à remplir au J25 – **tous remplis le 15/12/2026**
 
 Le serveur **refuse de démarrer** avec `ENV=production` tant qu'il en reste (`check_production_pages`, test).
 
 | Page | Emplacement |
 |---|---|
-| `mentions-legales.html` | Éditeur (nom, ou mention prévue par la loi pour un éditeur non professionnel) |
-| `mentions-legales.html` | Directeur de la publication |
+| ~~`mentions-legales.html`~~ | ~~Éditeur~~ : **Pascal Duval** (choix de Pascal le 15/12/2026, plutôt que l'anonymat de la LCEN, art. 1-1, II) |
+| ~~`mentions-legales.html`~~ | ~~Directeur de la publication~~ : **Pascal Duval** (15/12/2026) |
 | ~~`mentions-legales.html`~~ | ~~Contact~~ : **dao-zest@proton.me**, rempli le 14/12/2026 |
-| `mentions-legales.html` | Hébergeur : nom, adresse, téléphone (J25) |
-| `donnees-personnelles.html` | Durée des journaux chez l'hébergeur (J25) |
+| ~~`mentions-legales.html`~~ | ~~Hébergeur~~ : Koyeb SAS, RCS Nanterre 850 183 948, 9 rue des Longs Prés, 92100 Boulogne-Billancourt (contrat MSA) ; **téléphone non publié** par Koyeb → « non publié ; contact dpo@koyeb.com » (15/12/2026) |
+| ~~`donnees-personnelles.html`~~ | ~~Durée des journaux~~ : **non publiée par Koyeb** → « selon ses conditions » avec lien ; ligne IP : « l'hébergeur la voit passer à chaque visite » (15/12/2026) |
 | ~~`donnees-personnelles.html`~~ | ~~Durée de conservation chez Mistral~~ : **30 jours**, rempli le 14/12/2026 |
 | ~~`donnees-personnelles.html`~~ | ~~Refus de l'entraînement revérifié~~ : **fait le 14/12/2026** (voir ci-dessous) |
-| `donnees-personnelles.html` | Base légale (à faire valider) |
+| ~~`donnees-personnelles.html`~~ | ~~Base légale~~ : « Intérêt légitime (article 6.1.f du RGPD) : fournir l'information demandée et protéger le service (limites, coût) », validée par Pascal le 15/12/2026, **à faire valider par un juriste avant le palier 2** |
 | ~~`donnees-personnelles.html`~~ | ~~Contact~~ : **dao-zest@proton.me**, rempli le 14/12/2026 |
 | ~~`accessibilite.html`~~ | ~~Contact~~ : **dao-zest@proton.me**, rempli le 14/12/2026 |
 
